@@ -1,0 +1,116 @@
+const {
+  SlashCommandBuilder,
+  InteractionContextType,
+  MessageFlags,
+  EmbedBuilder,
+} = require("discord.js");
+const Case = require("../../models/case");
+
+const PAGE_SIZE = 10;
+
+function formatCaseRow(aCase, indexInPage) {
+  const created = Math.floor(new Date(aCase.createdAt).getTime() / 1000);
+
+  return {
+    name: `**Case ${aCase.caseId}**`,
+    value: `**Type: **${aCase.action}\n**Moderator:** <@${
+      aCase.moderatorId
+    }>\n${
+      aCase.length != null ? `**Length: **${aCase.length}\n` : ""
+    }**Reason:** ${aCase.reason || "No reason provided"} — <t:${created}:D>\n`,
+  };
+}
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("modlogs")
+    .setDescription("View a user's moderation logs")
+    .addUserOption((option) =>
+      option
+        .setName("user")
+        .setDescription("The user to view logs for")
+        .setRequired(true)
+    )
+    .addIntegerOption((option) =>
+      option
+        .setName("page")
+        .setDescription("Page number (10 logs per page)")
+        .setMinValue(1)
+    )
+    .addBooleanOption((option) =>
+      option
+        .setName("ephemeral")
+        .setDescription("Show the result to everyone (Default=false)")
+    )
+    .setContexts(InteractionContextType.Guild),
+
+  async execute(interaction) {
+    const targetUser = interaction.options.getUser("user");
+    const page = interaction.options.getInteger("page") ?? 1;
+    const offset = (page - 1) * PAGE_SIZE;
+    const ephemeral =
+      interaction.options.getBoolean("ephemeral") !== null
+        ? interaction.options.getBoolean("ephemeral")
+        : true;
+
+    if (ephemeral) {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    } else {
+      await interaction.deferReply();
+    }
+
+    try {
+      const { count, rows } = await Case.findAndCountAll({
+        where: { userId: targetUser.id },
+        order: [["caseId", "DESC"]],
+        limit: PAGE_SIZE,
+        offset,
+      });
+
+      if (count === 0) {
+        const empty = new EmbedBuilder()
+          .setColor(0x337fd5)
+          .setTitle(`Modlogs for ${targetUser.username}`)
+          .setDescription("No cases found.");
+        return await interaction.followUp({
+          embeds: [empty],
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+
+      const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+      const currentPage = Math.min(page, totalPages);
+
+      const fields = rows.map((c) => formatCaseRow(c));
+
+      const embed = new EmbedBuilder()
+        .setColor(0x337fd5)
+        .setTitle(
+          `Modlogs for ${targetUser.username} (Page ${currentPage} of ${totalPages})`
+        )
+        .addFields(fields)
+        .setFooter({
+          text: `${count} total log${
+            count === 1 ? "" : "s"
+          } | Use /modlogs user:${
+            targetUser.username
+          } page:<n> to view another page`,
+        });
+
+      await interaction.followUp({
+        embeds: [embed],
+        flags: ephemeral ? MessageFlags.Ephemeral : 0,
+      });
+    } catch (error) {
+      console.error("Error in modlogs command:", error);
+      const reply = new EmbedBuilder()
+        .setColor(0xf04a47)
+        .setDescription(
+          "<:fail:1420458665160478921> An error occurred while fetching modlogs."
+        );
+      await interaction.followUp({
+        embeds: [reply],
+      });
+    }
+  },
+};
