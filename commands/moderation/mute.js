@@ -7,6 +7,8 @@ const {
 const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
 const caseTable = require("../../models/case");
+const { COLORS } = require("../../utils/constants");
+const notebook = require("../../utils/notebook");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -25,7 +27,10 @@ module.exports = {
         .setRequired(true)
     )
     .addStringOption((option) =>
-      option.setName("reason").setDescription("The reason for the mute")
+      option
+        .setName("reason")
+        .setDescription("The reason for the mute")
+        .setRequired(true)
     )
     .setContexts(InteractionContextType.Guild),
 
@@ -51,13 +56,15 @@ module.exports = {
 
       // Build the responses
       const reply = new EmbedBuilder()
-        .setColor(0x43b582)
+        .setColor(COLORS.SUCCESS)
         .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was muted*** | ${reason ?? "No reason provided"}`
+          `<:succeed:1420296192302121001> ***${
+            targetUser.username
+          } was muted*** | ${reason ?? "No reason provided"}`
         );
 
       const dm = new EmbedBuilder()
-        .setColor(0xf04a47)
+        .setColor(COLORS.ALERT)
         .setDescription(
           `You were muted in ${interaction.guild.name} for ${fromMillis(
             duration
@@ -76,11 +83,25 @@ module.exports = {
 
       // Send the feedback
       await interaction.channel.send({ embeds: [reply] });
-      await interaction.followUp(`Success`);
+      try {
+        await notebook(
+          interaction.client,
+          targetUser.username,
+          targetUser.id,
+          "mute",
+          reason
+        );
+
+        await interaction.followUp(`Success`);
+      } catch {
+        await interaction.followUp(
+          `Mute logged, but manual notebook entry needed`
+        );
+      }
     } catch (error) {
       console.error("Error in mute command:", error);
       const reply = new EmbedBuilder()
-        .setColor(0xf04a47)
+        .setColor(COLORS.ALERT)
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while trying to mute the user."
         );

@@ -1,0 +1,63 @@
+const { Events, EmbedBuilder } = require("discord.js");
+const { COLORS, IDS } = require("../utils/constants");
+const { getTimeSince } = require("../utils/time");
+
+module.exports = {
+  name: Events.GuildMemberUpdate,
+  async execute(oldMember, newMember) {
+    //Check that we are paying attention to the right server 
+    if (newMember.guild.id != IDS.MAIN_GUILD) {
+      return;
+    }
+
+    const client = newMember.client;
+
+    const removedRoles = oldMember.roles.cache.filter(
+      (role) => !newMember.roles.cache.has(role.id)
+    );
+    if (removedRoles.size > 0) {
+      const log = new EmbedBuilder()
+        .setColor(COLORS.PRIMARY)
+        .setAuthor({
+          name: newMember.user.username,
+          iconURL: newMember.avatarURL() ?? newMember.user.avatarURL(),
+        })
+        .setDescription(`<@${newMember.id}> **was removed from the \`${removedRoles.map((r) => r.name)}\` role**`);
+
+      client.channels.cache.get(IDS.LOG_CHANNEL).send({ embeds: [log] });
+    }
+
+    // If the role(s) are present on the new member object but are not on the old one (i.e role(s) were added)
+    const addedRoles = newMember.roles.cache.filter(
+      (role) => !oldMember.roles.cache.has(role.id)
+    );
+    if (addedRoles.size > 0) {
+      const log = new EmbedBuilder()
+        .setColor(COLORS.PRIMARY)
+        .setAuthor({
+          name: newMember.user.username,
+          iconURL: newMember.avatarURL() ?? newMember.user.avatarURL(),
+        })
+        .setDescription(`<@${newMember.id}> **was given the role \`${addedRoles.map((r) => r.name)}\`**`);
+
+      client.channels.cache.get(IDS.LOG_CHANNEL).send({ embeds: [log] });
+    }
+
+    // Nickname update
+    if (newMember.nickname != oldMember.nickname) {
+      const log = new EmbedBuilder()
+        .setColor(COLORS.PRIMARY)
+        .setAuthor({
+          name: newMember.user.username,
+          iconURL: newMember.avatarURL() ?? newMember.user.avatarURL(),
+        })
+        .setDescription(`<@${newMember.id}> **nickname changed**`)
+        .addFields(
+          { name: "Before", value: oldMember.nickname },
+          { name: "After", value: newMember.nickname }
+        );
+
+      client.channels.cache.get(IDS.LOG_CHANNEL).send({ embeds: [log] });
+    }
+  },
+};

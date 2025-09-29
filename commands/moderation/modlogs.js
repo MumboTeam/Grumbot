@@ -5,6 +5,7 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const Case = require("../../models/case");
+const { COLORS } = require("../../utils/constants");
 
 const PAGE_SIZE = 10;
 
@@ -69,7 +70,7 @@ module.exports = {
 
       if (count === 0) {
         const empty = new EmbedBuilder()
-          .setColor(0x337fd5)
+          .setColor(COLORS.PRIMARY)
           .setTitle(`Modlogs for ${targetUser.username}`)
           .setDescription("No cases found.");
         return await interaction.followUp({
@@ -84,7 +85,7 @@ module.exports = {
       const fields = rows.map((c) => formatCaseRow(c));
 
       const embed = new EmbedBuilder()
-        .setColor(0x337fd5)
+        .setColor(COLORS.PRIMARY)
         .setTitle(
           `Modlogs for ${targetUser.username} (Page ${currentPage} of ${totalPages})`
         )
@@ -104,7 +105,7 @@ module.exports = {
     } catch (error) {
       console.error("Error in modlogs command:", error);
       const reply = new EmbedBuilder()
-        .setColor(0xf04a47)
+        .setColor(COLORS.ALERT)
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while fetching modlogs."
         );

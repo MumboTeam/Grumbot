@@ -1,4 +1,5 @@
 const { MessageFlags, EmbedBuilder } = require("discord.js");
+const { COLORS } = require("./constants");
 
 async function checkRoles(interaction, targetUser, action = "moderate") {
   // Self moderation check
@@ -8,7 +9,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
       replyOptions: {
         embeds: [
           new EmbedBuilder()
-            .setColor(0xf04a47)
+            .setColor(COLORS.ALERT)
             .setDescription(
               `<:fail:1420458665160478921> You cannot ${action} yourself!`
             ),
@@ -25,7 +26,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
       replyOptions: {
         embeds: [
           new EmbedBuilder()
-            .setColor(0xf04a47)
+            .setColor(COLORS.ALERT)
             .setDescription(
               `<:fail:1420458665160478921> You cannot ${action} bots!`
             ),
@@ -47,7 +48,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
       replyOptions: {
         embeds: [
           new EmbedBuilder()
-            .setColor(0xf04a47)
+            .setColor(COLORS.ALERT)
             .setDescription(
               `<:fail:1420458665160478921> You cannot ${action} ${targetUser.tag} because their highest role (${targetHighestRole.name}) is equal to or higher than yours (${executorHighestRole.name}).`
             ),
@@ -67,7 +68,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
       replyOptions: {
         embeds: [
           new EmbedBuilder()
-            .setColor(0xf04a47)
+            .setColor(COLORS.ALERT)
             .setDescription(
               `<:fail:1420458665160478921> I cannot ${action} ${targetUser.tag} because their highest role (${targetHighestRole.name}) is equal to or higher than my highest role (${botMember.roles.highest.name}).`
             ),

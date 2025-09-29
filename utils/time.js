@@ -36,4 +36,35 @@ function fromMillis(millis) {
   }
 }
 
-module.exports = { toMillis, fromMillis };
+function getTimeSince(fromDate) {
+  if (!(fromDate instanceof Date) || isNaN(fromDate.getTime())) {
+    return { years: 0, months: 0, days: 0 };
+  }
+
+  const today = new Date();
+
+  if (fromDate.getTime() > today.getTime()) {
+    return { years: 0, months: 0, days: 0 };
+  }
+
+  let years = today.getFullYear() - fromDate.getFullYear();
+  let months = today.getMonth() - fromDate.getMonth();
+  let days = today.getDate() - fromDate.getDate();
+
+  if (days < 0) {
+    // Borrow days from previous month
+    const prevMonthDate = new Date(today.getFullYear(), today.getMonth(), 0);
+    const daysInPrevMonth = prevMonthDate.getDate();
+    days += daysInPrevMonth;
+    months -= 1;
+  }
+
+  if (months < 0) {
+    months += 12;
+    years -= 1;
+  }
+
+  return { years, months, days };
+}
+
+module.exports = { toMillis, fromMillis, getTimeSince };

@@ -6,6 +6,8 @@ const {
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
 const caseTable = require("../../models/case");
+const { COLORS } = require("../../utils/constants");
+const notebook = require("../../utils/notebook");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -43,16 +45,31 @@ module.exports = {
       });
 
       const reply = new EmbedBuilder()
-        .setColor(0x43b582)
+        .setColor(COLORS.SUCCESS)
         .setDescription(
           `<:succeed:1420296192302121001> ***Verbal for ${targetUser.username} logged*** | ${reason}`
         );
 
-      await interaction.followUp({ embeds: [reply] });
+      try {
+        await notebook(
+          interaction.client,
+          targetUser.username,
+          targetUser.id,
+          "verbal",
+          reason
+        );
+
+        await interaction.followUp({ embeds: [reply] });
+      } catch (error) {
+        console.error(error);
+        await interaction.followUp(
+          `Verbal logged, but manual notebook entry needed`
+        );
+      }
     } catch (error) {
       console.error("Error in verbal command:", error);
       const reply = new EmbedBuilder()
-        .setColor(0xf04a47)
+        .setColor(COLORS.ALERT)
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while trying to log the verbal."
         );

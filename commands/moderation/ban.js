@@ -7,6 +7,8 @@ const {
 const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
 const caseTable = require("../../models/case");
+const { COLORS } = require("../../utils/constants");
+const notebook = require("../../utils/notebook");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -16,15 +18,17 @@ module.exports = {
       option.setName("user").setDescription("The user to ban").setRequired(true)
     )
     .addStringOption((option) =>
-      option.setName("reason").setDescription("The reason for the ban")
+      option
+        .setName("reason")
+        .setDescription("The reason for the ban")
+        .setRequired(true)
     )
     .setContexts(InteractionContextType.Guild),
 
   async execute(interaction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const targetUser = interaction.options.getUser("user");
-    const reason =
-      interaction.options.getString("reason") ?? "No reason provided";
+    const reason = interaction.options.getString("reason");
 
     try {
       const result = await checkRoles(interaction, targetUser, "ban");
@@ -41,13 +45,13 @@ module.exports = {
 
       // Build the responses
       const reply = new EmbedBuilder()
-        .setColor(0x43b582)
+        .setColor(COLORS.SUCCESS)
         .setDescription(
           `<:succeed:1420296192302121001> ***${targetUser.username} was banned*** | ${reason}`
         );
 
       const dm = new EmbedBuilder()
-        .setColor(0xf04a47)
+        .setColor(COLORS.ALERT)
         .setDescription(
           `***You were banned from ${interaction.guild.name}*** | ${reason}`
         );
@@ -62,11 +66,25 @@ module.exports = {
       await result.targetMember.ban({ reason: reason });
 
       await interaction.channel.send({ embeds: [reply] });
-      await interaction.followUp(`Success`);
+      try {
+        await notebook(
+          interaction.client,
+          targetUser.username,
+          targetUser.id,
+          "ban",
+          reason
+        );
+
+        await interaction.followUp(`Success`);
+      } catch {
+        await interaction.followUp(
+          `Ban logged, but manual notebook entry needed`
+        );
+      }
     } catch (error) {
       console.error("Error in ban command:", error);
       const reply = new EmbedBuilder()
-        .setColor(0xf04a47)
+        .setColor(COLORS.ALERT)
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while trying to ban the user."
         );
