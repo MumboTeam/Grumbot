@@ -49,6 +49,6 @@ for (const file of eventFiles) {
 }
 (async () => {
   await sequelize.authenticate();
-  await sequelize.sync({ alter: true });
+  // await sequelize.sync({ alter: true });
 })();
 client.login(token);

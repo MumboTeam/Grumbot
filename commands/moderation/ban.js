@@ -4,7 +4,6 @@ const {
   MessageFlags,
   EmbedBuilder,
 } = require("discord.js");
-const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
 const caseTable = require("../../models/case");
 const { COLORS } = require("../../utils/constants");
@@ -36,11 +35,20 @@ module.exports = {
         return await interaction.followUp(result.replyOptions);
       }
 
+      const notebookMsg = await notebook(
+        interaction.client,
+        targetUser.username,
+        targetUser.id,
+        "Ban",
+        reason
+      );
+
       await caseTable.create({
         userId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Ban",
         reason: reason,
+        notebook: notebookMsg.id,
       });
 
       // Build the responses

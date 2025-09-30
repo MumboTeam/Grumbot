@@ -46,12 +46,22 @@ module.exports = {
         return await interaction.followUp(result.replyOptions);
       }
 
+      const notebookMsg = await notebook(
+        interaction.client,
+        targetUser.username,
+        targetUser.id,
+        "Mute",
+        reason,
+        fromMillis(duration)
+      );
+
       await caseTable.create({
         userId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Mute",
         length: fromMillis(duration),
         reason: reason,
+        notebook: notebookMsg.id,
       });
 
       // Build the responses
@@ -83,21 +93,7 @@ module.exports = {
 
       // Send the feedback
       await interaction.channel.send({ embeds: [reply] });
-      try {
-        await notebook(
-          interaction.client,
-          targetUser.username,
-          targetUser.id,
-          "mute",
-          reason
-        );
-
-        await interaction.followUp(`Success`);
-      } catch {
-        await interaction.followUp(
-          `Mute logged, but manual notebook entry needed`
-        );
-      }
+      await interaction.followUp(`Success`);
     } catch (error) {
       console.error("Error in mute command:", error);
       const reply = new EmbedBuilder()

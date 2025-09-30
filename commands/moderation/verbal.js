@@ -37,11 +37,20 @@ module.exports = {
         return await interaction.followUp(result.replyOptions);
       }
 
+      const notebookMsg = await notebook(
+        interaction.client,
+        targetUser.username,
+        targetUser.id,
+        "Verbal",
+        reason
+      );
+
       await caseTable.create({
         userId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Verbal",
         reason: reason,
+        notebook: notebookMsg.id,
       });
 
       const reply = new EmbedBuilder()
@@ -50,22 +59,7 @@ module.exports = {
           `<:succeed:1420296192302121001> ***Verbal for ${targetUser.username} logged*** | ${reason}`
         );
 
-      try {
-        await notebook(
-          interaction.client,
-          targetUser.username,
-          targetUser.id,
-          "verbal",
-          reason
-        );
-
-        await interaction.followUp({ embeds: [reply] });
-      } catch (error) {
-        console.error(error);
-        await interaction.followUp(
-          `Verbal logged, but manual notebook entry needed`
-        );
-      }
+      await interaction.followUp({ embeds: [reply] });
     } catch (error) {
       console.error("Error in verbal command:", error);
       const reply = new EmbedBuilder()
