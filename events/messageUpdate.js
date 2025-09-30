@@ -4,8 +4,8 @@ const { COLORS, IDS } = require("../utils/constants");
 module.exports = {
   name: Events.MessageUpdate,
   async execute(oldMessage, newMessage) {
-    //Check that we are paying attention to the right server
-    if (newMessage.guildId != IDS.MAIN_GUILD) {
+    //Check that we are paying attention to the right server and ignore bots
+    if (newMessage.guildId != IDS.MAIN_GUILD || newMessage.author.bot) {
       return;
     }
 
