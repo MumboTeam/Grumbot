@@ -3,13 +3,16 @@ const {
   InteractionContextType,
   MessageFlags,
   EmbedBuilder,
+  ButtonBuilder,
+  ActionRowBuilder,
+  ButtonStyle,
 } = require("discord.js");
 const Case = require("../../models/case");
 const { COLORS } = require("../../utils/constants");
 
 const PAGE_SIZE = 10;
 
-function formatCaseRow(aCase, indexInPage) {
+function formatCaseRow(aCase) {
   const created = Math.floor(new Date(aCase.createdAt).getTime() / 1000);
 
   return {
@@ -19,6 +22,47 @@ function formatCaseRow(aCase, indexInPage) {
     }>\n${
       aCase.length != null ? `**Length: **${aCase.length}\n` : ""
     }**Reason:** ${aCase.reason || "No reason provided"} — <t:${created}:D>\n`,
+  };
+}
+
+async function fetchLogsAndBuildEmbed(userId, username, page = 1) {
+  const offset = (page - 1) * PAGE_SIZE;
+  
+  const { count, rows } = await Case.findAndCountAll({
+    where: { userId },
+    order: [["caseId", "DESC"]],
+    limit: PAGE_SIZE,
+    offset,
+  });
+
+  if (count === 0) {
+    return {
+      embed: new EmbedBuilder()
+        .setColor(COLORS.PRIMARY)
+        .setTitle(`Modlogs for ${username}`)
+        .setDescription("No cases found."),
+      totalPages: 0,
+      currentPage: 1,
+      hasData: false
+    };
+  }
+
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const fields = rows.map((c) => formatCaseRow(c));
+
+  const embed = new EmbedBuilder()
+    .setColor(COLORS.PRIMARY)
+    .setTitle(
+      `Modlogs for ${username} (Page ${currentPage} of ${totalPages})`
+    )
+    .addFields(fields);
+
+  return {
+    embed,
+    totalPages,
+    currentPage,
+    hasData: true
   };
 }
 
@@ -41,14 +85,13 @@ module.exports = {
     .addBooleanOption((option) =>
       option
         .setName("ephemeral")
-        .setDescription("Show the result to everyone (Default=false)")
+        .setDescription("Hide the results (Default=true)")
     )
     .setContexts(InteractionContextType.Guild),
 
   async execute(interaction) {
     const targetUser = interaction.options.getUser("user");
     const page = interaction.options.getInteger("page") ?? 1;
-    const offset = (page - 1) * PAGE_SIZE;
     const ephemeral =
       interaction.options.getBoolean("ephemeral") !== null
         ? interaction.options.getBoolean("ephemeral")
@@ -61,46 +104,63 @@ module.exports = {
     }
 
     try {
-      const { count, rows } = await Case.findAndCountAll({
-        where: { userId: targetUser.id },
-        order: [["caseId", "DESC"]],
-        limit: PAGE_SIZE,
-        offset,
-      });
+      const { embed, totalPages, currentPage, hasData } = await fetchLogsAndBuildEmbed(
+        targetUser.id,
+        targetUser.username,
+        page
+      );
 
-      if (count === 0) {
-        const empty = new EmbedBuilder()
-          .setColor(COLORS.PRIMARY)
-          .setTitle(`Modlogs for ${targetUser.username}`)
-          .setDescription("No cases found.");
+      if (!hasData) {
         return await interaction.followUp({
-          embeds: [empty],
+          embeds: [embed],
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-      const currentPage = Math.min(page, totalPages);
+      const nextPage = new ButtonBuilder()
+        .setCustomId("nextPageLogs")
+        .setEmoji("1422678651941556276")
+        .setStyle(ButtonStyle.Primary);
+      const previousPage = new ButtonBuilder()
+        .setCustomId("previousPageLogs")
+        .setEmoji("1422678671034023936")
+        .setStyle(ButtonStyle.Primary);
 
-      const fields = rows.map((c) => formatCaseRow(c));
+      const actionRow = new ActionRowBuilder().addComponents(
+        previousPage,
+        nextPage
+      );
 
-      const embed = new EmbedBuilder()
-        .setColor(COLORS.PRIMARY)
-        .setTitle(
-          `Modlogs for ${targetUser.username} (Page ${currentPage} of ${totalPages})`
-        )
-        .addFields(fields)
-        .setFooter({
-          text: `${count} total log${
-            count === 1 ? "" : "s"
-          } | Use /modlogs user:${
-            targetUser.username
-          } page:<n> to view another page`,
-        });
-
-      await interaction.followUp({
+      const response = await interaction.followUp({
         embeds: [embed],
-        flags: ephemeral ? MessageFlags.Ephemeral : 0,
+        components: [actionRow],
+        flags: ephemeral ? MessageFlags.Ephemeral : null,
+        withResponse: true,
+      });
+
+      let currentPageState = currentPage; // I feel like I'm defining this twice, but can't think of a better way
+      
+      const collector = response.createMessageComponentCollector({
+        time: 120000,
+      });
+      collector.on("collect", async (button) => {
+        if (button.customId == "previousPageLogs") {
+          currentPageState = Math.max(1, currentPageState - 1);
+          const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
+            targetUser.id,
+            targetUser.username,
+            currentPageState
+          );
+          await button.update({ embeds: [newEmbed] });
+        } else if (button.customId == "nextPageLogs") {
+          currentPageState = Math.min(totalPages, currentPageState + 1);
+          const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
+            targetUser.id,
+            targetUser.username,
+            currentPageState
+          );
+          await button.update({ embeds: [newEmbed] });
+        }
       });
     } catch (error) {
       console.error("Error in modlogs command:", error);
