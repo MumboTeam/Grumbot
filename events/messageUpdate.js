@@ -9,6 +9,11 @@ module.exports = {
       return;
     }
 
+    // Check that the message was actually edited
+    if (oldMessage.content == newMessage.content) {
+      return;
+    }
+
     const client = newMessage.client;
     const author = newMessage.member;
 
