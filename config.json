@@ -1,0 +1,11 @@
+{
+  "guildId": "892054451731451924",
+  "logChannelId": "1420995700182745138",
+  "notebookChannelId": "1422605598804934656",
+  "ignoredChannels": ["1420995700182745138", "1422605598804934656"],
+  "colors": {
+    "primary": "0x40828f",
+    "success": "0x43b582",
+    "alert": "0xf04a47"
+  }
+}

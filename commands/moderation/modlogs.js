@@ -8,7 +8,7 @@ const {
   ButtonStyle,
 } = require("discord.js");
 const Case = require("../../models/case");
-const { COLORS } = require("../../utils/constants");
+const { colors } = require("../../config.json");
 
 const PAGE_SIZE = 10;
 
@@ -16,7 +16,7 @@ function formatCaseRow(aCase) {
   const created = Math.floor(new Date(aCase.createdAt).getTime() / 1000);
 
   return {
-    name: `**Case ${aCase.caseId}**`,
+    name: `**Case ${aCase.id}**`,
     value: `**Type: **${aCase.action}\n**Moderator:** <@${
       aCase.moderatorId
     }>\n${
@@ -25,12 +25,12 @@ function formatCaseRow(aCase) {
   };
 }
 
-async function fetchLogsAndBuildEmbed(userId, username, page = 1) {
+async function fetchLogsAndBuildEmbed(memberId, username, page = 1) {
   const offset = (page - 1) * PAGE_SIZE;
   
   const { count, rows } = await Case.findAndCountAll({
-    where: { userId },
-    order: [["caseId", "DESC"]],
+    where: { memberId },
+    order: [["id", "DESC"]],
     limit: PAGE_SIZE,
     offset,
   });
@@ -38,7 +38,7 @@ async function fetchLogsAndBuildEmbed(userId, username, page = 1) {
   if (count === 0) {
     return {
       embed: new EmbedBuilder()
-        .setColor(COLORS.PRIMARY)
+        .setColor(parseInt(colors.primary))
         .setTitle(`Modlogs for ${username}`)
         .setDescription("No cases found."),
       totalPages: 0,
@@ -52,7 +52,7 @@ async function fetchLogsAndBuildEmbed(userId, username, page = 1) {
   const fields = rows.map((c) => formatCaseRow(c));
 
   const embed = new EmbedBuilder()
-    .setColor(COLORS.PRIMARY)
+    .setColor(parseInt(colors.primary))
     .setTitle(
       `Modlogs for ${username} (Page ${currentPage} of ${totalPages})`
     )
@@ -165,7 +165,7 @@ module.exports = {
     } catch (error) {
       console.error("Error in modlogs command:", error);
       const reply = new EmbedBuilder()
-        .setColor(COLORS.ALERT)
+        .setColor(parseInt(colors.alert))
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while fetching modlogs."
         );

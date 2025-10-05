@@ -4,17 +4,21 @@ const sequelize = require("../db");
 const Case = sequelize.define(
   "Case",
   {
-    caseId: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    memberId: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      references: { model: "Members", key: "id" },
     },
-    userId: { type: DataTypes.STRING, allowNull: false },
-    moderatorId: { type: DataTypes.STRING, allowNull: false },
+    moderatorId: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      references: { model: "Members", key: "id" },
+    },
     action: { type: DataTypes.STRING, allowNull: false },
     length: { type: DataTypes.STRING },
     reason: { type: DataTypes.TEXT },
-    notebook: { type: DataTypes.STRING, allowNull: false },
+    notebookMsgId: { type: DataTypes.STRING },
     createdAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
   },
   {

@@ -6,8 +6,9 @@ const {
 } = require("discord.js");
 const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
-const caseTable = require("../../models/case");
-const { COLORS } = require("../../utils/constants");
+const Case = require("../../models/case");
+const Member = require("../../models/member");
+const { colors } = require("../../config.json");
 const notebook = require("../../utils/notebook");
 
 module.exports = {
@@ -45,6 +46,11 @@ module.exports = {
       if (!result.ok) {
         return await interaction.followUp(result.replyOptions);
       }
+      
+      await Promise.all([
+        Member.findOrCreate({ where: { id: targetUser.id } }),
+        Member.findOrCreate({ where: { id: interaction.user.id } }),
+      ]);
 
       const notebookMsg = await notebook(
         interaction.client,
@@ -55,18 +61,18 @@ module.exports = {
         fromMillis(duration)
       );
 
-      await caseTable.create({
-        userId: targetUser.id,
+      await Case.create({
+        memberId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Mute",
         length: fromMillis(duration),
         reason: reason,
-        notebook: notebookMsg.id,
+        notebookMsgId: notebookMsg.id,
       });
 
       // Build the responses
       const reply = new EmbedBuilder()
-        .setColor(COLORS.SUCCESS)
+        .setColor(parseInt(colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***${
             targetUser.username
@@ -74,7 +80,7 @@ module.exports = {
         );
 
       const dm = new EmbedBuilder()
-        .setColor(COLORS.ALERT)
+        .setColor(parseInt(colors.alert))
         .setDescription(
           `You were muted in ${interaction.guild.name} for ${fromMillis(
             duration
@@ -97,7 +103,7 @@ module.exports = {
     } catch (error) {
       console.error("Error in mute command:", error);
       const reply = new EmbedBuilder()
-        .setColor(COLORS.ALERT)
+        .setColor(parseInt(colors.alert))
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while trying to mute the user."
         );

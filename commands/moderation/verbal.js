@@ -5,8 +5,9 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
-const caseTable = require("../../models/case");
-const { COLORS } = require("../../utils/constants");
+const Case = require("../../models/case");
+const Member = require("../../models/member");
+const { colors } = require("../../config.json");
 const notebook = require("../../utils/notebook");
 
 module.exports = {
@@ -37,6 +38,12 @@ module.exports = {
         return await interaction.followUp(result.replyOptions);
       }
 
+      // Ensure both the target and moderator exist in the database
+      await Promise.all([
+        Member.findOrCreate({ where: { id: targetUser.id } }),
+        Member.findOrCreate({ where: { id: interaction.user.id } }),
+      ]);
+
       const notebookMsg = await notebook(
         interaction.client,
         targetUser.username,
@@ -45,16 +52,16 @@ module.exports = {
         reason
       );
 
-      await caseTable.create({
-        userId: targetUser.id,
+      await Case.create({
+        memberId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Verbal",
         reason: reason,
-        notebook: notebookMsg.id,
+        notebookMsgId: notebookMsg.id,
       });
 
       const reply = new EmbedBuilder()
-        .setColor(COLORS.SUCCESS)
+        .setColor(parseInt(colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***Verbal for ${targetUser.username} logged*** | ${reason}`
         );
@@ -63,7 +70,7 @@ module.exports = {
     } catch (error) {
       console.error("Error in verbal command:", error);
       const reply = new EmbedBuilder()
-        .setColor(COLORS.ALERT)
+        .setColor(parseInt(colors.alert))
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while trying to log the verbal."
         );

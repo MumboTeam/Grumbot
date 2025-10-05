@@ -5,8 +5,8 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
-const caseTable = require("../../models/case");
-const { COLORS } = require("../../utils/constants");
+const Case = require("../../models/case");
+const { colors } = require("../../config.json");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -37,8 +37,8 @@ module.exports = {
         return await interaction.followUp(result.replyOptions);
       }
 
-      await caseTable.create({
-        userId: targetUser.id,
+      await Case.create({
+        memberId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Unmute",
         reason: reason,
@@ -47,7 +47,7 @@ module.exports = {
       await result.targetMember.timeout(null, reason);
 
       const reply = new EmbedBuilder()
-        .setColor(COLORS.SUCCESS)
+        .setColor(parseInt(colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***${targetUser.username} was unmuted*** | ${reason}`
         );
@@ -56,7 +56,7 @@ module.exports = {
     } catch (error) {
       console.error("Error in unmute command:", error);
       const reply = new EmbedBuilder()
-        .setColor(COLORS.ERROR)
+        .setColor(parseInt(colors.alert))
         .setDescription(
           "<:fail:1420458665160478921> An error occurred while trying to unmute the user."
         );

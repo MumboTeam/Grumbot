@@ -1,5 +1,5 @@
 const { Events, ChannelType } = require("discord.js");
-const { IDS } = require("../utils/constants");
+const { guildId } = require("../config.json");
 
 module.exports = {
   name: Events.ClientReady,
@@ -11,12 +11,12 @@ module.exports = {
         const cached = await guild.members.fetch();
         console.log(`Cached ${cached.size} members for guild ${guild.name}`);
       } catch (err) {
-        console.error(`Failed to cache members for guild ${guild.name}:`, err);
+        console.error(`Failed to cache members for guild ${guild.name}:\n`, err);
       }
     });
 
     // Cache recent messages for edit detection
-    const mainGuild = client.guilds.cache.get(IDS.MAIN_GUILD);
+    const mainGuild = client.guilds.cache.get(guildId);
     if (mainGuild) {
       console.log(`Caching recent messages for ${mainGuild.name}...`);
 
@@ -38,7 +38,7 @@ module.exports = {
               );
             } else {
               console.error(
-                `Failed to cache messages from #${channel.name}:`,
+                `Failed to cache messages from #${channel.name}:\n`,
                 err
               );
             }
@@ -46,6 +46,9 @@ module.exports = {
         }
       });
     }
+
+    // Start the webserver
+
 
     console.log(`Logged in as ${client.user.tag}`);
   },

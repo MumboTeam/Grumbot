@@ -1,5 +1,5 @@
 const { Sequelize } = require("sequelize");
-const config = require("./config.json");
+const config = require("./secrets.json");
 
 const sequelize = new Sequelize(
   config.db_database,

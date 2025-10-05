@@ -1,11 +1,11 @@
 const { Events, EmbedBuilder } = require("discord.js");
-const { COLORS, IDS } = require("../utils/constants");
+const { colors, logChannelId, guildId, ignoredChannels } = require("../config.json");
 
 module.exports = {
   name: Events.MessageUpdate,
   async execute(oldMessage, newMessage) {
     //Check that we are paying attention to the right server and ignore bots
-    if (newMessage.guildId != IDS.MAIN_GUILD || newMessage.author.bot) {
+    if (newMessage.guildId != guildId || newMessage.author.bot) {
       return;
     }
 
@@ -14,11 +14,15 @@ module.exports = {
       return;
     }
 
+    if (ignoredChannels.includes(newMessage.channelId)) {
+      return;
+    }
+
     const client = newMessage.client;
     const author = newMessage.member;
 
     const log = new EmbedBuilder()
-      .setColor(COLORS.PRIMARY)
+      .setColor(parseInt(colors.primary))
       .setAuthor({
         name: author.user.username,
         iconURL: author.avatarURL() ?? author.user.avatarURL(),
@@ -31,6 +35,6 @@ module.exports = {
         { name: "After", value: newMessage.content }
       );
 
-    client.channels.cache.get(IDS.LOG_CHANNEL).send({ embeds: [log] });
+    client.channels.cache.get(logChannelId).send({ embeds: [log] });
   },
 };

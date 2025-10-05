@@ -1,7 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const sequelize = require("./db");
-const caseTable = require("./models/case");
+const Case = require("./models/case");
+const Member = require("./models/member");
 const {
   Client,
   Collection,
@@ -9,7 +10,7 @@ const {
   GatewayIntentBits,
   MessageFlags,
 } = require("discord.js");
-const { token } = require("./config.json");
+const { token } = require("./secrets.json");
 
 const client = new Client({
   intents: [
@@ -36,6 +37,7 @@ for (const folder of commandFolders) {
   }
 }
 
+// Setup events
 const eventsPath = path.join(__dirname, "events");
 const eventFiles = fs.readdirSync(eventsPath);
 for (const file of eventFiles) {
@@ -47,8 +49,10 @@ for (const file of eventFiles) {
     client.on(event.name, (...args) => event.execute(...args));
   }
 }
+
+
 (async () => {
   await sequelize.authenticate();
-  // await sequelize.sync({ alter: true });
+  // await sequelize.sync({ force: true });
 })();
 client.login(token);
