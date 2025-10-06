@@ -1,5 +1,6 @@
 const { REST, Routes } = require("discord.js");
-const { clientId, guildId, token } = require("./config.json");
+const { clientId, token } = require("./secrets.json");
+const { guildId } = require("./config.json");
 const fs = require("node:fs");
 const path = require("node:path");
 
