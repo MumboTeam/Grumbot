@@ -7,6 +7,7 @@ const {
   ActionRowBuilder,
   ButtonStyle,
 } = require("discord.js");
+const {fromMillis} = require("../../utils/time");
 const Case = require("../../models/case");
 const { colors } = require("../../config.json");
 
@@ -20,7 +21,7 @@ function formatCaseRow(aCase) {
     value: `**Type: **${aCase.action}\n**Moderator:** <@${
       aCase.moderatorId
     }>\n${
-      aCase.length != null ? `**Length: **${aCase.length}\n` : ""
+      aCase.length != null ? `**Length: **${fromMillis(aCase.length)}\n` : ""
     }**Reason:** ${aCase.reason || "No reason provided"} — <t:${created}:D>\n`,
   };
 }

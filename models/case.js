@@ -16,7 +16,7 @@ const Case = sequelize.define(
       references: { model: "Members", key: "id" },
     },
     action: { type: DataTypes.STRING, allowNull: false },
-    length: { type: DataTypes.STRING },
+    length: { type: DataTypes.INTEGER },
     reason: { type: DataTypes.TEXT },
     notebookMsgId: { type: DataTypes.STRING },
     createdAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },

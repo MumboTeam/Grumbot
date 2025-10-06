@@ -37,8 +37,15 @@ module.exports = {
       }
 
       await Promise.all([
-        Member.findOrCreate({ where: { id: targetUser.id } }),
-        Member.findOrCreate({ where: { id: interaction.user.id } }),
+        Member.findOrCreate({
+          where: { id: targetUser.id, username: targetUser.username },
+        }),
+        Member.findOrCreate({
+          where: {
+            id: interaction.user.id,
+            username: interaction.user.username,
+          },
+        }),
       ]);
 
       const notebookMsg = await notebook(

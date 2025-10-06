@@ -48,8 +48,15 @@ module.exports = {
       }
       
       await Promise.all([
-        Member.findOrCreate({ where: { id: targetUser.id } }),
-        Member.findOrCreate({ where: { id: interaction.user.id } }),
+        Member.findOrCreate({
+          where: { id: targetUser.id, username: targetUser.username },
+        }),
+        Member.findOrCreate({
+          where: {
+            id: interaction.user.id,
+            username: interaction.user.username,
+          },
+        }),
       ]);
 
       const notebookMsg = await notebook(
@@ -65,7 +72,7 @@ module.exports = {
         memberId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Mute",
-        length: fromMillis(duration),
+        length: duration,
         reason: reason,
         notebookMsgId: notebookMsg.id,
       });
