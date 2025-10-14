@@ -50,9 +50,4 @@ for (const file of eventFiles) {
   }
 }
 
-
-(async () => {
-  await sequelize.authenticate();
-  // await sequelize.sync({ force: true });
-})();
 client.login(token);

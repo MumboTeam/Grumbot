@@ -6,8 +6,7 @@ const {
 } = require("discord.js");
 const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
-const Case = require("../../models/case");
-const Member = require("../../models/member");
+const { Case, Member } = require("../../models");
 const { colors } = require("../../config.json");
 const notebook = require("../../utils/notebook");
 

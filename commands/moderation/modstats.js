@@ -7,7 +7,7 @@ const {
   ActionRowBuilder,
   ButtonStyle,
 } = require("discord.js");
-const Case = require("../../models/case");
+const { Case } = require("../../models");
 const { colors } = require("../../config.json");
 
 module.exports = {

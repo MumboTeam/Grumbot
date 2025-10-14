@@ -5,7 +5,7 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
-const Case = require("../../models/case");
+const { Case } = require("../../models");
 const { colors } = require("../../config.json");
 
 module.exports = {

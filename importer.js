@@ -1,6 +1,4 @@
-const sequelize = require("./db");
-const Member = require("./models/member");
-const Case = require("./models/case");
+const { sequelize, Member, Case } = require("./models");
 
 const { logs } = require("./modlogs.json");
 
@@ -10,22 +8,22 @@ const { logs } = require("./modlogs.json");
 
   let i = 1;
   for (let log of logs) {
-    if (!(await Member.findOne({ where: { id: log.user.id } }))) {
-      Member.create({
+    if (!(await Member.findByPk(log.user.id))) {
+      await Member.create({
         id: log.user.id,
         username: log.user.username,
         avatar: log.user.avatarURL,
       });
     }
-    if (!(await Member.findOne({ where: { id: log.mod.id } }))) {
-      Member.create({
+    if (!(await Member.findByPk(log.mod.id))) {
+      await Member.create({
         id: log.mod.id,
         username: log.mod.username,
         avatar: log.mod.avatarURL,
       });
     }
 
-    Case.create({
+    await Case.create({
       id: log.caseNum,
       memberId: log.user.id,
       moderatorId: log.mod.id,

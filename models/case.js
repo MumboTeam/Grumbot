@@ -12,10 +12,14 @@ const Case = sequelize.define(
     },
     moderatorId: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
       references: { model: "Members", key: "id" },
     },
-    action: { type: DataTypes.STRING, allowNull: false },
+    action: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: { isIn: [["Verbal", "Warn", "Mute", "Unmute", "Kick", "Ban", "Unban"]] },
+    },
     length: { type: DataTypes.INTEGER },
     reason: { type: DataTypes.TEXT },
     notebookMsgId: { type: DataTypes.STRING },
@@ -25,5 +29,10 @@ const Case = sequelize.define(
     timestamps: false,
   }
 );
+
+Case.associate = (models) => {
+  Case.belongsTo(models.Member, { foreignKey: 'memberId', as: 'member', onDelete: 'CASCADE' });
+  Case.belongsTo(models.Member, { foreignKey: 'moderatorId', as: 'moderator', onDelete: 'SET NULL' });
+};
 
 module.exports = Case;

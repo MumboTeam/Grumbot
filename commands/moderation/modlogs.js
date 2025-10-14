@@ -8,7 +8,7 @@ const {
   ButtonStyle,
 } = require("discord.js");
 const {fromMillis} = require("../../utils/time");
-const Case = require("../../models/case");
+const { Case } = require("../../models");
 const { colors } = require("../../config.json");
 
 const PAGE_SIZE = 10;

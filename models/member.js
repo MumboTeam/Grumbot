@@ -14,10 +14,18 @@ const Member = sequelize.define(
     lbHidden: { type: DataTypes.BOOLEAN, defaultValue: false },
     javaId: { type: DataTypes.STRING },
     bedrockId: { type: DataTypes.STRING },
+    spooncraft: { type: DataTypes.BOOLEAN, defaultValue: false },
   },
   {
     timestamps: false,
   }
 );
+
+Member.associate = (models) => {
+  Member.hasMany(models.Case, { foreignKey: 'memberId', as: 'cases' });
+  Member.hasMany(models.Case, { foreignKey: 'moderatorId', as: 'moderatedCases' });
+  Member.hasMany(models.McCase, { foreignKey: 'memberId', as: 'mcCases' });
+  Member.hasMany(models.McCase, { foreignKey: 'moderatorId', as: 'moderatedMcCases'});
+};
 
 module.exports = Member;
