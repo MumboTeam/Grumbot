@@ -1,21 +1,13 @@
 const { MessageFlags, EmbedBuilder } = require("discord.js");
 const { colors } = require("../config.json");
+const { SELF_MODERATE, BOT_MODERATE, ROLE_ISSUE, BOT_ROLE_ISSUE} = require("../utils/errors");
 
 async function checkRoles(interaction, targetUser, action = "moderate") {
   // Self moderation check
   if (targetUser.id === interaction.user.id) {
     return {
       ok: false,
-      replyOptions: {
-        embeds: [
-          new EmbedBuilder()
-            .setColor(parseInt(colors.alert))
-            .setDescription(
-              `<:fail:1420458665160478921> You cannot ${action} yourself!`
-            ),
-        ],
-        flags: MessageFlags.Ephemeral,
-      },
+      reply: SELF_MODERATE(action),
     };
   }
 
@@ -23,16 +15,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
   if (targetUser.bot) {
     return {
       ok: false,
-      replyOptions: {
-        embeds: [
-          new EmbedBuilder()
-            .setColor(parseInt(colors.alert))
-            .setDescription(
-              `<:fail:1420458665160478921> You cannot ${action} bots!`
-            ),
-        ],
-        flags: MessageFlags.Ephemeral,
-      },
+      reply: BOT_MODERATE(action),
     };
   }
 
@@ -45,16 +28,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
   if (targetHighestRole.position >= executorHighestRole.position) {
     return {
       ok: false,
-      replyOptions: {
-        embeds: [
-          new EmbedBuilder()
-            .setColor(parseInt(colors.alert))
-            .setDescription(
-              `<:fail:1420458665160478921> You cannot ${action} ${targetUser.tag} because their highest role (${targetHighestRole.name}) is equal to or higher than yours (${executorHighestRole.name}).`
-            ),
-        ],
-        flags: MessageFlags.Ephemeral,
-      },
+      reply: ROLE_ISSUE(action, targetUser.username),
     };
   }
 
@@ -65,16 +39,7 @@ async function checkRoles(interaction, targetUser, action = "moderate") {
   if (targetHighestRole.position >= botMember.roles.highest.position) {
     return {
       ok: false,
-      replyOptions: {
-        embeds: [
-          new EmbedBuilder()
-            .setColor(parseInt(colors.alert))
-            .setDescription(
-              `<:fail:1420458665160478921> I cannot ${action} ${targetUser.tag} because their highest role (${targetHighestRole.name}) is equal to or higher than my highest role (${botMember.roles.highest.name}).`
-            ),
-        ],
-        flags: MessageFlags.Ephemeral,
-      },
+      reply: BOT_ROLE_ISSUE(action, targetUser.username),
     };
   }
 

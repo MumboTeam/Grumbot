@@ -7,7 +7,8 @@ const {
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case, Member } = require("../../models");
 const { colors } = require("../../config.json");
-const notebook = require("../../utils/notebook");
+const notebook = require("../../notebooks/dcNotebook");
+const { GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -75,15 +76,7 @@ module.exports = {
       await interaction.followUp({ embeds: [reply] });
     } catch (error) {
       console.error("Error in verbal command:", error);
-      const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
-        .setDescription(
-          "<:fail:1420458665160478921> An error occurred while trying to log the verbal."
-        );
-      await interaction.followUp({
-        embeds: [reply],
-        flags: MessageFlags.Ephemeral,
-      });
+      await interaction.followUp(GENERIC_ISSUE());
     }
   },
 };

@@ -9,6 +9,7 @@ const {
 } = require("discord.js");
 const { Case } = require("../../models");
 const { colors } = require("../../config.json");
+const { GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -93,14 +94,7 @@ module.exports = {
       });
     } catch (error) {
       console.error("Error in modstats command:\n", error);
-      const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
-        .setDescription(
-          "<:fail:1420458665160478921> An error occurred while fetching modstats"
-        );
-      await interaction.followUp({
-        embeds: [reply],
-      });
+      await interaction.followUp(GENERIC_ISSUE());
     }
   },
 };

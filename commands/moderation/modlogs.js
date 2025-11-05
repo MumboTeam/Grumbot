@@ -10,6 +10,7 @@ const {
 const {fromMillis} = require("../../utils/time");
 const { Case } = require("../../models");
 const { colors } = require("../../config.json");
+const { GENERIC_ISSUE } = require("../../utils/errors");
 
 const PAGE_SIZE = 10;
 
@@ -165,14 +166,7 @@ module.exports = {
       });
     } catch (error) {
       console.error("Error in modlogs command:", error);
-      const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
-        .setDescription(
-          "<:fail:1420458665160478921> An error occurred while fetching modlogs."
-        );
-      await interaction.followUp({
-        embeds: [reply],
-      });
+      await interaction.followUp(GENERIC_ISSUE());
     }
   },
 };

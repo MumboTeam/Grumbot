@@ -8,7 +8,8 @@ const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case, Member } = require("../../models");
 const { colors } = require("../../config.json");
-const notebook = require("../../utils/notebook");
+const notebook = require("../../notebooks/dcNotebook");
+const { INVALID_DURRATION, GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -43,9 +44,13 @@ module.exports = {
     try {
       const result = await checkRoles(interaction, targetUser, "mute");
       if (!result.ok) {
-        return await interaction.followUp(result.replyOptions);
+        return await interaction.followUp(result.reply);
       }
-      
+
+      if (durration === null) {
+        return await interaction.followUp(INVALID_DURRATION());
+      }
+
       await Promise.all([
         Member.findOrCreate({
           where: { id: targetUser.id, username: targetUser.username },
@@ -108,15 +113,7 @@ module.exports = {
       await interaction.followUp(`Success`);
     } catch (error) {
       console.error("Error in mute command:", error);
-      const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
-        .setDescription(
-          "<:fail:1420458665160478921> An error occurred while trying to mute the user."
-        );
-      await interaction.followUp({
-        embeds: [reply],
-        flags: MessageFlags.Ephemeral,
-      });
+      await interaction.followUp(GENERIC_ISSUE());
     }
   },
 };

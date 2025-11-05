@@ -7,6 +7,7 @@ const {
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case } = require("../../models");
 const { colors } = require("../../config.json");
+const { GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -55,15 +56,7 @@ module.exports = {
       await interaction.followUp(`Success`);
     } catch (error) {
       console.error("Error in unmute command:", error);
-      const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
-        .setDescription(
-          "<:fail:1420458665160478921> An error occurred while trying to unmute the user."
-        );
-      await interaction.followUp({
-        embeds: [reply],
-        flags: MessageFlags.Ephemeral,
-      });
+      await interaction.followUp(GENERIC_ISSUE());
     }
   },
 };

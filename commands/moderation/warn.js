@@ -8,7 +8,8 @@ const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case, Member } = require("../../models");
 const { colors } = require("../../config.json");
-const notebook = require("../../utils/notebook");
+const notebook = require("../../notebooks/dcNotebook");
+const { GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -92,15 +93,7 @@ module.exports = {
       await interaction.followUp(`Success`);
     } catch (error) {
       console.error("Error in warn command:", error);
-      const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
-        .setDescription(
-          "<:fail:1420458665160478921> An error occurred while trying to warn the user."
-        );
-      await interaction.followUp({
-        embeds: [reply],
-        flags: MessageFlags.Ephemeral,
-      });
+      await interaction.followUp(GENERIC_ISSUE());
     }
   },
 };
