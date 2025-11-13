@@ -2,7 +2,6 @@ const { Events, ChannelType } = require("discord.js");
 const { guildId, notebookChannelId } = require("../config.json");
 const { sequelize } = require("../models");
 const express = require("express");
-const mcRouter = require("../routes/mc");
 
 const app = express();
 const port = 3000;
@@ -55,17 +54,29 @@ module.exports = {
       await Promise.all([...memberCachePromises, ...messageCachePromises]);
     }
 
-    // Start the database
+    // Connect to the database
     await sequelize.authenticate();
     // await sequelize.sync({ force: true }); // Dev only
     console.log("Database connected");
 
-    // Start the webserver
+    // Setup routes
     app.get("/", (req, res) => {
       res.status(200).json({ message: "Mumbot API is running!" });
     });
+    // We have to pass the client to the mc router so that it can log notebook messages
+    // There may be a better way to do this
+    const mcRouter = require("../routes/mc")(client);
     app.use("/mc", mcRouter);
 
+    // Youtube stuff
+    const youtubeRouter = require("../routes/youtube")(client);
+    app.use(
+      "/youtube",
+      express.text({ type: "application/atom+xml" }),
+      youtubeRouter
+    );
+
+    //Start the server
     app.listen(port, () => {
       console.log(`Webserver listening on port ${port}`);
     });

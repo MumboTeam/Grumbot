@@ -2,6 +2,8 @@
   "guildId": "892054451731451924",
   "logChannelId": "1420995700182745138",
   "notebookChannelId": "1422605598804934656",
+  "mcNotebookChannelId": "1428075117455478865",
+  "videoAlertChannelId": "892054451731451927",
   "ignoredChannels": ["1420995700182745138", "1422605598804934656"],
   "colors": {
     "primary": "0x40828f",
