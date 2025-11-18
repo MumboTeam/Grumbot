@@ -1,6 +1,8 @@
 const { Events, ChannelType } = require("discord.js");
 const { guildId, notebookChannelId } = require("../config.json");
 const { sequelize } = require("../models");
+const { Subscription } = require("../models");
+const { scheduleSubscription } = require("../utils/youtube");
 const express = require("express");
 
 const app = express();
@@ -58,6 +60,12 @@ module.exports = {
     await sequelize.authenticate();
     // await sequelize.sync({ force: true }); // Dev only
     console.log("Database connected");
+
+    // Schedule Youtube subscriptions
+    const subscriptions = await Subscription.findAll();
+    subscriptions.forEach((subscription) => {
+      scheduleSubscription(subscription.channelId, subscription.expiresAt);
+    });
 
     // Setup routes
     app.get("/", (req, res) => {

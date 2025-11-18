@@ -8,6 +8,7 @@ const sequelize = new Sequelize(
   {
     host: config.db_host,
     dialect: config.db_dialect,
+    logging: false,
   }
 );
 

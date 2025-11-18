@@ -3,12 +3,29 @@ const { youtubeCallbackUrl } = require("../secrets.json");
 const { parseStringPromise } = require("xml2js");
 const { videoAlertChannelId } = require("../config.json");
 const { EmbedBuilder } = require("@discordjs/builders");
+const { Subscription } = require("../models");
+const { scheduleSubscription } = require("../utils/youtube");
+
+async function saveSubscription(channelId, leaseSeconds) {
+  const expiresAt = new Date(Date.now() + leaseSeconds * 1000);
+  await Subscription.upsert({ channelId, expiresAt });
+  console.log(`Saved subscription for ${channelId}, expires at ${expiresAt}`);
+
+  scheduleSubscription(channelId, expiresAt);
+}
 
 module.exports = (client) => {
   // Verification challenge
   router.get("/callback", async (req, res) => {
     const challenge = req.query["hub.challenge"];
-    console.log(req);
+    const mode = req.query["hub.mode"];
+
+    if (mode == "subscribe") {
+      const topic = new URL(decodeURIComponent(req.query["hub.topic"]));
+      const channelId = topic.searchParams.get("channel_id");
+      saveSubscription(channelId, req.query["hub.lease_seconds"]);
+    }
+
     if (challenge) {
       console.log("YouTube verification challenge received.");
       return res.status(200).send(challenge);
@@ -19,20 +36,13 @@ module.exports = (client) => {
   // Notification handler
   router.post("/callback", async (req, res) => {
     try {
-      console.log(client);
-      const xml = req.body;
-      const result = await parseStringPromise(xml, { explicitArray: false });
-
-      console.log(result);
+      const result = await parseStringPromise(req.body, {
+        explicitArray: false,
+      });
 
       const entry = result.feed.entry;
-      console.log(entry);
-      console.log(entry?.link);
       const link = entry?.link?.$?.href;
-      console.log(link);
       const channelName = entry?.author?.name;
-      console.log(entry?.author);
-      console.log(channelName);
 
       if (!link) {
         console.log("Skipping non-upload event");
