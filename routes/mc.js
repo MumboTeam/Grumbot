@@ -1,49 +1,94 @@
 const router = require("express").Router();
 const { Op } = require("sequelize");
 const { McCase, Member } = require("../models");
+const notebook = require("../notebooks/mcNotebook");
+const { fromMillis } = require("../utils/time");
 
-router.post("/", async (req, res) => {
-  try {
-    const { memberId, moderatorId, action, length, reason, notebookMsgId } =
-      req.body;
-    const newCase = await McCase.create({
-      memberId,
-      moderatorId,
-      action,
-      length,
-      reason,
-      notebookMsgId,
-    });
-    res.status(201).json(newCase);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal Server Error" });
-  }
-});
+module.exports = (client) => {
+  router.post("/infractions", async (req, res) => {
+    try {
+      const { playerId, playerName, moderatorId, action, length, reason } = req.body;
 
-router.post("/whitelist", async (req, res) => {
-  try {
-    const { uuid } = req.body;
+      if (!playerId || !playerName ||!moderatorId || !action || !reason) {
+        return res.status(400).json({ error: "All fields are required" });
+      }
 
-    if (!uuid) {
-      return res.status(400).json({ error: "uuid is required" });
+      const [member, moderator] = await Promise.all([
+        Member.findOne({
+          where: {
+            [Op.or]: [{ javaId: playerId }, { bedrockId: playerId }],
+          },
+        }),
+        Member.findOne({
+          where: {
+            [Op.or]: [{ javaId: moderatorId }, { bedrockId: moderatorId }],
+          },
+        }),
+      ]);
+
+      if (!member) {
+        return res.status(400).json({ error: "Member not found" });
+      }
+
+      if (!moderator) {
+        return res.status(400).json({ error: "Moderator not found" });
+      }
+
+      const notebookMsg = await notebook(
+        client,
+        member.username,
+        member.id,
+        // If the legth is 16, it's a bedrock Xuid
+        playerId.length == 16 ? "Bedrock" : "Java",
+        playerName,
+        playerId,
+        action,
+        length ? fromMillis(length) : null,
+        reason
+      );
+
+      const newCase = await McCase.create({
+        memberId: member.id,
+        moderatorId: moderator.id,
+        action,
+        length,
+        reason,
+        notebookMsgId: notebookMsg.id,
+      });
+
+      res.status(201).json(newCase);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal Server Error" });
     }
+  });
 
-    const member = await Member.findOne({
-      where: {
-        [Op.or]: [{ javaId: uuid }, { bedrockId: uuid }],
-      },
-    });
+  router.post("/whitelist", async (req, res) => {
+    try {
+      const { uuid } = req.body;
 
-    if (member) {
-      res.status(200).json({ recognized: true, spooncraft: member.spooncraft });
-    } else {
-      res.status(200).json({ recognized: false, spooncraft: false });
+      if (!uuid) {
+        return res.status(400).json({ error: "uuid is required" });
+      }
+
+      const member = await Member.findOne({
+        where: {
+          [Op.or]: [{ javaId: uuid }, { bedrockId: uuid }],
+        },
+      });
+
+      if (member) {
+        res
+          .status(200)
+          .json({ recognized: true, spooncraft: member.spooncraft });
+      } else {
+        res.status(200).json({ recognized: false, spooncraft: false });
+      }
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal Server Error" });
     }
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal Server Error" });
-  }
-});
+  });
 
-module.exports = router;
+  return router;
+};
