@@ -1,6 +1,7 @@
 const { Events } = require("discord.js");
-const { notebookChannelId } = require("../config.json");
-const Case = require("../models/case");
+const { notebookChannelId, guildId } = require("../config.json");
+const { Case } = require("../models/case");
+const xp = require("../xp");
 
 function getBase(content) {
   // split only the first 3 or 4 occurrences of " - " - this is really really messy
@@ -36,44 +37,30 @@ function getBase(content) {
   return parts.join(" - ") + " - ";
 }
 
+async function notebookMessage(message) {
+  if (!message.reference) return;
+
+  const replied = await message.channel.messages.fetch(
+    message.reference.messageId
+  );
+  if (replied.author.id != message.client.user.id) return;
+
+  await message.delete();
+  const reason = message.content;
+
+  const caseInfo = await Case.findOne({
+    where: { notebookMsgId: replied.id },
+  });
+
+  await caseInfo.update({ reason: reason });
+  replied.edit(getBase(replied.content) + reason);
+}
+
 module.exports = {
   name: Events.MessageCreate,
   async execute(message) {
-    if (message.channelId != notebookChannelId) return;
     if (message.author.bot) return;
-
-    const reason = message.content;
-    await message.delete();
-
-    if (message.reference) {
-      const replied = await message.channel.messages.fetch(
-        message.reference.messageId
-      );
-
-      if (replied.author.id == message.client.user.id) {
-        const caseInfo = await Case.findOne({
-          where: { notebookMsgId: replied.id },
-        });
-
-        await caseInfo.update({ reason: reason });
-        replied.edit(getBase(replied.content) + reason);
-      }
-    } else {
-      const notebook = message.client.channels.cache.get(notebookChannelId);
-      const lastBotMessage = await notebook.messages
-        .fetch({ limit: 1 })
-        .then((messages) => {
-          return messages.first();
-        });
-
-      if (lastBotMessage) {
-        const caseInfo = await Case.findOne({
-          where: { notebookMsgId: lastBotMessage.id },
-        });
-
-        await caseInfo.update({ reason: reason });
-        await lastBotMessage.edit(getBase(lastBotMessage.content) + reason);
-      }
-    }
+    if (message.channelId == notebookChannelId) notebookMessage(message);
+    if (message.guildId == guildId) xp.onMessage(message);
   },
 };
