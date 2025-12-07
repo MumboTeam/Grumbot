@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { Sequelize, DataTypes } = require("sequelize");
 const sequelize = require("../db");
 
 const db = {};
@@ -11,7 +12,8 @@ fs.readdirSync(__dirname)
     );
   })
   .forEach((file) => {
-    const model = require(path.join(__dirname, file));
+    const modelDef = require(path.join(__dirname, file));
+    const model = modelDef(sequelize, DataTypes);
     db[model.name] = model;
   });
 
@@ -22,5 +24,6 @@ Object.keys(db).forEach((modelName) => {
 });
 
 db.sequelize = sequelize;
+db.Sequelize = Sequelize;
 
 module.exports = db;

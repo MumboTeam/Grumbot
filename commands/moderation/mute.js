@@ -47,7 +47,7 @@ module.exports = {
         return await interaction.followUp(result.reply);
       }
 
-      if (durration === null) {
+      if (duration === null) {
         return await interaction.followUp(INVALID_DURRATION());
       }
 

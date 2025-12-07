@@ -1,22 +1,20 @@
-const { DataTypes } = require("sequelize");
-const sequelize = require("../db");
+module.exports = (sequelize, DataTypes) => {
+  const Subscription = sequelize.define(
+    "Subscription",
+    {
+      channelId: {
+        type: DataTypes.STRING,
+        primaryKey: true,
+      },
 
-const Subscription = sequelize.define(
-  "Subscription",
-  {
-    channelId: {
-      type: DataTypes.STRING,
-      primaryKey: true,
+      expiresAt: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
     },
-
-    expiresAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
-  },
-  {
-    timestamps: false,
-  }
-);
-
-module.exports = Subscription;
+    {
+      timestamps: false,
+    }
+  );
+  return Subscription;
+};
