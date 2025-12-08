@@ -7,7 +7,7 @@ const {
 const { toMillis, fromMillis } = require("../../utils/time");
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case, Member } = require("../../models");
-const { colors } = require("../../config.json");
+const config = require("../../config");
 const notebook = require("../../notebooks/dcNotebook");
 const { INVALID_DURRATION, GENERIC_ISSUE } = require("../../utils/errors");
 
@@ -83,7 +83,7 @@ module.exports = {
 
       // Build the responses
       const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.success))
+        .setColor(parseInt(config.colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***${
             targetUser.username
@@ -91,7 +91,7 @@ module.exports = {
         );
 
       const dm = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `You were muted in ${interaction.guild.name} for ${fromMillis(
             duration

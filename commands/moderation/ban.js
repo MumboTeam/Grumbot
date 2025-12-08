@@ -6,7 +6,7 @@ const {
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case, Member } = require("../../models");
-const { colors } = require("../../config.json");
+const config = require("../../config");
 const notebook = require("../../notebooks/dcNotebook");
 const { GENERIC_ISSUE } = require("../../utils/errors");
 
@@ -66,13 +66,13 @@ module.exports = {
 
       // Build the responses
       const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.success))
+        .setColor(parseInt(config.colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***${targetUser.username} was banned*** | ${reason}`
         );
 
       const dm = new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `***You were banned from ${interaction.guild.name}*** | ${reason}`
         );

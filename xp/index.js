@@ -1,11 +1,11 @@
 const { Member } = require("../models");
-const { xpCurve } = require("../config.json");
+const config = require("../config");
 const CooldownMap = require("./cooldownMap");
 
 const cooldown = new CooldownMap();
 
 // budget `exec`
-const xpForLevel = new Function("x", `return ${xpCurve};`);
+const xpForLevel = new Function("x", `return ${config.xpCurve};`);
 
 function levelForXp(xp) {
   if (xp < 0) return 0;

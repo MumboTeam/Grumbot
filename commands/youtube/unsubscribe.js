@@ -1,6 +1,5 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { colors } = require("../../config.json");
-const { youtubeCallbackUrl } = require("../../secrets.json");
+const config = require("../../config");
 const { GENERIC_ISSUE } = require("../../utils/errors");
 const { MessageFlags, EmbedBuilder } = require("discord.js");
 const { subscribe } = require("../../utils/youtube");
@@ -25,7 +24,7 @@ module.exports = {
       await Subscription.destroy({ where: { channelId } });
 
       const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.success))
+        .setColor(parseInt(config.colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***Unsubscribed from ${channelId}***`
         );

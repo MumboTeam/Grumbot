@@ -1,10 +1,10 @@
-const { youtubeCallbackUrl } = require("../secrets.json");
+const config = require("../config");
 
 async function subscribe(mode, channelId) {
   const params = new URLSearchParams({
     "hub.mode": mode,
     "hub.topic": `https://www.youtube.com/xml/feeds/videos.xml?channel_id=${channelId}`,
-    "hub.callback": youtubeCallbackUrl,
+    "hub.callback": config.secrets.youtubeCallbackUrl,
     "hub.verify": "async",
   });
 

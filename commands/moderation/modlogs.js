@@ -9,7 +9,7 @@ const {
 } = require("discord.js");
 const {fromMillis} = require("../../utils/time");
 const { Case } = require("../../models");
-const { colors } = require("../../config.json");
+const config = require("../../config");
 const { GENERIC_ISSUE } = require("../../utils/errors");
 
 const PAGE_SIZE = 10;
@@ -54,7 +54,7 @@ async function fetchLogsAndBuildEmbed(memberId, username, page = 1) {
   const fields = rows.map((c) => formatCaseRow(c));
 
   const embed = new EmbedBuilder()
-    .setColor(parseInt(colors.primary))
+    .setColor(parseInt(config.colors.primary))
     .setTitle(
       `Modlogs for ${username} (Page ${currentPage} of ${totalPages})`
     )

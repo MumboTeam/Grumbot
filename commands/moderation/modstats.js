@@ -8,7 +8,7 @@ const {
   ButtonStyle,
 } = require("discord.js");
 const { Case } = require("../../models");
-const { colors } = require("../../config.json");
+const config = require("../../config");
 const { GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
@@ -57,7 +57,7 @@ module.exports = {
       if (!verbals && !warns && !mutes && !bans) {
         console.log("No mod actions found");
         const embed = new EmbedBuilder()
-          .setColor(parseInt(colors.primary))
+          .setColor(parseInt(config.colors.primary))
           .setAuthor({
             name: targetMod.user.username,
             iconURL: targetMod.avatarURL() ?? targetMod.user.avatarURL(),
@@ -71,7 +71,7 @@ module.exports = {
       }
 
       const embed = new EmbedBuilder()
-        .setColor(parseInt(colors.primary))
+        .setColor(parseInt(config.colors.primary))
         .setAuthor({
           name: targetMod.user.username,
           iconURL: targetMod.avatarURL() ?? targetMod.user.avatarURL(),

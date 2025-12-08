@@ -1,11 +1,11 @@
 const { MessageFlags, EmbedBuilder } = require("discord.js");
-const { colors } = require("../config.json");
+const config = require("../config");
 
 const INVALID_DURRATION = () => {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `<:fail:1420458665160478921> Invalid durration specified. Please use a value like "5m", "3h", or "1d"`
         ),
@@ -18,7 +18,7 @@ const SELF_MODERATE = (action) => {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `<:fail:1420458665160478921> You cannot ${action} yourself!`
         ),
@@ -31,7 +31,7 @@ const BOT_MODERATE = (action) => {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `<:fail:1420458665160478921> You cannot ${action} bots!`
         ),
@@ -44,7 +44,7 @@ const ROLE_ISSUE = (action, user) => {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `<:fail:1420458665160478921> You cannot ${action} ${user} because their highest role is equal to or higher than yours.`
         ),
@@ -57,7 +57,7 @@ const BOT_ROLE_ISSUE = (action, user) => {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(
           `<:fail:1420458665160478921> I cannot ${action} ${user} because their highest role is equal to or higher than mine.`
         ),
@@ -70,7 +70,7 @@ const GENERIC_ISSUE = () => {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(parseInt(colors.alert))
+        .setColor(parseInt(config.colors.alert))
         .setDescription(`<:fail:1420458665160478921> An error occurred`),
     ],
     flags: MessageFlags.Ephemeral,

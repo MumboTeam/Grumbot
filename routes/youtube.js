@@ -1,10 +1,9 @@
 const router = require("express").Router();
-const { youtubeCallbackUrl } = require("../secrets.json");
+const config = require("../config");
 const { parseStringPromise } = require("xml2js");
-const { videoAlertChannelId } = require("../config.json");
-const { EmbedBuilder } = require("@discordjs/builders");
 const { Subscription } = require("../models");
 const { scheduleSubscription } = require("../utils/youtube");
+const formatPlaceholders = require("../utils/formatPlaceholders");
 
 async function saveSubscription(channelId, leaseSeconds) {
   const expiresAt = new Date(Date.now() + leaseSeconds * 1000);
@@ -65,7 +64,11 @@ module.exports = (client) => {
 
       const channel = await client.channels.fetch(videoAlertChannelId);
       channel.send(
-        `@no one ${channelName} just posted a new video, go check it out! ${link}`
+        formatPlaceholders(config.videoAnnouncementMessage, {
+          ping: config.ping != "" ? `<@${config.videoPingRole}>` : "",
+          channel: channelName,
+          link: link,
+        })
       );
 
       res.sendStatus(200);

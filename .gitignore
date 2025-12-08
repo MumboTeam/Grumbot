@@ -1,4 +1,4 @@
 node_modules
-secrets.json
+config/secrets.toml
 commands/test
 modlogs.json

@@ -1,15 +1,15 @@
 const { Events, EmbedBuilder } = require("discord.js");
-const { colors, logChannelId, guildId, ignoredChannels } = require("../config.json");
+const config = require("../config");
 
 module.exports = {
   name: Events.MessageDelete,
   async execute(message) {
-    //Check that we are paying attention to the right server
-    if (message.guildId != guildId) {
+    if (config.ignoredChannels.includes(message.channelId)) {
       return;
     }
 
-    if (ignoredChannels.includes(message.channelId)) {
+    //Check that we are paying attention to the right server
+    if (message.guildId != config.guildId) {
       return;
     }
 
@@ -17,7 +17,7 @@ module.exports = {
     const author = message.member;
 
     const log = new EmbedBuilder()
-      .setColor(parseInt(colors.alert))
+      .setColor(parseInt(config.colors.alert))
       .setAuthor({
         name: author.user.username,
         iconURL: author.avatarURL() ?? author.user.avatarURL(),
@@ -26,6 +26,6 @@ module.exports = {
         `**Message sent by <@${author.id}> deleted in** <#${message.channelId}>\n${message.content}`
       );
 
-    client.channels.cache.get(logChannelId).send({ embeds: [log] });
+    client.channels.cache.get(config.logChannelId).send({ embeds: [log] });
   },
 };

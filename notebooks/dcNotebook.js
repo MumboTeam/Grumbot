@@ -1,7 +1,7 @@
-const { notebookChannelId } = require("../config.json");
+const config = require("../config");
 
 async function notebook(client, username, id, action, reason, length = null) {
-  const notebook = client.channels.cache.get(notebookChannelId);
+  const notebook = client.channels.cache.get(config.notebookChannelId);
 
   const content = `${username} - ${id} - ${action}${
     length ? ` - ${length}` : ""

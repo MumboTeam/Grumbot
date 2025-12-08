@@ -1,5 +1,5 @@
 const { Events } = require("discord.js");
-const { notebookChannelId, guildId } = require("../config.json");
+const config = require("../config");
 const { Case } = require("../models/case");
 const xp = require("../xp");
 
@@ -60,7 +60,7 @@ module.exports = {
   name: Events.MessageCreate,
   async execute(message) {
     if (message.author.bot) return;
-    if (message.channelId == notebookChannelId) notebookMessage(message);
-    if (message.guildId == guildId) xp.onMessage(message);
+    if (message.channelId == config.notebookChannelId) notebookMessage(message);
+    if (message.guildId == config.guildId) xp.onMessage(message);
   },
 };

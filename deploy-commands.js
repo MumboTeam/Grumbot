@@ -1,6 +1,5 @@
 const { REST, Routes } = require("discord.js");
-const { clientId, token } = require("./secrets.json");
-const { guildId } = require("./config.json");
+const config = require("./config");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -19,14 +18,14 @@ for (const folder of commandFolders) {
   }
 }
 
-const rest = new REST().setToken(token);
+const rest = new REST().setToken(config.secrets.token);
 
 (async () => {
   try {
     console.log("Started refreshing application commands.");
 
     const data = await rest.put(
-      Routes.applicationGuildCommands(clientId, guildId),
+      Routes.applicationGuildCommands(config.secrets.token, config.guildId),
       { body: commands }
     );
 

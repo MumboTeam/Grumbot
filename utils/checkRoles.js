@@ -1,5 +1,3 @@
-const { MessageFlags, EmbedBuilder } = require("discord.js");
-const { colors } = require("../config.json");
 const { SELF_MODERATE, BOT_MODERATE, ROLE_ISSUE, BOT_ROLE_ISSUE} = require("../utils/errors");
 
 async function checkRoles(interaction, targetUser, action = "moderate") {

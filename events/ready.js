@@ -1,5 +1,5 @@
 const { Events, ChannelType } = require("discord.js");
-const { guildId, notebookChannelId } = require("../config.json");
+const config = require("../config");
 const { sequelize } = require("../models");
 const { Subscription } = require("../models");
 const { scheduleSubscription } = require("../utils/youtube");
@@ -13,7 +13,7 @@ module.exports = {
   name: Events.ClientReady,
   once: true,
   async execute(client) {
-    const mainGuild = client.guilds.cache.get(guildId);
+    const mainGuild = client.guilds.cache.get(config.guildId);
     if (mainGuild) {
       // Cache guild members
       const memberCachePromises = client.guilds.cache.map(async (guild) => {

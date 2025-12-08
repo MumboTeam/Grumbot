@@ -1,4 +1,4 @@
-const { mcNotebookChannelId } = require("../config.json");
+const config = require("../config");
 
 async function notebook(
   client,
@@ -11,7 +11,7 @@ async function notebook(
   length = null,
   reason
 ) {
-  const notebook = client.channels.cache.get(mcNotebookChannelId);
+  const notebook = client.channels.cache.get(config.mcNotebookChannelId);
 
   const content = `Discord - ${username} - ${id}\n${accountType} - ${mcName} - ${mcId}\n${action}${
     length ? ` - ${length}` : ""

@@ -6,7 +6,7 @@ const {
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case, Member } = require("../../models");
-const { colors } = require("../../config.json");
+const config = require("../../config");
 const notebook = require("../../notebooks/dcNotebook");
 const { GENERIC_ISSUE } = require("../../utils/errors");
 
@@ -68,7 +68,7 @@ module.exports = {
       });
 
       const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.success))
+        .setColor(parseInt(config.colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***Verbal for ${targetUser.username} logged*** | ${reason}`
         );

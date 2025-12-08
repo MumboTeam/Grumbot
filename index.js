@@ -10,7 +10,7 @@ const {
   GatewayIntentBits,
   MessageFlags,
 } = require("discord.js");
-const { token } = require("./secrets.json");
+const config = require("./config");
 
 const client = new Client({
   intents: [
@@ -50,4 +50,4 @@ for (const file of eventFiles) {
   }
 }
 
-client.login(token);
+client.login(config.secrets.token);

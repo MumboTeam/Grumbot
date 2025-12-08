@@ -1,13 +1,14 @@
 const { Sequelize } = require("sequelize");
-const config = require("./secrets.json");
+const config = require("./config");
+console.log("Secrets loaded:", config.secrets);
 
 const sequelize = new Sequelize(
-  config.db_database,
-  config.db_user,
-  config.db_password,
+  config.secrets.db_database,
+  config.secrets.db_user,
+  config.secrets.db_password,
   {
-    host: config.db_host,
-    dialect: config.db_dialect,
+    host: config.secrets.db_host,
+    dialect: config.secrets.db_dialect,
     logging: false,
   }
 );

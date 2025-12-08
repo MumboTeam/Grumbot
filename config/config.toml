@@ -1,0 +1,86 @@
+## #############################################
+## Discord Server Configuration
+## These IDs define where the bot operates and
+## where different types of messages should go.
+## #############################################
+
+# The main Discord server the bot is tied to.
+guildId = "892054451731451924"
+
+# Channel where the bot sends logs (message tracking, joins, etc.).
+logChannelId = "1420995700182745138"
+
+# Channel used for Discord moderation logs.
+notebookChannelId = "1422605598804934656"
+
+# Channel used for Minecraft moderation logs.
+mcNotebookChannelId = "1428075117455478865"
+
+# Channel where YouTube upload alerts will be sent.
+videoAlertChannelId = "892054451731451927"
+
+
+## #############################################
+## Ignored Channels
+## Channels the bot should completely ignore.
+## Prevents XP gain, commands, or message listeners
+## from running in these channels.
+## #############################################
+
+ignoredChannels = [
+  "1420995700182745138",  # log channel
+  "1422605598804934656",  # discord notebook
+  "1428075117455478865",  # mc notebook
+]
+
+
+## #############################################
+## Visual Design
+## Colors used for embeds and status messages.
+## Stored as hex strings.
+## #############################################
+
+[colors]
+
+# Default theme color used across most embeds.
+primary = "0x40828f"
+
+# Used for positive/OK messages.
+success = "0x43b582"
+
+# Used for warnings/errors.
+alert = "0xf04a47"
+
+
+## #############################################
+## XP / Leveling Configuration
+## You can tweak any of these to rebalance how fast
+## users level up.
+## #############################################
+
+# XP curve formula for total XP required per level.
+xpCurve = "(10*x**3 + 135*x**2 + 455*x) / 6"
+
+# Minimum XP awarded per valid message.
+awardXpMin = 15
+
+# Maximum XP awarded per valid message.
+awardXpMax = 25
+
+# Cooldown (in seconds) before a user can earn XP again.
+cooldown = 60
+
+# Message sent when a user levels up.
+levelUpMessage = "Congrats {user}, you now have {level} spoons in your drawer!"
+
+
+## #############################################
+## YouTube / Video Alerts
+## Controls how the bot announces new uploads.
+## #############################################
+
+# Message sent when a new video is posted.
+videoAnnouncementMessage = "{ping} {channel} just posted a video! Go check it out!\n{link}"
+
+# Role ID to ping when announcing videos.
+videoPingRole = "1447355492971184271"

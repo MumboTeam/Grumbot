@@ -6,7 +6,7 @@ const {
 } = require("discord.js");
 const { checkRoles } = require("../../utils/checkRoles");
 const { Case } = require("../../models");
-const { colors } = require("../../config.json");
+const config = require("../../config");
 const { GENERIC_ISSUE } = require("../../utils/errors");
 
 module.exports = {
@@ -48,7 +48,7 @@ module.exports = {
       await result.targetMember.timeout(null, reason);
 
       const reply = new EmbedBuilder()
-        .setColor(parseInt(colors.success))
+        .setColor(parseInt(config.colors.success))
         .setDescription(
           `<:succeed:1420296192302121001> ***${targetUser.username} was unmuted*** | ${reason}`
         );
