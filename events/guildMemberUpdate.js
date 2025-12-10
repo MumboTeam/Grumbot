@@ -53,8 +53,8 @@ module.exports = {
         })
         .setDescription(`<@${newMember.id}> **nickname changed**`)
         .addFields(
-          { name: "Before", value: oldMember.nickname },
-          { name: "After", value: newMember.nickname }
+          { name: "Before", value: oldMember.nickname ?? "`None`" },
+          { name: "After", value: newMember.nickname ?? "`None`" }
         );
 
       client.channels.cache.get(config.logChannelId).send({ embeds: [log] });
