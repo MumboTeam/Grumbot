@@ -61,12 +61,6 @@ module.exports = {
     // await sequelize.sync({ force: true }); // Dev only
     console.log("Database connected");
 
-    // Schedule Youtube subscriptions
-    const subscriptions = await Subscription.findAll();
-    subscriptions.forEach((subscription) => {
-      scheduleSubscription(subscription.channelId, subscription.expiresAt);
-    });
-
     // Setup routes
     app.get("/", (req, res) => {
       res.status(200).json({ message: "Mumbot API is running!" });
@@ -85,8 +79,17 @@ module.exports = {
     );
 
     //Start the server
-    app.listen(port, () => {
-      console.log(`Webserver listening on port ${port}`);
+    await new Promise((resolve) => {
+      app.listen(port, () => {
+        console.log(`Webserver listening on port ${port}`);
+        resolve();
+      });
+    });
+
+    // Schedule Youtube subscriptions
+    const subscriptions = await Subscription.findAll();
+    subscriptions.forEach((subscription) => {
+      scheduleSubscription(subscription.channelId, subscription.expiresAt);
     });
 
     console.log(`Logged in as ${client.user.tag}!`);

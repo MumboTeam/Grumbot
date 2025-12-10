@@ -25,14 +25,14 @@ async function subscribe(mode, channelId) {
 }
 
 async function scheduleSubscription(channelId, leaseExpiry) {
-  const delay = leaseExpiry.getTime() - Date.now() - 3600 * 1000;
+  let delay = leaseExpiry.getTime() - Date.now() - 3600 * 1000;
   if (delay < 0) delay = 0;
   setTimeout(async () => {
     await subscribe("subscribe", channelId);
   }, delay);
 
   console.log(
-    `Scheduled subscription for channel ID ${channelId} at ${new Date(leaseExpiry.getTime() - 3600 * 1000)}`
+    `Scheduled subscription for channel ID ${channelId} at ${new Date(Date.now() + delay)}`
   );
 }
 
