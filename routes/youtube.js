@@ -64,8 +64,11 @@ module.exports = (client) => {
 
       const channel = await client.channels.fetch(videoAlertChannelId);
       channel.send(
-        formatPlaceholders(config.videoAnnouncementMessage, {
-          ping: config.ping != "" ? `<@${config.videoPingRole}>` : "",
+        formatPlaceholders(config.youtube.videoAnnouncementMessage, {
+          ping:
+            config.youtube.videoPingRole != ""
+              ? `<@${config.youtube.videoPingRole}>`
+              : "",
           channel: channelName,
           link: link,
         })
