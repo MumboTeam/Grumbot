@@ -62,7 +62,9 @@ module.exports = (client) => {
         return res.sendStatus(204);
       }
 
-      const channel = await client.channels.fetch(videoAlertChannelId);
+      const channel = await client.channels.fetch(
+        config.youtube.videoAlertChannelId
+      );
       channel.send(
         formatPlaceholders(config.youtube.videoAnnouncementMessage, {
           ping:
