@@ -16,6 +16,12 @@ module.exports = (sequelize, DataTypes) => {
     },
     {
       timestamps: false,
+      indexes: [
+        {
+          unique: false,
+          fields: ["xp"],
+        },
+      ],
     }
   );
 

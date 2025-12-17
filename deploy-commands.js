@@ -25,7 +25,7 @@ const rest = new REST().setToken(config.secrets.token);
     console.log("Started refreshing application commands.");
 
     const data = await rest.put(
-      Routes.applicationGuildCommands(config.secrets.token, config.guildId),
+      Routes.applicationGuildCommands(config.secrets.clientId, config.guildId),
       { body: commands }
     );
 

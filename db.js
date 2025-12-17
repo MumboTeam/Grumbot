@@ -1,6 +1,5 @@
 const { Sequelize } = require("sequelize");
 const config = require("./config");
-console.log("Secrets loaded:", config.secrets);
 
 const sequelize = new Sequelize(
   config.secrets.db_database,

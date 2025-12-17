@@ -1,6 +1,6 @@
 const { Events } = require("discord.js");
 const config = require("../config");
-const { Case } = require("../models/case");
+const { Case } = require("../models");
 const xp = require("../xp");
 
 function getBase(content) {

@@ -1,11 +1,12 @@
-const { Member } = require("../models");
+const { Member, Sequelize } = require("../models");
 const config = require("../config");
 const CooldownMap = require("./cooldownMap");
+const formatPlaceholders = require("../utils/formatPlaceholders");
 
 const cooldown = new CooldownMap();
 
 // budget `exec`
-const xpForLevel = new Function("x", `return ${config.xpCurve};`);
+const xpForLevel = new Function("x", `return ${config.xp.curve};`);
 
 function levelForXp(xp) {
   if (xp < 0) return 0;
@@ -30,6 +31,14 @@ function levelForXp(xp) {
   return low;
 }
 
+async function getRank(xp) {
+  const higherRankedCount = await Member.count({
+    where: { xp: { [Sequelize.Op.gt]: xp } },
+  });
+
+  return higherRankedCount + 1;
+}
+
 async function awardXp(user, amount) {
   const [member] = await Member.findOrCreate({
     where: { id: user.id },
@@ -46,14 +55,30 @@ async function awardXp(user, amount) {
 
 module.exports = {
   async onMessage(message) {
-    console.log("Message that is ellgible for xp was sent!")
     if (cooldown.onCooldown(message.author.id)) {
-      console.log("User is on cooldown 😔")
       return;
-    };
+    }
 
-    const { leveledUp, newLevel } = await awardXp(message.author, 1);
-    cooldown.set(message.author.id, 60 * 1000);
-    console.log("Added xp to user!")
+    const { leveledUp, newLevel } = await awardXp(
+      message.author,
+      Math.floor(
+        Math.random() * (config.xp.awardMax - config.xp.awardMin + 1) +
+          config.xp.awardMin
+      )
+    );
+    cooldown.set(message.author.id, config.xp.cooldown * 1000);
+
+    if (leveledUp) {
+      await message.reply(
+        formatPlaceholders(config.xp.levelUpMessage, {
+          user: message.author,
+          level: newLevel,
+        })
+      );
+    }
   },
+  xpForLevel,
+  levelForXp,
+  getRank,
+  awardXp,
 };

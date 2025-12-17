@@ -1,15 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const sequelize = require("./db");
-const Case = require("./models/case");
-const Member = require("./models/member");
-const {
-  Client,
-  Collection,
-  Events,
-  GatewayIntentBits,
-  MessageFlags,
-} = require("discord.js");
+const { Client, Collection, GatewayIntentBits } = require("discord.js");
 const config = require("./config");
 
 const client = new Client({
@@ -22,6 +13,7 @@ const client = new Client({
 });
 
 // Setup commands
+console.log("Registering Commands...");
 client.commands = new Collection();
 
 const foldersPath = path.join(__dirname, "commands");
@@ -38,6 +30,7 @@ for (const folder of commandFolders) {
 }
 
 // Setup events
+console.log("Registering Events...");
 const eventsPath = path.join(__dirname, "events");
 const eventFiles = fs.readdirSync(eventsPath);
 for (const file of eventFiles) {
