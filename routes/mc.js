@@ -1,15 +1,39 @@
 const router = require("express").Router();
 const { Op } = require("sequelize");
-const { McCase, Member } = require("../models");
+const { McCase, Member, ApiKey } = require("../models");
 const notebook = require("../notebooks/mcNotebook");
 const { fromMillis } = require("../utils/time");
 
 module.exports = (client) => {
+  router.use(async (req, res, next) => {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+      return res.status(401).json({ error: "Unauthorized: Missing API Key" });
+    }
+
+    try {
+      const validKey = await ApiKey.findOne({
+        where: { key: authHeader },
+      });
+
+      if (!validKey) {
+        return res.status(401).json({ error: "Unauthorized: Invalid API Key" });
+      }
+
+      next();
+    } catch (error) {
+      console.error("Auth Error:", error);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+
   router.post("/infractions", async (req, res) => {
     try {
-      const { playerId, playerName, moderatorId, action, length, reason } = req.body;
+      const { playerId, playerName, moderatorId, action, length, reason } =
+        req.body;
 
-      if (!playerId || !playerName ||!moderatorId || !action || !reason) {
+      if (!playerId || !playerName || !moderatorId || !action || !reason) {
         return res.status(400).json({ error: "All fields are required" });
       }
 

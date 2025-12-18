@@ -33,4 +33,8 @@ const { logs } = require("./modlogs.json");
       createdAt: new Date(log.createdAt + " GMT+0100"),
     });
   }
-})();
+  process.exit(0);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

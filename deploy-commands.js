@@ -30,7 +30,9 @@ const rest = new REST().setToken(config.secrets.token);
     );
 
     console.log(`Successfully reloaded ${data.length} commands.`);
+    process.exit(0);
   } catch (error) {
     console.error(error);
+    process.exit(1);
   }
 })();
