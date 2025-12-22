@@ -40,7 +40,7 @@ async function fetchLogsAndBuildEmbed(memberId, username, page = 1) {
   if (count === 0) {
     return {
       embed: new EmbedBuilder()
-        .setColor(parseInt(colors.primary))
+        .setColor(parseInt(config.colors.primary))
         .setTitle(`Modlogs for ${username}`)
         .setDescription("No cases found."),
       totalPages: 0,
