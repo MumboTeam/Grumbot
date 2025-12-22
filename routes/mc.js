@@ -3,6 +3,7 @@ const { Op } = require("sequelize");
 const { McCase, Member, ApiKey } = require("../models");
 const notebook = require("../notebooks/mcNotebook");
 const { fromMillis } = require("../utils/time");
+const config = require("../config");
 
 module.exports = (client) => {
   router.use(async (req, res, next) => {
@@ -89,7 +90,7 @@ module.exports = (client) => {
 
   router.post("/whitelist", async (req, res) => {
     try {
-      const { uuid } = req.body;
+      const { uuid, name } = req.body;
 
       if (!uuid) {
         return res.status(400).json({ error: "uuid is required" });
@@ -102,9 +103,54 @@ module.exports = (client) => {
       });
 
       if (member) {
-        res
-          .status(200)
-          .json({ recognized: true, spooncraft: member.spooncraft });
+        // Update username if provided
+        if (name) {
+          const fgPrefix = config.minecraft.FgPrefix;
+          if (name.startsWith(fgPrefix)) {
+            const cleanName = name.slice(fgPrefix.length);
+            if (member.bedrockUsername != cleanName) {
+              await member.update({ bedrockUsername: cleanName });
+            }
+          } else {
+            if (member.javaUsername != name) {
+              await member.update({ javaUsername: name });
+            }
+          }
+        }
+
+        const ban = await McCase.findOne({
+          where: {
+            memberId: member.id,
+            action: "Ban",
+          },
+          attributes: {
+            exclude: ["id", "memberId", "moderatorId", "notebookMsgId"],
+          },
+          order: [["createdAt", "DESC"]],
+          include: [
+            {
+              model: Member,
+              as: "moderator",
+              attributes: [
+                "javaId",
+                "javaUsername",
+                "bedrockId",
+                "bedrockUsername",
+              ],
+            },
+          ],
+        });
+
+        const response = {
+          recognized: true,
+          spooncraft: member.spooncraft,
+        };
+
+        if (ban) {
+          response.ban = ban;
+        }
+
+        res.status(200).json(response);
       } else {
         res.status(200).json({ recognized: false, spooncraft: false });
       }

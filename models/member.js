@@ -11,7 +11,9 @@ module.exports = (sequelize, DataTypes) => {
       xp: { type: DataTypes.INTEGER, defaultValue: 0 },
       lbHidden: { type: DataTypes.BOOLEAN, defaultValue: false },
       javaId: { type: DataTypes.STRING },
+      javaUsername: { type: DataTypes.STRING(16), allowNull: true },
       bedrockId: { type: DataTypes.STRING },
+      bedrockUsername: { type: DataTypes.STRING(16), allowNull: true },
       spooncraft: { type: DataTypes.BOOLEAN, defaultValue: false },
     },
     {

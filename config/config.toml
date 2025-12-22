@@ -35,6 +35,17 @@ ignoredChannels = [
 
 
 ## #############################################
+## Minecraft Configuration
+## Settings specific to Minecraft integration.
+## #############################################
+
+[minecraft]
+
+# Prefix used to identify Bedrock players (Floodgate).
+FgPrefix = "."
+
+
+## #############################################
 ## Visual Design
 ## Colors used for embeds and status messages.
 ## Stored as hex strings.
