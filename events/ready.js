@@ -58,7 +58,7 @@ module.exports = {
 
     // Connect to the database
     await sequelize.authenticate();
-    await sequelize.sync({ alter: true }); // Dev only
+    // await sequelize.sync({ alter: true }); // Dev only
     console.log("Database connected");
 
     // Setup routes

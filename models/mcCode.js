@@ -12,11 +12,11 @@ module.exports = (sequelize, DataTypes) => {
       },
       javaId: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
       bedrockId: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
     },
     {

@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { Op } = require("sequelize");
-const { McCase, Member, ApiKey } = require("../models");
+const { McCase, Member, ApiKey, McCode } = require("../models");
 const notebook = require("../notebooks/mcNotebook");
 const { fromMillis } = require("../utils/time");
 const config = require("../config");
@@ -154,6 +154,34 @@ module.exports = (client) => {
       } else {
         res.status(200).json({ recognized: false, spooncraft: false });
       }
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+
+  router.post("/link", async (req, res) => {
+    try {
+      const { uuid, name, code } = req.body;
+
+      if (!uuid || !name || !code) {
+        return res.status(400).json({ error: "All fields are required" });
+      }
+
+      if (code.length !== 4) {
+        return res.status(400).json({ error: "code must be 4 characters" });
+      }
+
+      const isBedrock = uuid.length === 16;
+
+      await McCode.create({
+        code,
+        username: name,
+        javaId: isBedrock ? null : uuid,
+        bedrockId: isBedrock ? uuid : null,
+      });
+
+      res.status(200).json({ success: true });
     } catch (error) {
       console.error(error);
       res.status(500).json({ error: "Internal Server Error" });
