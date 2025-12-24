@@ -69,7 +69,7 @@ module.exports = (client) => {
         formatPlaceholders(config.youtube.videoAnnouncementMessage, {
           ping:
             config.youtube.videoPingRole != ""
-              ? `<@${config.youtube.videoPingRole}>`
+              ? `<@&${config.youtube.videoPingRole}>`
               : "",
           channel: channelName,
           link: link,
