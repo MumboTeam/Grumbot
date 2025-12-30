@@ -1,0 +1,306 @@
+@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;700&display=swap');
+
+:root {
+  --font-main: 'League Spartan', sans-serif;
+  --bg-color: #44723B;
+  --card-bg: #fff;
+  --text-color: #333;
+  --accent-gold: #FFD700;
+  --accent-silver: #C0C0C0;
+  --accent-bronze: #CD7F32;
+  --accent-grey: #484B4E;
+  --stripe-color-1: #fff;
+  --stripe-color-2: #fff8e1;
+  --row-height: 60px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg-color);
+  background-image: url('assets/triangle.png');
+  background-repeat: repeat;
+  background-size: 100px;
+  color: var(--text-color);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.container {
+  width: 95%;
+  max-width: 1600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  font-size: 4rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 4px 4px 0px #000;
+}
+
+/* PODIUM */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: -30px; /* Overlap with list */
+  width: 100%;
+  z-index: 2; /* Sit on top of list */
+}
+
+.podium-card {
+  background: var(--card-bg);
+  border-radius: 15px;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  width: 260px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s;
+  border: 3px solid #000;
+  z-index: 1;
+}
+
+.podium-card:hover {
+  transform: translateY(-5px);
+}
+
+.podium-card.first {
+  transform: scale(1.1);
+  z-index: 3;
+  border-color: var(--accent-gold);
+}
+
+.podium-card.first:hover {
+  transform: scale(1.1) translateY(-5px);
+}
+
+.podium-card.second {
+  border-color: var(--accent-silver);
+  background: #fdfdfd;
+}
+
+.podium-card.third {
+  border-color: var(--accent-bronze);
+  background: #fdfdfd;
+}
+
+.avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  /* border: 3px solid #333; */
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rank-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0.2rem 0;
+}
+
+/* .first .rank-title { color: var(--accent-gold); text-shadow: 1px 1px 0 #000; }
+.second .rank-title { color: var(--accent-silver); text-shadow: 1px 1px 0 #000; }
+.third .rank-title { color: var(--accent-bronze); text-shadow: 1px 1px 0 #000; } */
+.first .rank-title { color: var(--accent-gold); }
+.second .rank-title { color: var(--accent-silver); }
+.third .rank-title { color: var(--accent-bronze); }
+
+.player-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  text-align: center;
+}
+
+/* PODIUM XP PILL */
+.podium-xp-pill {
+    background: var(--bar-bg);
+    padding: 8px 0;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    width: 100%; /* Fill card width */
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-top: 5px;
+    height: 30px; /* Ensure sufficient height */
+}
+
+.podium-xp-pill::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: var(--progress);
+    background: var(--bar-color, #fff);
+    z-index: 1;
+}
+
+/* LIST - STRIPED PAPER CARD */
+.paper-card {
+  width: 100%;
+  background-color: var(--card-bg);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  padding: 40px 0 10px 0; /* Top padding for podium overlap */
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+
+.list-item {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+}
+
+.list-item:nth-child(even) {
+  background-color: var(--stripe-color-1);
+}
+
+.list-item:nth-child(odd) {
+  background-color: var(--stripe-color-2);
+}
+
+.rank-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  width: 50px;
+  margin-right: 1rem;
+}
+
+.list-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  /* border: 2px solid #333; */
+  overflow: hidden;
+  margin-right: 1.5rem;
+}
+
+.list-name-container {
+    flex-grow: 1; /* Push XP block to the right */
+    display: flex;
+    flex-direction: column; /* Stack Name and Username */
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.list-name {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.list-username {
+    font-size: 0.9rem;
+    color: var(--accent-grey);
+    font-weight: 400;
+}
+
+/* XP Block Container */
+.xp-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* List Item specific width */
+.list-item .xp-block {
+    width: 500px;
+}
+
+/* Podium Card specific width */
+.podium-card .xp-block {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Top Row: Level and XP Text */
+.xp-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4px; /* Space between text and bar */
+    font-family: var(--font-main);
+}
+
+.list-level {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.list-xp-text-top {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.list-progress-bar {
+    background: var(--accent-grey);
+    height: 24px;
+    border-radius: 12px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.list-progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: var(--progress);
+    background: var(--bar-color);
+    z-index: 1;
+}
+
+.xp-percent-text {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 2;
+    white-space: nowrap;
+}
+
+.xp-needed { color: var(--accent-grey); }
+
+/* DARK MODE */
+body.dark-mode {
+  --card-bg: #1e1e1e;
+  --text-color: #eee;
+  --stripe-color-1: #1e1e1e;
+  --stripe-color-2: #252525;
+  --accent-grey: #888;
+}
+
+body.dark-mode .podium-card { 
+  background: #2a2a2a;
+}

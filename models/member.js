@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
       avatar: { type: DataTypes.STRING },
       color: { type: DataTypes.INTEGER, defaultValue: parseInt(0x50545a) },
       xp: { type: DataTypes.INTEGER, defaultValue: 0 },
-      lbHidden: { type: DataTypes.BOOLEAN, defaultValue: false },
+      inServer: { type: DataTypes.BOOLEAN, defaultValue: true },
       javaId: { type: DataTypes.STRING },
       javaUsername: { type: DataTypes.STRING(16), allowNull: true },
       bedrockId: { type: DataTypes.STRING },

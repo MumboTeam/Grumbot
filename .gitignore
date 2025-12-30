@@ -3,3 +3,5 @@ config/secrets.toml
 commands/test
 modlogs.json
 rank-card.png
+website/experimental_script.js
+website/experimental_style.css

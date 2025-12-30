@@ -96,3 +96,6 @@ videoAnnouncementMessage = "{ping} {channel} just posted a video! Go check it ou
 
 # Role ID to ping when announcing videos.
 videoPingRole = "1447355492971184271"
+
+# Channel ID to send video alerts to.
+videoAlertChannelId = "892054451731451927"

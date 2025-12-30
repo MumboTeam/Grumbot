@@ -1,4 +1,4 @@
-const { sequelize, Member, Case } = require("./models");
+const { sequelize, Member, Case } = require("../models");
 
 const { logs } = require("./modlogs.json");
 

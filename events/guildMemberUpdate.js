@@ -1,16 +1,18 @@
 const { Events, EmbedBuilder } = require("discord.js");
 const config = require("../config");
+const { Member } = require("../models");
 const { getTimeSince } = require("../utils/time");
 
 module.exports = {
   name: Events.GuildMemberUpdate,
   async execute(oldMember, newMember) {
-    //Check that we are paying attention to the right server 
+    //Check that we are paying attention to the right server
     if (newMember.guild.id != config.guildId) {
       return;
     }
 
     const client = newMember.client;
+    if (newMember.user.bot) return;
 
     const removedRoles = oldMember.roles.cache.filter(
       (role) => !newMember.roles.cache.has(role.id)
@@ -22,7 +24,11 @@ module.exports = {
           name: newMember.user.username,
           iconURL: newMember.avatarURL() ?? newMember.user.avatarURL(),
         })
-        .setDescription(`<@${newMember.id}> **was removed from the \`${removedRoles.map((r) => r.name)}\` role**`);
+        .setDescription(
+          `<@${newMember.id}> **was removed from the \`${removedRoles.map(
+            (r) => r.name
+          )}\` role**`
+        );
 
       client.channels.cache.get(config.logChannelId).send({ embeds: [log] });
     }
@@ -38,7 +44,11 @@ module.exports = {
           name: newMember.user.username,
           iconURL: newMember.avatarURL() ?? newMember.user.avatarURL(),
         })
-        .setDescription(`<@${newMember.id}> **was given the role \`${addedRoles.map((r) => r.name)}\`**`);
+        .setDescription(
+          `<@${newMember.id}> **was given the role \`${addedRoles.map(
+            (r) => r.name
+          )}\`**`
+        );
 
       client.channels.cache.get(config.logChannelId).send({ embeds: [log] });
     }
@@ -58,6 +68,17 @@ module.exports = {
         );
 
       client.channels.cache.get(config.logChannelId).send({ embeds: [log] });
+    }
+
+    // Sync to DB
+    const dbMember = await Member.findOne({ where: { id: newMember.id } });
+    if (dbMember) {
+      await dbMember.update({
+        displayname: newMember.displayName,
+        nickname: newMember.nickname,
+        color: newMember.displayColor, // Roles update might change color
+        avatar: newMember.displayAvatarURL(), // Guild avatar might change
+      });
     }
   },
 };

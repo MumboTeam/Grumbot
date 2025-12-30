@@ -39,16 +39,32 @@ async function getRank(xp) {
   return higherRankedCount + 1;
 }
 
-async function awardXp(user, amount) {
+async function awardXp(guildMember, amount) {
   const [member] = await Member.findOrCreate({
-    where: { id: user.id },
+    where: { id: guildMember.id },
+    defaults: {
+      username: guildMember.user.username,
+      displayname: guildMember.displayName,
+      nickname: guildMember.nickname,
+      avatar: guildMember.displayAvatarURL(),
+      color: guildMember.displayColor,
+      inServer: true,
+    },
   });
 
   const newXp = member.xp + amount;
   const newLevel = levelForXp(newXp);
   const leveledUp = newLevel > levelForXp(member.xp);
 
-  await member.update({ xp: newXp });
+  member.update({
+    xp: newXp,
+    username: guildMember.user.username,
+    displayname: guildMember.displayName,
+    nickname: guildMember.nickname,
+    avatar: guildMember.displayAvatarURL(),
+    color: guildMember.displayColor,
+    inServer: true,
+  });
 
   return { leveledUp, newLevel };
 }
@@ -60,7 +76,7 @@ module.exports = {
     }
 
     const { leveledUp, newLevel } = await awardXp(
-      message.author,
+      message.member,
       Math.floor(
         Math.random() * (config.xp.awardMax - config.xp.awardMin + 1) +
           config.xp.awardMin
@@ -69,7 +85,7 @@ module.exports = {
     cooldown.set(message.author.id, config.xp.cooldown * 1000);
 
     if (leveledUp) {
-      await message.reply(
+      message.reply(
         formatPlaceholders(config.xp.levelUpMessage, {
           user: message.author,
           level: newLevel,
