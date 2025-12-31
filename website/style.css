@@ -5,8 +5,8 @@
   --bg-color: #44723B;
   --card-bg: #fff;
   --text-color: #333;
-  --accent-gold: #FFD700;
-  --accent-silver: #C0C0C0;
+  --accent-gold: #B38F00; /* Darker Gold for Light Mode accessibility */
+  --accent-silver: #969696; /* Darker Silver for Light Mode */
   --accent-bronze: #CD7F32;
   --accent-grey: #484B4E;
   --stripe-color-1: #fff;
@@ -131,10 +131,18 @@ h1 {
 .third .rank-title { color: var(--accent-bronze); }
 
 .player-name {
-  font-size: 1.3rem;
+  font-size: 1.7rem;
   font-weight: 700;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.1rem;
   text-align: center;
+}
+
+.player-username {
+    font-size: 0.9rem;
+    color: var(--accent-grey);
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+    text-align: center;
 }
 
 /* PODIUM XP PILL */
@@ -299,6 +307,8 @@ body.dark-mode {
   --stripe-color-1: #1e1e1e;
   --stripe-color-2: #252525;
   --accent-grey: #888;
+  --accent-gold: #FFD700;
+  --accent-silver: #C0C0C0;
 }
 
 body.dark-mode .podium-card { 

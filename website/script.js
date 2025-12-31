@@ -188,6 +188,10 @@ function createPodiumCard(member, positionClass, container) {
   name.className = "player-name";
   name.textContent = member.displayname || member.username;
 
+  const username = document.createElement("div");
+  username.className = "player-username";
+  username.textContent = `@${member.username}`;
+
   const rankTitle = document.createElement("div");
   rankTitle.className = "rank-title";
   rankTitle.textContent = `#${member.rank}`;
@@ -207,6 +211,7 @@ function createPodiumCard(member, positionClass, container) {
 
   card.appendChild(avatar);
   card.appendChild(name);
+  card.appendChild(username);
   card.appendChild(rankTitle);
   card.appendChild(xpBlock);
 
