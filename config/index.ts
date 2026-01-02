@@ -1,0 +1,63 @@
+import fs from "node:fs";
+import path from "node:path";
+import toml from "@iarna/toml";
+import { Dialect } from "sequelize";
+
+interface AppConfig {
+  guildId: string;
+  logChannelId: string;
+  notebookChannelId: string;
+  mcNotebookChannelId: string;
+  videoAlertChannelId: string;
+  ignoredChannels: string[];
+  minecraft: {
+    FgPrefix: string;
+  };
+  colors: {
+    primary: string;
+    success: string;
+    alert: string;
+  };
+  xp: {
+    curve: string;
+    awardMin: number;
+    awardMax: number;
+    cooldown: number;
+    levelUpMessage: string;
+  };
+  youtube: {
+    videoAnnouncementMessage: string;
+    videoPingRole: string;
+    videoAlertChannelId: string;
+  };
+}
+
+interface Secrets {
+  token: string;
+  clientId: string;
+  client_secret: string;
+  db_dialect: Dialect;
+  db_host: string;
+  db_user: string;
+  db_password: string;
+  db_database: string;
+  youtubeCallbackUrl: string;
+}
+
+function loadTomlIfExists<T>(filePath: string): T {
+  if (!fs.existsSync(filePath)) return {} as T;
+  const raw = fs.readFileSync(filePath, "utf8");
+  return toml.parse(raw) as unknown as T;
+}
+
+const appConfigPath = path.join(process.cwd(), "config", "config.toml");
+const secretsPath = path.join(process.cwd(), "config", "secrets.toml");
+const config = loadTomlIfExists<AppConfig>(appConfigPath);
+const secrets = loadTomlIfExists<Secrets>(secretsPath);
+
+export default {
+  ...config,
+  secrets: {
+    ...secrets,
+  },
+} as AppConfig & { secrets: Secrets };
