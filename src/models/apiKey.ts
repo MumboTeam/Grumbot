@@ -8,7 +8,7 @@ export interface ApiKeyAttributes {
   memberId: string;
 }
 
-interface ApiKeyCreationAttributes extends Optional<ApiKeyAttributes, "comment"> {}
+type ApiKeyCreationAttributes = Optional<ApiKeyAttributes, "comment">
 
 export interface ApiKeyInstance extends Model<ApiKeyAttributes, ApiKeyCreationAttributes>, ApiKeyAttributes {
     member?: MemberInstance;

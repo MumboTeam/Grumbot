@@ -1,6 +1,5 @@
 import { Collection } from "discord.js";
-import { Request } from "express";
-import { Command } from "./command";
+import { Command } from "./command.js";
 
 declare module "discord.js" {
   export interface Client {

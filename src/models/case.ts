@@ -13,7 +13,7 @@ export interface CaseAttributes {
   createdAt: Date;
 }
 
-interface CaseCreationAttributes extends Optional<CaseAttributes, "id" | "moderatorId" | "length" | "reason" | "notebookMsgId" | "createdAt"> {}
+type CaseCreationAttributes = Optional<CaseAttributes, "id" | "moderatorId" | "length" | "reason" | "notebookMsgId" | "createdAt">
 
 export interface CaseInstance extends Model<CaseAttributes, CaseCreationAttributes>, CaseAttributes {
     member?: MemberInstance;

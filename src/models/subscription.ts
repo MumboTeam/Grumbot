@@ -5,7 +5,7 @@ export interface SubscriptionAttributes {
     expiresAt: Date;
 }
 
-interface SubscriptionCreationAttributes extends Optional<SubscriptionAttributes, "expiresAt"> {}
+type SubscriptionCreationAttributes = Optional<SubscriptionAttributes, "expiresAt">
 
 // define class/interface merge
 export interface SubscriptionInstance extends Model<SubscriptionAttributes, SubscriptionCreationAttributes>, SubscriptionAttributes {}

@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import db from "../models/index.js";
 import { levelForXp, xpForLevel } from "../xp/index.js";
+import { MemberInstance } from "../models/member.js";
 
 const { Member } = db;
 const router = express.Router();
@@ -22,7 +23,7 @@ router.get("/", async (req: Request, res: Response) => {
     });
 
     // Format the response
-    const formattedMembers = members.rows.map((member: any, index: number) => {
+    const formattedMembers = members.rows.map((member: MemberInstance, index: number) => {
       const xpValue = Number(member.xp);
       const level = levelForXp(xpValue);
       const currentLevelXp = xpForLevel(level);

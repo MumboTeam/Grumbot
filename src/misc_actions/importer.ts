@@ -13,8 +13,7 @@ try {
     await sequelize.authenticate();
     await sequelize.sync({ force: true });
 
-    let i = 1;
-    for (let log of logs) {
+    for (const log of logs) {
       if (!(await Member.findByPk(log.user.id))) {
         await Member.create({
           id: log.user.id,

@@ -87,7 +87,7 @@ export default {
       try {
         await interaction.client.users.send(targetUser.id, { embeds: [dm] });
       } catch (error) {
-        console.log(`Could not DM ${targetUser.username}`);
+        console.error(`Could not DM ${targetUser.username}`, error);
       }
 
       if (interaction.channel?.isSendable()) {

@@ -5,9 +5,16 @@ import notebook from "../notebooks/mcNotebook.js";
 import { fromMillis } from "../utils/time.js";
 import config from "../config.js";
 import { Client } from "discord.js";
+import { McCaseInstance } from "../models/mcCase.js";
 
 const { McCase, Member, ApiKey, McCode } = db;
 const router = express.Router();
+
+interface WhitelistResponse {
+  recognized: boolean;
+  spooncraft: boolean | undefined;
+  ban?: McCaseInstance;
+}
 
 export default (client: Client) => {
   router.use(async (req: Request, res: Response, next) => {
@@ -145,7 +152,7 @@ export default (client: Client) => {
           ],
         });
 
-        const response: any = {
+        const response: WhitelistResponse = {
           recognized: true,
           spooncraft: member.spooncraft,
         };

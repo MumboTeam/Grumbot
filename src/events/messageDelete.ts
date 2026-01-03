@@ -3,7 +3,6 @@ import {
   EmbedBuilder,
   Message,
   PartialMessage,
-  TextChannel,
 } from "discord.js";
 import config from "../config.js";
 

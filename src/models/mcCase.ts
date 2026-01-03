@@ -13,7 +13,7 @@ export interface McCaseAttributes {
   createdAt: Date;
 }
 
-interface McCaseCreationAttributes extends Optional<McCaseAttributes, "id" | "moderatorId" | "length" | "reason" | "notebookMsgId" | "createdAt"> {}
+type McCaseCreationAttributes = Optional<McCaseAttributes, "id" | "moderatorId" | "length" | "reason" | "notebookMsgId" | "createdAt">
 
 export interface McCaseInstance extends Model<McCaseAttributes, McCaseCreationAttributes>, McCaseAttributes {
     member?: MemberInstance;

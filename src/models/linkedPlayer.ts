@@ -6,7 +6,7 @@ export interface LinkedPlayerAttributes {
   javaUsername: string;
 }
 
-interface LinkedPlayerCreationAttributes extends Optional<LinkedPlayerAttributes, never> {}
+type LinkedPlayerCreationAttributes = Optional<LinkedPlayerAttributes, never>
 
 export interface LinkedPlayerInstance extends Model<LinkedPlayerAttributes, LinkedPlayerCreationAttributes>, LinkedPlayerAttributes {}
 

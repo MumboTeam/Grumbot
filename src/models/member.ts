@@ -19,7 +19,7 @@ export interface MemberAttributes {
   spooncraft?: boolean;
 }
 
-interface MemberCreationAttributes extends Optional<MemberAttributes, "xp" | "color" | "inServer" | "spooncraft"> {}
+type MemberCreationAttributes = Optional<MemberAttributes, "xp" | "color" | "inServer" | "spooncraft">
 
 export interface MemberInstance extends Model<MemberAttributes, MemberCreationAttributes>, MemberAttributes {
     cases?: CaseInstance[];

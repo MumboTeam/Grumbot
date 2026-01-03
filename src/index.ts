@@ -5,11 +5,10 @@ import {
   Collection,
   GatewayIntentBits,
   Partials,
-  REST,
-  Routes,
 } from "discord.js";
 import config from "./config.js";
 import { fileURLToPath } from "url";
+import { Command } from "./types/command.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,7 +50,7 @@ for (const folder of commandFolders) {
     const filePath = path.join(commandsPath, file);
     // Dynamic import
     const commandModule = await import(`file://${filePath}`);
-    const command = commandModule.default || commandModule;
+    const command: Command = commandModule.default || commandModule;
 
     if ("data" in command && "execute" in command) {
       client.commands.set(command.data.name, command);

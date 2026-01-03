@@ -8,7 +8,6 @@ import mcRouter from "../routes/mc.js";
 import youtubeRouter from "../routes/youtube.js";
 import leaderboardRouter from "../routes/leaderboard.js";
 import type { MemberInstance } from "../models/member.js";
-import type { SubscriptionInstance } from "../models/subscription.js";
 
 const { sequelize, Subscription, Member } = db;
 const app = express();
@@ -130,9 +129,9 @@ export default {
                 console.log(
                   `Cached ${messages.size} messages from #${channel.name}`
                 );
-              } catch (err) {
+              } catch (error) {
                 console.warn(
-                  `Could not cache messages for #${channel.name}. Missing permissions?`
+                  `Could not cache messages for #${channel.name}. Missing permissions?`, error
                 );
               }
             }

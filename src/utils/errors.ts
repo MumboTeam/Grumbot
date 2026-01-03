@@ -1,4 +1,4 @@
-import { MessageFlags, EmbedBuilder } from "discord.js";
+import { EmbedBuilder } from "discord.js";
 import config from "../config.js";
 
 export const INVALID_DURRATION = () => {

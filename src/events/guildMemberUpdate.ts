@@ -1,4 +1,4 @@
-import { Events, EmbedBuilder, GuildMember, TextChannel } from "discord.js";
+import { Events, EmbedBuilder, GuildMember } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 
@@ -17,7 +17,7 @@ export default {
 
     const channel = client.channels.cache.get(config.logChannelId);
 
-    const tasks: Promise<any>[] = [];
+    const tasks: Promise<void>[] = [];
     const sendLog = async (embed: EmbedBuilder) => {
       if (channel && channel.isSendable()) {
         await channel.send({ embeds: [embed] });

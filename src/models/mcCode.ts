@@ -10,7 +10,7 @@ export interface McCodeAttributes {
   // Let's assume createdAt is there.
 }
 
-interface McCodeCreationAttributes extends Optional<McCodeAttributes, "javaId" | "bedrockId" | "createdAt"> {}
+type McCodeCreationAttributes = Optional<McCodeAttributes, "javaId" | "bedrockId" | "createdAt">
 
 export interface McCodeInstance extends Model<McCodeAttributes, McCodeCreationAttributes>, McCodeAttributes {}
 

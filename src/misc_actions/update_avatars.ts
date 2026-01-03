@@ -77,7 +77,7 @@ async function run() {
   try {
     await client.login(config.secrets.token);
   } catch (error) {
-    console.error("Failed to login to Discord. Check your token.");
+    console.error("Failed to login to Discord. Check your token.", error);
     process.exit(1);
   }
 }

@@ -35,9 +35,8 @@ export default {
           `<:succeed:1420296192302121001> ***Unsubscribed from ${channelId}***`
         );
       await interaction.followUp({ embeds: [reply] });
-    } catch (err) {
-      const error = err as any;
-      console.error(error.response?.data || error.message);
+    } catch (error) {
+      console.error(error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },
