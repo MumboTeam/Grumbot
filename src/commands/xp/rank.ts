@@ -26,9 +26,9 @@ export default {
     const [member] = await Member.findOrCreate({
       where: { id: targetUser.id },
     });
-    await createRankCard(targetUser, member.xp ?? 0);
 
-    const file = new AttachmentBuilder("rank-card.png");
+    const buffer = await createRankCard(targetUser, member.xp ?? 0);
+    const file = new AttachmentBuilder(buffer);
 
     await interaction.followUp({
       files: [file],

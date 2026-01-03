@@ -1,8 +1,8 @@
 dist
 node_modules
 config/secrets.toml
+config/config.toml
 commands/test
 modlogs.json
-rank-card.png
 experimental_script.js
 experimental_style.css

@@ -5,7 +5,6 @@ import {
   CanvasRenderingContext2D,
 } from "canvas";
 import GraphemeSplitter from "grapheme-splitter";
-import fs from "fs";
 import { levelForXp, xpForLevel, getRank } from "./index.js";
 import config from "../config.js";
 import twemoji from "twemoji";
@@ -355,5 +354,5 @@ export async function createRankCard(member: GuildMember, xp: number) {
 
   // --- SAVE TO FILE ---
   const buffer = canvas.toBuffer("image/png");
-  fs.writeFileSync("./rank-card.png", buffer);
+  return buffer;
 }
