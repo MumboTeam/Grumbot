@@ -8,6 +8,7 @@ import mcRouter from "../routes/mc.js";
 import youtubeRouter from "../routes/youtube.js";
 import leaderboardRouter from "../routes/leaderboard.js";
 import type { MemberInstance } from "../models/member.js";
+import { initTriggers } from "../utils/initTriggers.js";
 
 const { sequelize, Subscription, Member } = db;
 const app = express();
@@ -89,6 +90,12 @@ export default {
     // 1. Initial Setup Promise (DB Connect)
     const dbPromise = (async () => {
       await sequelize.authenticate();
+
+      // Initialize the triggers
+      // Probably shouldn't be running this every time the bot restarts in prod
+      // But that requires migrations, and isn't a big deal for now
+      await initTriggers(sequelize);
+
       console.log("Database connected");
     })();
 
@@ -131,7 +138,8 @@ export default {
                 );
               } catch (error) {
                 console.warn(
-                  `Could not cache messages for #${channel.name}. Missing permissions?`, error
+                  `Could not cache messages for #${channel.name}. Missing permissions?`,
+                  error
                 );
               }
             }

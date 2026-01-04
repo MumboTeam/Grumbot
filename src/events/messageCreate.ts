@@ -9,7 +9,6 @@ import {
 import config from "../config.js";
 import db from "../models/index.js";
 import * as xp from "../xp/index.js";
-import { createGeyserLink } from "../utils/floodgate.js";
 import { CUSTOM_ISSUE } from "../utils/errors.js";
 
 const { Case, McCode, Member } = db;
@@ -105,15 +104,6 @@ async function directMessage(message: Message) {
           bedrockUsername: codeEntry.username,
         });
 
-        // If they already have a Java account, link in Geyser
-        if (member.javaId) {
-          await createGeyserLink(
-            codeEntry.bedrockId,
-            member.javaId!,
-            member.javaUsername!
-          );
-        }
-
         await message.reply(
           `Successfully linked your Bedrock account (**${codeEntry.username}**)!`
         );
@@ -152,12 +142,6 @@ async function directMessage(message: Message) {
                 javaId: codeEntry.javaId ?? undefined,
                 javaUsername: codeEntry.username,
               });
-
-              await createGeyserLink(
-                member.bedrockId!,
-                codeEntry.javaId!,
-                codeEntry.username
-              );
 
               await interaction.update({
                 content: `Successfully linked your Java account (**${codeEntry.username}**)!`,
