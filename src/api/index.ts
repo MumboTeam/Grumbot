@@ -4,6 +4,7 @@ import path from "path";
 import mcRouter from "./routes/mc.js";
 import youtubeRouter from "./routes/youtube.js";
 import leaderboardRouter from "./routes/leaderboard.js";
+import membersRouter from "./routes/members.js";
 
 const app = express();
 const port = 8000;
@@ -20,9 +21,11 @@ export default (client: Client) => {
       youtubeRouter(client)
     );
     app.use("/api/leaderboard", leaderboardRouter);
+    app.use("/api/members", membersRouter);
+
     app.use(
-      "/leaderboard",
-      express.static(path.join(process.cwd(), "website"))
+      "/",
+      express.static(path.join(process.cwd(), "web/out"))
     );
 
     const serverPromise = new Promise<void>((resolve) => {

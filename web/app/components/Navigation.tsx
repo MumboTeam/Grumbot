@@ -22,17 +22,17 @@ export default function Navigation() {
       category: "Discord",
       items: [
         {
-          url: "/discord/members",
+          url: "/discord/members/",
           title: "Members",
           icon: "ph:users-three-bold",
         },
         {
-          url: "/discord/leaderboard",
+          url: "/discord/leaderboard/",
           title: "Leaderboard",
           icon: "ph:chart-bar-bold",
         },
         {
-          url: "/discord/statistics",
+          url: "/discord/statistics/",
           title: "Statistics",
           icon: "ph:chart-line-up-bold",
         },
@@ -42,7 +42,7 @@ export default function Navigation() {
       category: "Spooncraft",
       items: [
         {
-          url: "/spooncraft/map",
+          url: "/spooncraft/map/",
           title: "Map",
           icon: "ph:map-trifold-bold",
         },

@@ -6,26 +6,7 @@ import RankCard from "../../components/RankCard";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
 import { motion } from "motion/react";
-
-export interface LeaderboardMember {
-  rank: number;
-  username: string;
-  displayname: string;
-  avatar: string;
-  xp: number;
-  level: number;
-  xpProgress: number;
-  xpNeeded: number;
-  progressPercent: number;
-  color: string;
-}
-
-interface LeaderboardResponse {
-  page: number;
-  totalPages: number;
-  totalMembers: number;
-  members: LeaderboardMember[];
-}
+import { LeaderboardResponse } from "../../../../src/api/routes/leaderboard";
 
 const PAGE_SIZE = 100;
 
@@ -76,7 +57,7 @@ export default function Leaderboard() {
           </div>
 
           <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground -z-10">
-            {data.map((page: LeaderboardResponse, index) => {
+            {data.map((page: LeaderboardResponse) => {
               return page.members.map((member, index) => {
                 return (
                   <motion.div

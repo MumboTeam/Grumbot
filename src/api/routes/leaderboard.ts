@@ -6,6 +6,26 @@ import { MemberInstance } from "../../models/member.js";
 const { Member } = db;
 const router = express.Router();
 
+export interface LeaderboardMember {
+  rank: number;
+  username: string;
+  displayname: string;
+  avatar: string;
+  xp: number;
+  level: number;
+  xpProgress: number;
+  xpNeeded: number;
+  progressPercent: number;
+  color: string;
+}
+
+export interface LeaderboardResponse {
+  page: number;
+  totalPages: number;
+  totalMembers: number;
+  members: LeaderboardMember[];
+}
+
 router.get("/", async (req: Request, res: Response) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
@@ -23,7 +43,7 @@ router.get("/", async (req: Request, res: Response) => {
     });
 
     // Format the response
-    const formattedMembers = members.rows.map((member: MemberInstance, index: number) => {
+    const formattedMembers = members.rows.map((member: MemberInstance, index: number): LeaderboardMember => {
       const xpValue = Number(member.xp);
       const level = levelForXp(xpValue);
       const currentLevelXp = xpForLevel(level);
@@ -36,7 +56,7 @@ router.get("/", async (req: Request, res: Response) => {
         rank: offset + index + 1,
         username: member.username,
         displayname: member.displayname || member.username,
-        avatar: member.avatar,
+        avatar: member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
         xp: xpValue,
         level: level,
         xpProgress: xpProgress,
@@ -46,12 +66,14 @@ router.get("/", async (req: Request, res: Response) => {
       };
     });
 
-    res.json({
+    const data: LeaderboardResponse = {
       page: page,
       totalPages: Math.ceil(members.count / limit),
       totalMembers: members.count,
       members: formattedMembers,
-    });
+    }
+
+    res.json(data);
   } catch (error) {
     console.error("Error fetching leaderboard:", error);
     res.status(500).json({ error: "Internal Server Error" });

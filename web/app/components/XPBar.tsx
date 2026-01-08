@@ -1,4 +1,4 @@
-import { LeaderboardMember } from "../discord/leaderboard/page";
+import { LeaderboardMember } from "../../../src/api/routes/leaderboard";
 
 type Props = {
   member: LeaderboardMember;
