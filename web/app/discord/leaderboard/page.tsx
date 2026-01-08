@@ -1,8 +1,8 @@
 "use client";
 
 import useSWRInfinite from "swr/infinite";
-import PodiumCard from "../components/PodiumCard";
-import RankCard from "../components/RankCard";
+import PodiumCard from "../../components/PodiumCard";
+import RankCard from "../../components/RankCard";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
 import { motion } from "motion/react";
@@ -53,18 +53,14 @@ export default function Leaderboard() {
   }, [inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
-    <div className="flex flex-col items-center m-4 md:m-16 gap-3 md:gap-8">
+    <div className="flex flex-col items-center gap-3 md:gap-8 p-4 md:p-16">
       <h1 className="text-5xl md:text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
         Leaderboard
       </h1>
 
       {data && (
         <>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex justify-center gap-5 -mb-6 max-md:hidden"
-          >
+          <div className="flex justify-center gap-5 -mb-6 max-md:hidden">
             <PodiumCard
               color={"var(--accent-silver)"}
               member={data[0].members[1]}
@@ -77,13 +73,9 @@ export default function Leaderboard() {
               color={"var(--accent-bronze)"}
               member={data[0].members[2]}
             />
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground -z-10"
-          >
+          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground -z-10">
             {data.map((page: LeaderboardResponse, index) => {
               return page.members.map((member, index) => {
                 return (
@@ -107,7 +99,7 @@ export default function Leaderboard() {
                 Loading...
               </div>
             )}
-          </motion.div>
+          </div>
         </>
       )}
     </div>

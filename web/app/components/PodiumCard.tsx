@@ -1,4 +1,4 @@
-import { LeaderboardMember } from "../leaderboard/page";
+import { LeaderboardMember } from "../discord/leaderboard/page";
 import XPBar from "./XPBar";
 
 type Props = {
