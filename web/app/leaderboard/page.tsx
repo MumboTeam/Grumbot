@@ -1,0 +1,89 @@
+"use client";
+
+import useSWRInfinite from "swr/infinite";
+import PodiumCard from "../components/PodiumCard";
+import RankCard from "../components/RankCard";
+import { useInView } from "react-intersection-observer";
+import { useEffect } from "react";
+
+export interface LeaderboardMember {
+  rank: number;
+  username: string;
+  displayname: string;
+  avatar: string;
+  xp: number;
+  level: number;
+  xpProgress: number;
+  xpNeeded: number;
+  progressPercent: number;
+  color: string;
+}
+
+interface LeaderboardResponse {
+  page: number;
+  totalPages: number;
+  totalMembers: number;
+  members: LeaderboardMember[];
+}
+
+const PAGE_SIZE = 100;
+
+const fetcher = (url: string) => fetch(url).then((r) => r.json());
+
+const getKey = (pageIndex: number, previousPageData: LeaderboardResponse) => {
+  if (previousPageData && previousPageData.page >= previousPageData.totalPages)
+    return null; // reached the end
+  return `/api/leaderboard?page=${pageIndex + 1}`; // SWR key
+};
+
+export default function Leaderboard() {
+  const { data, error, isLoading, isValidating, mutate, size, setSize } =
+    useSWRInfinite(getKey, fetcher, { revalidateFirstPage: false });
+
+  const isReachingEnd =
+    data && data[data.length - 1]?.members.length < PAGE_SIZE;
+
+  const [loadingRef, inView, entry] = useInView();
+
+  useEffect(() => {
+    if (inView && !isValidating && !isReachingEnd) {
+      setSize(size + 1);
+    }
+  }, [inView, isReachingEnd, isValidating, setSize, size]);
+
+  return (
+    <div className="flex flex-col items-center m-16 gap-8">
+      <h1 className="text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
+        Leaderboard
+      </h1>
+
+      {data && (
+        <>
+          <div className="flex justify-center gap-5 -mb-6">
+            <PodiumCard color={"var(--accent-silver)"} member={data[0].members[1]} />
+            <PodiumCard color={"var(--accent-gold)"} member={data[0].members[0]} />
+            <PodiumCard color={"var(--accent-bronze)"} member={data[0].members[2]} />
+          </div>
+
+          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden pt-8 pb-4 text-foreground">
+            {data.map((page: LeaderboardResponse, index) => {
+              return page.members
+                .slice(index === 0 ? 3 : 0)
+                .map((member, index) => {
+                  return <RankCard member={member} key={index} />;
+                });
+            })}
+            {!isReachingEnd && (
+              <div
+                ref={loadingRef}
+                className="flex justify-center font-semibold text-xl p-5"
+              >
+                Loading...
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
