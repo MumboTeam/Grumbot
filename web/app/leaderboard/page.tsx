@@ -5,6 +5,7 @@ import PodiumCard from "../components/PodiumCard";
 import RankCard from "../components/RankCard";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
+import { motion } from "motion/react";
 
 export interface LeaderboardMember {
   rank: number;
@@ -52,14 +53,18 @@ export default function Leaderboard() {
   }, [inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
-    <div className="flex flex-col items-center m-4 md:m-16 gap-8">
+    <div className="flex flex-col items-center m-4 md:m-16 gap-3 md:gap-8">
       <h1 className="text-5xl md:text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
         Leaderboard
       </h1>
 
       {data && (
         <>
-          <div className="flex justify-center gap-5 -mb-6 max-md:hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex justify-center gap-5 -mb-6 max-md:hidden"
+          >
             <PodiumCard
               color={"var(--accent-silver)"}
               member={data[0].members[1]}
@@ -72,18 +77,25 @@ export default function Leaderboard() {
               color={"var(--accent-bronze)"}
               member={data[0].members[2]}
             />
-          </div>
+          </motion.div>
 
-          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden pt-4 md:pt-8 pb-4 text-foreground">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground -z-10"
+          >
             {data.map((page: LeaderboardResponse, index) => {
               return page.members.map((member, index) => {
                 return (
-                  <div
+                  <motion.div
                     key={index}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.1 }}
                     className={`odd:bg-stripe-1 even:bg-stripe-2 ${member.rank > 3 ? "" : "md:hidden"}`}
                   >
                     <RankCard member={member} />
-                  </div>
+                  </motion.div>
                 );
               });
             })}
@@ -95,7 +107,7 @@ export default function Leaderboard() {
                 Loading...
               </div>
             )}
-          </div>
+          </motion.div>
         </>
       )}
     </div>
