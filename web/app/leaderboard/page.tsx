@@ -52,26 +52,40 @@ export default function Leaderboard() {
   }, [inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
-    <div className="flex flex-col items-center m-16 gap-8">
-      <h1 className="text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
+    <div className="flex flex-col items-center m-4 md:m-16 gap-8">
+      <h1 className="text-5xl md:text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
         Leaderboard
       </h1>
 
       {data && (
         <>
-          <div className="flex justify-center gap-5 -mb-6">
-            <PodiumCard color={"var(--accent-silver)"} member={data[0].members[1]} />
-            <PodiumCard color={"var(--accent-gold)"} member={data[0].members[0]} />
-            <PodiumCard color={"var(--accent-bronze)"} member={data[0].members[2]} />
+          <div className="flex justify-center gap-5 -mb-6 max-md:hidden">
+            <PodiumCard
+              color={"var(--accent-silver)"}
+              member={data[0].members[1]}
+            />
+            <PodiumCard
+              color={"var(--accent-gold)"}
+              member={data[0].members[0]}
+            />
+            <PodiumCard
+              color={"var(--accent-bronze)"}
+              member={data[0].members[2]}
+            />
           </div>
 
-          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden pt-8 pb-4 text-foreground">
+          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden pt-4 md:pt-8 pb-4 text-foreground">
             {data.map((page: LeaderboardResponse, index) => {
-              return page.members
-                .slice(index === 0 ? 3 : 0)
-                .map((member, index) => {
-                  return <RankCard member={member} key={index} />;
-                });
+              return page.members.map((member, index) => {
+                return (
+                  <div
+                    key={index}
+                    className={`odd:bg-stripe-1 even:bg-stripe-2 ${member.rank > 3 ? "" : "md:hidden"}`}
+                  >
+                    <RankCard member={member} />
+                  </div>
+                );
+              });
             })}
             {!isReachingEnd && (
               <div

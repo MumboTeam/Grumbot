@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { League_Spartan } from "next/font/google";
-import { ThemeProvider } from 'next-themes'
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 const leagueSpartan = League_Spartan({
@@ -23,11 +23,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body 
+      <body
         className={`${leagueSpartan.variable} antialiased`}
-        style={{backgroundImage: "url('/assets/triangle.png')", backgroundSize: 100, backgroundRepeat: "repeat"}}
+        style={{
+          backgroundImage: "url('/assets/triangle.png')",
+          backgroundSize: 100,
+          backgroundRepeat: "repeat",
+        }}
       >
-        <ThemeProvider><div className="font-sans">{children}</div></ThemeProvider>
+        <ThemeProvider>
+          <div className="font-sans">{children}</div>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -4,6 +4,18 @@ type Props = {
   member: LeaderboardMember;
 };
 
+function brightnessByColor(color: string) {
+  const hasFullSpec = color.length == 7;
+  const m = color.substring(1).match(hasFullSpec ? /(\S{2})/g : /(\S{1})/g);
+  if (m) {
+    const r = parseInt(m[0] + (hasFullSpec ? "" : m[0]), 16),
+      g = parseInt(m[1] + (hasFullSpec ? "" : m[1]), 16),
+      b = parseInt(m[2] + (hasFullSpec ? "" : m[2]), 16);
+    return (r * 299 + g * 587 + b * 114) / 1000;
+  }
+  return 255;
+}
+
 export default function XPBar({ member }: Props) {
   return (
     <div className="flex flex-col justify-center w-full gap-1">
@@ -12,14 +24,12 @@ export default function XPBar({ member }: Props) {
           {`LEVEL ${member.level !== undefined ? member.level : "?"}`}
         </div>
         <div className="font-bold">
-          <span className="xp-current">{member.xpProgress}</span>
-          <span className="xp-needed">{` / ${member.xpNeeded} XP`}</span>
+          <span>{member.xpProgress}</span>
+          <span className="opacity-80">{` / ${member.xpNeeded} XP`}</span>
         </div>
       </div>
-      <div
-        className="bg-gray-600 h-6 rounded-full w-full overflow-hidden flex items-center"
-      >
-        <div 
+      <div className="bg-gray-600 h-6 rounded-full w-full overflow-hidden flex items-center">
+        <div
           className="h-full"
           style={{
             width: `${member.progressPercent}%`,
@@ -29,11 +39,11 @@ export default function XPBar({ member }: Props) {
         <div
           className="font-bold text-sm"
           style={
-            member.progressPercent >= 8
+            member.progressPercent >= 15
               ? {
                   transform: "translate(-100%)",
                   marginLeft: "-6px",
-                  color: "#000",
+                  color: brightnessByColor(member.color) > 80 ? "#000" : "#fff",
                 }
               : {
                   marginLeft: "6px",
