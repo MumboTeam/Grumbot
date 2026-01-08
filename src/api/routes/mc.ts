@@ -1,11 +1,11 @@
 import express, { Request, Response } from "express";
 import { Op } from "sequelize";
-import db from "../models/index.js";
-import notebook from "../notebooks/mcNotebook.js";
-import { fromMillis } from "../utils/time.js";
-import config from "../config.js";
+import db from "../../models/index.js";
+import notebook from "../../notebooks/mcNotebook.js";
+import { fromMillis } from "../../utils/time.js";
+import config from "../../config.js";
 import { Client } from "discord.js";
-import { McCaseInstance } from "../models/mcCase.js";
+import { McCaseInstance } from "../../models/mcCase.js";
 
 const { McCase, Member, ApiKey, McCode } = db;
 const router = express.Router();

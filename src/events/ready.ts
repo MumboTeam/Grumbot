@@ -2,18 +2,11 @@ import { Events, ChannelType, Client, Guild, TextChannel } from "discord.js";
 import db from "../models/index.js";
 import config from "../config.js";
 import { scheduleSubscription } from "../utils/youtube.js";
-import express from "express";
-import path from "path";
-import mcRouter from "../routes/mc.js";
-import youtubeRouter from "../routes/youtube.js";
-import leaderboardRouter from "../routes/leaderboard.js";
 import type { MemberInstance } from "../models/member.js";
 import { initTriggers } from "../utils/initTriggers.js";
+import api from "../api/index.js";
 
 const { sequelize, Subscription, Member } = db;
-const app = express();
-const port = 3000;
-app.use(express.json());
 
 async function runBackgroundSync(guild: Guild) {
   console.log("Starting background member sync...");
@@ -150,28 +143,7 @@ export default {
       }
     })();
 
-    // 3. Start Web Server
-    app.get("/api", (req, res) => {
-      res.status(200).json({ message: "Mumbot API is running!" });
-    });
-    app.use("/api/mc", mcRouter(client));
-    app.use(
-      "/api/youtube",
-      express.text({ type: "application/atom+xml" }),
-      youtubeRouter(client)
-    );
-    app.use("/api/leaderboard", leaderboardRouter);
-    app.use(
-      "/leaderboard",
-      express.static(path.join(process.cwd(), "website"))
-    );
-
-    const serverPromise = new Promise<void>((resolve) => {
-      app.listen(port, () => {
-        console.log(`Webserver listening on port ${port}`);
-        resolve();
-      });
-    });
+    const serverPromise = api(client);
 
     // Wait for critical services before background sync
     await Promise.all([dbPromise, cachingPromise, serverPromise]);
