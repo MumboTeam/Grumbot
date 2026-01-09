@@ -28,26 +28,32 @@ export function toMillis(duration: string): number | null {
 
 /**
  * Converts a duration in milliseconds into a human-readable string representation
- * of the largest whole unit (e.g., "5 minutes", "1 hour").
+ * (e.g., "5 minutes", "1 hour 30 minutes").
  *
  * @param millis - The duration in milliseconds.
- * @returns A formatted string like "5 days" or "1 second", or undefined if the value doesn't cleanly divide into supported units.
+ * @returns A formatted string like "1 day 2 hours" or "0 seconds".
  */
-export function fromMillis(millis: number): string | undefined {
-  const units = [
-    { ms: 86400000, singular: "day", plural: "days" },
-    { ms: 3600000, singular: "hour", plural: "hours" },
-    { ms: 60000, singular: "minute", plural: "minutes" },
-    { ms: 1000, singular: "second", plural: "seconds" },
-  ];
-
-  for (const { ms, singular, plural } of units) {
-    if (millis % ms === 0) {
-      const value = millis / ms;
-      const suffix = value === 1 ? singular : plural;
-      return `${value} ${suffix}`;
-    }
+export function fromMillis(millis: number): string {
+  if (millis <= 0) {
+    return "0 seconds";
   }
+
+  const days = Math.floor(millis / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((millis % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((millis % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((millis % (1000 * 60)) / 1000);
+
+  const parts: string[] = [];
+
+  if (days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+  if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
+  if (minutes > 0)
+    parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+  if (seconds > 0 || parts.length === 0) {
+    parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
+  }
+
+  return parts.join(" ");
 }
 
 /**

@@ -18,7 +18,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
-    "deploy-commands": "node dist/misc_actions/deploy-commands.js"
+    "deploy-commands": "node dist/misc_actions/deploy-commands.js",
+    "lint": "eslint"
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",

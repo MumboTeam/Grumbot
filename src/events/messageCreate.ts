@@ -79,7 +79,7 @@ async function directMessage(message: Message) {
         where: { id: message.author.id },
       });
 
-      if (!member) {
+      if (!member || !member.inServer) {
         return message.reply(
           "You must be a member of the server to link your account\ndiscord.gg/yPafK59A8b"
         );

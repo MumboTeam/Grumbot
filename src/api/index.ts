@@ -11,29 +11,26 @@ const port = 8000;
 app.use(express.json());
 
 export default (client: Client) => {
-    app.get("/api", (req, res) => {
-      res.status(200).json({ message: "Mumbot API is running!" });
+  app.get("/api", (req, res) => {
+    res.status(200).json({ message: "Mumbot API is running!" });
+  });
+  app.use("/api/mc", mcRouter(client));
+  app.use(
+    "/api/youtube",
+    express.text({ type: "application/atom+xml" }),
+    youtubeRouter(client)
+  );
+  app.use("/api/leaderboard", leaderboardRouter);
+  app.use("/api/members", membersRouter);
+
+  app.use("/", express.static(path.join(process.cwd(), "web/out")));
+
+  const serverPromise = new Promise<void>((resolve) => {
+    app.listen(port, () => {
+      console.log(`Webserver listening on port ${port}`);
+      resolve();
     });
-    app.use("/api/mc", mcRouter(client));
-    app.use(
-      "/api/youtube",
-      express.text({ type: "application/atom+xml" }),
-      youtubeRouter(client)
-    );
-    app.use("/api/leaderboard", leaderboardRouter);
-    app.use("/api/members", membersRouter);
+  });
 
-    app.use(
-      "/",
-      express.static(path.join(process.cwd(), "web/out"))
-    );
-
-    const serverPromise = new Promise<void>((resolve) => {
-      app.listen(port, () => {
-        console.log(`Webserver listening on port ${port}`);
-        resolve();
-      });
-    });
-
-    return serverPromise;
-}
+  return serverPromise;
+};

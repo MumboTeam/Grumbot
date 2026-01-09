@@ -15,7 +15,24 @@ declare module "express-serve-static-core" {
 
 declare global {
   interface CanvasRenderingContext2D {
-    roundRect(x: number, y: number, w: number, h: number, radii: number | number[]): void;
+    roundRect(
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      radii: number | number[]
+    ): void;
     textDrawingMode: "path" | "glyph";
+  }
+
+  interface MinecraftTextComponent {
+    text: string;
+    color?: string;
+    bold?: boolean;
+    italic?: boolean;
+    underlined?: boolean;
+    strikethrough?: boolean;
+    obfuscated?: boolean;
+    extra?: MinecraftTextComponent[];
   }
 }
