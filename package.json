@@ -1,14 +1,14 @@
 {
-  "name": "mumbot",
+  "name": "grumbot",
   "version": "0.0.1",
   "description": "A custom moderation bot for the Mumbo Jumbo Discord community!",
-  "homepage": "https://github.com/Fort-P/mumbot#readme",
+  "homepage": "https://github.com/Fort-P/grumbot#readme",
   "bugs": {
-    "url": "https://github.com/Fort-P/mumbot/issues"
+    "url": "https://github.com/Fort-P/grumbot/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/Fort-P/mumbot.git"
+    "url": "git+ssh://git@github.com/Fort-P/grumbot.git"
   },
   "license": "ISC",
   "author": "FortP",
