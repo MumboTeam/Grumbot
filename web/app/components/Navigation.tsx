@@ -1,11 +1,16 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { useMediaQuery } from "react-responsive";
 
 export default function Navigation() {
   const currentRoute = usePathname();
+  const isMobile = useMediaQuery({ query: "(max-width: 48rem)" });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = [
     {
@@ -51,39 +56,87 @@ export default function Navigation() {
   ];
 
   return (
-    <div className="bg-background text-foreground rounded-r-2xl h-full backdrop-blur-2xl shadow-xl/30">
-      <Link
-        href="/"
-        className="flex flex-row items-center justify-center gap-3 pt-3"
-      >
-        <img src="/assets/grumbot.png" className="w-8" alt="Grumbot logo" />
-        <h1 className="font-bold text-3xl text-main-200 pt-1">Grumbot</h1>
-      </Link>
-      <div className="flex flex-col gap-2 mx-2">
-        {navItems.map(({ category, items }) => {
-          const content = [
-            <h2
-              key={category}
-              className="text-xs uppercase text-foreground/60 ml-2 mt-4 font-semibold"
+    <AnimatePresence mode="popLayout">
+      {isMobile && !sidebarOpen ? (
+        <motion.div
+          key="top-bar"
+          initial={{ opacity: 0, translateY: -64 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          exit={{ opacity: 0, translateY: -64 }}
+          className="fixed h-24 z-50 p-4 pt-12 -mt-8 w-full flex justify-between items-center bg-background text-foreground shadow-lg/30"
+        >
+          <button onClick={() => setSidebarOpen(true)}>
+            <Icon icon="ph:list-bold" width={24} />
+          </button>
+          <Link
+            href="/"
+            className="flex flex-row items-center justify-center gap-3"
+          >
+            <img src="/assets/grumbot.png" className="w-8" alt="Grumbot logo" />
+            <h1 className="font-bold text-3xl text-main-200 pt-2">Grumbot</h1>
+          </Link>
+          <Link href="/user">
+            <Icon icon="ph:user-bold" width={24} />
+          </Link>
+        </motion.div>
+      ) : (
+        <div className="fixed w-56 h-full py-10 z-50 max-md:w-full">
+          <motion.div
+            key="background"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed top-0 w-full h-full md:hidden bg-black/70 backdrop-blur-lg"
+            onClick={() => setSidebarOpen(false)}
+          ></motion.div>
+          <motion.div
+            key="sidebar"
+            initial={{ opacity: 0, translateX: -224 }}
+            animate={{ opacity: 1, translateX: 0 }}
+            exit={{ opacity: 0, translateX: -224 }}
+            className="bg-background w-64 pl-8 -ml-8 text-foreground rounded-r-2xl h-full backdrop-blur-2xl shadow-xl/30"
+          >
+            <Link
+              href="/"
+              className="flex flex-row items-center justify-center gap-3 pt-3"
+              onClick={() => setSidebarOpen(false)}
             >
-              {category}
-            </h2>,
-          ];
+              <img
+                src="/assets/grumbot.png"
+                className="w-8"
+                alt="Grumbot logo"
+              />
+              <h1 className="font-bold text-3xl text-main-200 pt-2">Grumbot</h1>
+            </Link>
+            <div className="flex flex-col gap-2 mx-2">
+              {navItems.map(({ category, items }) => {
+                const content = [
+                  <h2
+                    key={category}
+                    className="text-xs uppercase text-foreground/60 ml-2 mt-4 font-semibold"
+                  >
+                    {category}
+                  </h2>,
+                ];
 
-          return content.concat(
-            items.map(({ url, title, icon }) => (
-              <Link
-                key={url}
-                href={url}
-                className={`flex flex-row gap-3 items-center p-2 px-3 font-medium rounded-lg hover:shadow-lg active:bg-foreground/30 active:scale-[0.98] active:translate-y-0 hover:bg-foreground/20 hover:scale-[1.03] hover:-translate-y-1 transition-all ${currentRoute === url ? "bg-foreground/10 shadow-lg" : ""}`}
-              >
-                <Icon icon={icon} width={16} />
-                <span className="mt-1">{title}</span>
-              </Link>
-            )),
-          );
-        })}
-      </div>
-    </div>
+                return content.concat(
+                  items.map(({ url, title, icon }) => (
+                    <Link
+                      key={url}
+                      href={url}
+                      onClick={() => setSidebarOpen(false)}
+                      className={`flex flex-row gap-3 items-center p-2 px-3 font-medium rounded-lg hover:shadow-lg active:bg-foreground/30 active:scale-[0.98] active:translate-y-0 hover:bg-foreground/20 hover:scale-[1.03] hover:-translate-y-1 transition-all ${currentRoute === url ? "bg-foreground/10 shadow-lg" : ""}`}
+                    >
+                      <Icon icon={icon} width={16} />
+                      <span className="mt-1">{title}</span>
+                    </Link>
+                  )),
+                );
+              })}
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

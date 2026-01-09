@@ -1,8 +1,6 @@
 "use client";
 
 import useSWRInfinite from "swr/infinite";
-import PodiumCard from "../../components/PodiumCard";
-import RankCard from "../../components/RankCard";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
 import { motion } from "motion/react";

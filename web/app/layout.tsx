@@ -30,10 +30,8 @@ export default function RootLayout({
         <ThemeProvider>
           <Background />
           <div className="font-sans flex h-dvh">
-            <div className="fixed w-56 h-full py-10">
-              <Navigation />
-            </div>
-            <main className="grow ml-56">
+            <Navigation />
+            <main className="grow md:ml-56 max-md:mt-16 absolute inset-0">
               <PageTransition>{children}</PageTransition>
             </main>
           </div>
