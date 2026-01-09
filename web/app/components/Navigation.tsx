@@ -4,13 +4,23 @@ import { Icon } from "@iconify/react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
 export default function Navigation() {
   const currentRoute = usePathname();
   const isMobile = useMediaQuery({ query: "(max-width: 48rem)" });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return null;
+  }
 
   const navItems = [
     {

@@ -1,6 +1,6 @@
 export default function Home() {
   return (
-    <div className="flex flex-col gap-5 items-center justify-center h-dvh">
+    <div className="flex flex-col gap-5 items-center justify-center h-dvh max-md:-mt-16">
       <div className="w-64 drop-shadow-xl drop-shadow-black/50">
         <img src="/assets/grumbot.png" alt="Grumbot logo" />
       </div>

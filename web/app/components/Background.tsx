@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function toHash(string: string): number {
   return string.split("").reduce((hash, char) => {
@@ -22,9 +22,11 @@ export default function Background() {
     "/assets/backgrounds/grid.png",
     "/assets/backgrounds/triangles.png",
   ];
-  const [background] = useState(
-    () => backgrounds[Math.floor(Math.random() * backgrounds.length)],
-  );
+  const [background, setBackground] = useState("");
+
+  useEffect(() => {
+    setBackground(backgrounds[Math.floor(Math.random() * backgrounds.length)]);
+  }, []);
 
   return (
     <div
