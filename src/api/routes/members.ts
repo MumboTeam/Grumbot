@@ -6,6 +6,7 @@ const { Member } = db;
 const router = express.Router();
 
 export interface MemberInfo {
+  id: string;
   username: string;
   displayname: string;
   avatar: string;
@@ -28,7 +29,7 @@ router.get("/", async (req: Request, res: Response) => {
     const members = await Member.findAndCountAll({
       limit: limit,
       offset: offset,
-      attributes: ["username", "displayname", "avatar", "color"],
+      attributes: ["id", "username", "displayname", "avatar", "color"],
       where: {
         // inServer: true,
       },
@@ -37,6 +38,7 @@ router.get("/", async (req: Request, res: Response) => {
     // Format the response
     const formattedMembers = members.rows.map((member: MemberInstance): MemberInfo => {
       return {
+        id: member.id,
         username: member.username,
         displayname: member.displayname || member.username,
         avatar: member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
@@ -54,6 +56,36 @@ router.get("/", async (req: Request, res: Response) => {
     res.json(data);
   } catch (error) {
     console.error("Error fetching leaderboard:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+router.get("/member", async (req: Request, res: Response) => {
+  try {
+    const id = req.query.id as string;
+
+    const member = await Member.findOne({
+      attributes: ["id", "username", "displayname", "avatar", "color"],
+      where: {
+        id: id,
+      },
+    });
+
+    if (member) {
+      const data: MemberInfo = {
+          id: member.id,
+          username: member.username,
+          displayname: member.displayname || member.username,
+          avatar: member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+          color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
+        }
+
+      res.json(data);
+    } else {
+      res.status(404).send("Member not found");
+    }
+
+  } catch (error) {
+    console.error("Error fetching member:", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });

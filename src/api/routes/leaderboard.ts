@@ -7,6 +7,7 @@ const { Member } = db;
 const router = express.Router();
 
 export interface LeaderboardMember {
+  id: string;
   rank: number;
   username: string;
   displayname: string;
@@ -36,7 +37,7 @@ router.get("/", async (req: Request, res: Response) => {
       order: [["xp", "DESC"]],
       limit: limit,
       offset: offset,
-      attributes: ["username", "displayname", "avatar", "xp", "color"],
+      attributes: ["id", "username", "displayname", "avatar", "xp", "color"],
       where: {
         // inServer: true,
       },
@@ -53,6 +54,7 @@ router.get("/", async (req: Request, res: Response) => {
       const percent = (xpProgress / xpNeeded) * 100;
 
       return {
+        id: member.id,
         rank: offset + index + 1,
         username: member.username,
         displayname: member.displayname || member.username,

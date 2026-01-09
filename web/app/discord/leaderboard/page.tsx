@@ -56,7 +56,7 @@ export default function Leaderboard() {
             />
           </div>
 
-          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground -z-10">
+          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground">
             {data.map((page: LeaderboardResponse) => {
               return page.members.map((member, index) => {
                 return (
