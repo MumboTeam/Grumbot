@@ -51,12 +51,16 @@ router.get("/callback", async (req, res) => {
       // 2. Fetch User Data
       const user = await discordUser.getDiscordUser(tokens.access_token);
 
+      const avatarUrl = user.avatar
+        ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
+        : undefined;
+
       // 3. Upsert Member
       const [member] = await db.Member.upsert({
         id: user.id,
         username: user.username,
         displayname: (user.global_name as string) || user.username,
-        avatar: user.avatar || undefined,
+        avatar: avatarUrl,
       });
 
       // 4. Create Session with Encrypted Tokens

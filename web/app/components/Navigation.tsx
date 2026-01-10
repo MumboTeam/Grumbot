@@ -13,7 +13,7 @@ export default function Navigation() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [mounted, setMounted] = useState(false);
-  
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -141,18 +141,25 @@ export default function Navigation() {
                         <Icon icon={icon} width={16} />
                         <span className="mt-1">{title}</span>
                       </Link>
-                    )),
+                    ))
                   );
                 })}
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-row gap-2">
                 <Link
                   href="/settings"
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex flex-row gap-3 items-center p-2 px-3 font-medium rounded-lg hover:shadow-lg active:bg-foreground/30 active:scale-[0.98] active:translate-y-0 hover:bg-foreground/20 hover:scale-[1.03] hover:-translate-y-1 transition-all ${currentRoute === "/settings" ? "bg-foreground/10 shadow-lg" : ""}`}
+                  className={`flex grow flex-row gap-3 items-center p-2 px-3 font-medium rounded-lg hover:shadow-lg active:bg-foreground/30 active:scale-[0.98] active:translate-y-0 hover:bg-foreground/20 hover:scale-[1.03] hover:-translate-y-1 transition-all ${currentRoute === "/settings" ? "bg-foreground/10 shadow-lg" : ""}`}
                 >
                   <Icon icon="ph:gear-bold" width={16} />
                   <span className="mt-1">Settings</span>
+                </Link>
+                <Link
+                  href="/user"
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex aspect-square justify-center items-center p-2 font-medium rounded-lg hover:shadow-lg active:bg-foreground/30 active:scale-[0.98] active:translate-y-0 hover:bg-foreground/20 hover:scale-[1.03] hover:-translate-y-1 transition-all ${currentRoute === "/user" ? "bg-foreground/10 shadow-lg" : ""}`}
+                >
+                  <Icon icon="ph:user-bold" width={16} />
                 </Link>
               </div>
             </div>
