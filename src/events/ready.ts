@@ -1,7 +1,7 @@
 import { Events, ChannelType, Client, Guild, TextChannel } from "discord.js";
 import db from "../models/index.js";
 import config from "../config.js";
-import { scheduleSubscription } from "../utils/youtube.js";
+import { scheduleSubscription } from "../services/youtube.js";
 import type { MemberInstance } from "../models/member.js";
 import { initTriggers } from "../utils/initTriggers.js";
 import api from "../api/index.js";
@@ -83,6 +83,7 @@ export default {
     // 1. Initial Setup Promise (DB Connect)
     const dbPromise = (async () => {
       await sequelize.authenticate();
+      // await sequelize.sync({ alter: true });
 
       // Initialize the triggers
       // Probably shouldn't be running this every time the bot restarts in prod

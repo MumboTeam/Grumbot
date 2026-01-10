@@ -1,5 +1,5 @@
 import { Events, Interaction } from "discord.js";
-import { GENERIC_ISSUE } from "../utils/errors.js";
+import { GENERIC_ISSUE } from "../templates/errors.js";
 
 export default {
   name: Events.InteractionCreate,

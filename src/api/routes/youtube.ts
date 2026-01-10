@@ -3,7 +3,7 @@ import { parseStringPromise } from "xml2js";
 import { Client, TextChannel } from "discord.js";
 import config from "../../config.js";
 import db from "../../models/index.js";
-import { scheduleSubscription } from "../../utils/youtube.js";
+import { scheduleSubscription } from "../../services/youtube.js";
 import formatPlaceholders from "../../utils/formatPlaceholders.js";
 
 const { Subscription } = db;

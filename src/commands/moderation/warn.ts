@@ -5,11 +5,11 @@ import {
   EmbedBuilder,
   ChatInputCommandInteraction,
 } from "discord.js";
-import { checkRoles } from "../../utils/checkRoles.js";
+import { checkRoles } from "../../services/moderation.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import notebook from "../../notebooks/dcNotebook.js";
-import { GENERIC_ISSUE } from "../../utils/errors.js";
+import { GENERIC_ISSUE } from "../../templates/errors.js";
 
 const { Case, Member } = db;
 

@@ -8,7 +8,7 @@ import {
   getMemberNotInServerMessage,
   getNotWhitelistedMessage,
   getSpooncraftLevelMessage,
-} from "../../../utils/minecraftMessages.js";
+} from "../../../templates/minecraftMessages.js";
 
 const { McCase, Member, McCode } = db;
 

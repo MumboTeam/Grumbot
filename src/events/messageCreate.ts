@@ -9,7 +9,7 @@ import {
 import config from "../config.js";
 import db from "../models/index.js";
 import * as xp from "../xp/index.js";
-import { CUSTOM_ISSUE } from "../utils/errors.js";
+import { CUSTOM_ISSUE } from "../templates/errors.js";
 
 const { Case, McCode, Member } = db;
 

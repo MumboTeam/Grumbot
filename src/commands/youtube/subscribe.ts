@@ -5,8 +5,8 @@ import {
   ChatInputCommandInteraction,
 } from "discord.js";
 import config from "../../config.js";
-import { GENERIC_ISSUE } from "../../utils/errors.js";
-import { subscribe } from "../../utils/youtube.js";
+import { GENERIC_ISSUE } from "../../templates/errors.js";
+import { subscribe } from "../../services/youtube.js";
 
 export default {
   data: new SlashCommandBuilder()

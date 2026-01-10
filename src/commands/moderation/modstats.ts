@@ -8,7 +8,7 @@ import {
 } from "discord.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
-import { GENERIC_ISSUE } from "../../utils/errors.js";
+import { GENERIC_ISSUE } from "../../templates/errors.js";
 
 const { Case } = db;
 

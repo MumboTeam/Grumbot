@@ -9,7 +9,7 @@ import {
   BOT_MODERATE,
   ROLE_ISSUE,
   BOT_ROLE_ISSUE,
-} from "./errors.js";
+} from "../templates/errors.js";
 
 export type CheckRolesResult =
   | { ok: true; targetMember: GuildMember }
