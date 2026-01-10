@@ -1,4 +1,5 @@
 import express from "express";
+import { randomBytes } from "crypto";
 import config from "../../config.js";
 import discordUser from "../../services/discordUser.js";
 import db from "../../models/index.js";
@@ -14,13 +15,30 @@ router.get("/", async (req, res) => {
     }
   }
 
+  const state = randomBytes(16).toString("hex");
+  res.cookie("oauth_state", state, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 1000 * 60 * 5, // 5 minutes
+  });
+
   res.redirect(
-    `${config.secrets.discordApiUrl}/oauth2/authorize?response_type=code&client_id=${config.secrets.clientId}&scope=identify%20guilds&redirect_uri=${config.secrets.discordRedirectUrl}&prompt=none`
+    `${config.secrets.discordApiUrl}/oauth2/authorize?response_type=code&client_id=${config.secrets.clientId}&scope=identify%20guilds&redirect_uri=${config.secrets.discordRedirectUrl}&prompt=none&state=${state}`
   );
 });
 
 router.get("/callback", async (req, res) => {
   if (req.query.code && typeof req.query.code === "string") {
+    const { state } = req.query;
+    const storedState = req.cookies.oauth_state;
+
+    if (!state || !storedState || state !== storedState) {
+      console.error("State mismatch or missing");
+      return res.redirect("/");
+    }
+
+    res.clearCookie("oauth_state");
+
     try {
       // 1. Exchange code for tokens
       const tokenResponse = await fetch(
@@ -63,7 +81,28 @@ router.get("/callback", async (req, res) => {
         avatar: avatarUrl,
       });
 
-      // 4. Create Session with Encrypted Tokens
+      // 4. Limit to 5 sessions per user
+      const activeSessions = await db.Session.findAll({
+        where: {
+          memberId: user.id,
+        },
+        order: [["updatedAt", "ASC"]], // Oldest first
+      });
+
+      if (activeSessions.length >= 5) {
+        // Keep the newest 4, so we can add the 5th
+        const sessionsToDelete = activeSessions.slice(
+          0,
+          activeSessions.length - 4
+        );
+        await db.Session.destroy({
+          where: {
+            id: sessionsToDelete.map((s) => s.id),
+          },
+        });
+      }
+
+      // 5. Create Session with Encrypted Tokens
       const session = await db.Session.create({
         accessToken: encrypt(tokens.access_token),
         refreshToken: encrypt(tokens.refresh_token),
@@ -71,7 +110,7 @@ router.get("/callback", async (req, res) => {
         memberId: user.id,
       });
 
-      // 5. Set Cookie and Redirect
+      // 6. Set Cookie and Redirect
       res.cookie("session_id", session.id, {
         httpOnly: true,
         path: "/",
