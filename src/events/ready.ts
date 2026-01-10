@@ -5,6 +5,7 @@ import { scheduleSubscription } from "../services/youtube.js";
 import type { MemberInstance } from "../models/member.js";
 import { initTriggers } from "../utils/initTriggers.js";
 import api from "../api/index.js";
+import { scheduleCleanup } from "../utils/cleanup.js";
 
 const { sequelize, Subscription, Member } = db;
 
@@ -160,6 +161,9 @@ export default {
     subscriptions.forEach((subscription) => {
       scheduleSubscription(subscription.channelId, subscription.expiresAt);
     });
+
+    // Start Session Cleanup Loop
+    scheduleCleanup();
 
     console.log(`Logged in as ${client.user!.tag}!`);
   },

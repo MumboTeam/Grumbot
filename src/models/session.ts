@@ -8,6 +8,8 @@ export interface SessionAttributes {
   refreshToken: string;
   expiresAt: Date;
   memberId: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 type SessionCreationAttributes = Optional<SessionAttributes, "id">;
