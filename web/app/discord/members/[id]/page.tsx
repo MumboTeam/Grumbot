@@ -2,7 +2,6 @@
 
 import useSWR from "swr";
 import { MemberInfo } from "../../../../../src/api/routes/members";
-import MemberCard from "@/app/components/MemberCard";
 import { use, useEffect } from "react";
 import BackButton from "@/app/components/BackButton";
 
