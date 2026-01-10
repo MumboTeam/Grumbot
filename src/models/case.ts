@@ -10,15 +10,27 @@ export interface CaseAttributes {
   length?: number;
   reason?: string;
   notebookMsgId?: string;
+  context: "Discord" | "Minecraft";
   createdAt: Date;
 }
 
-type CaseCreationAttributes = Optional<CaseAttributes, "id" | "moderatorId" | "length" | "reason" | "notebookMsgId" | "createdAt">
+type CaseCreationAttributes = Optional<
+  CaseAttributes,
+  | "id"
+  | "moderatorId"
+  | "length"
+  | "reason"
+  | "notebookMsgId"
+  | "context"
+  | "createdAt"
+>;
 
-export interface CaseInstance extends Model<CaseAttributes, CaseCreationAttributes>, CaseAttributes {
-    member?: MemberInstance;
-    moderator?: MemberInstance;
-    associate?: (models: DbInterface) => void;
+export interface CaseInstance
+  extends Model<CaseAttributes, CaseCreationAttributes>,
+    CaseAttributes {
+  member?: MemberInstance;
+  moderator?: MemberInstance;
+  associate?: (models: DbInterface) => void;
 }
 
 export default (sequelize: Sequelize) => {
@@ -46,6 +58,7 @@ export default (sequelize: Sequelize) => {
       length: { type: DataTypes.INTEGER },
       reason: { type: DataTypes.TEXT },
       notebookMsgId: { type: DataTypes.STRING },
+      context: { type: DataTypes.STRING, defaultValue: "Discord" },
       createdAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
     },
     {

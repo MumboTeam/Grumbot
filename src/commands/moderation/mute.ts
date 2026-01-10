@@ -82,6 +82,7 @@ export default {
         length: duration,
         reason: reason,
         notebookMsgId: notebookMsg.id,
+        context: "Discord",
       });
 
       // Build the responses

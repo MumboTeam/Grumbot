@@ -1,5 +1,4 @@
 import type { CaseInstance } from "./case.js";
-import type { McCaseInstance } from "./mcCase.js";
 import type { DbInterface } from "./index.js";
 import { Sequelize, DataTypes, Model, Optional } from "sequelize";
 
@@ -19,15 +18,18 @@ export interface MemberAttributes {
   spooncraft?: boolean;
 }
 
-type MemberCreationAttributes = Optional<MemberAttributes, "xp" | "color" | "inServer" | "spooncraft">
+type MemberCreationAttributes = Optional<
+  MemberAttributes,
+  "xp" | "color" | "inServer" | "spooncraft"
+>;
 
-export interface MemberInstance extends Model<MemberAttributes, MemberCreationAttributes>, MemberAttributes {
-    cases?: CaseInstance[];
-    moderatedCases?: CaseInstance[];
-    mcCases?: McCaseInstance[];
-    moderatedMcCases?: McCaseInstance[];
-    
-    associate?: (models: DbInterface) => void;
+export interface MemberInstance
+  extends Model<MemberAttributes, MemberCreationAttributes>,
+    MemberAttributes {
+  cases?: CaseInstance[];
+  moderatedCases?: CaseInstance[];
+
+  associate?: (models: DbInterface) => void;
 }
 
 export default (sequelize: Sequelize) => {
@@ -64,12 +66,6 @@ export default (sequelize: Sequelize) => {
     Member.hasMany(models.Case, {
       foreignKey: "moderatorId",
       as: "moderatedCases",
-    });
-
-    Member.hasMany(models.McCase, { foreignKey: "memberId", as: "mcCases" });
-    Member.hasMany(models.McCase, {
-      foreignKey: "moderatorId",
-      as: "moderatedMcCases",
     });
   };
 

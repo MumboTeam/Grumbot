@@ -10,7 +10,7 @@ import {
   getSpooncraftLevelMessage,
 } from "../../../templates/minecraftMessages.js";
 
-const { McCase, Member, McCode } = db;
+const { Case, Member, McCode } = db;
 
 export const checkWhitelist = async (req: Request, res: Response) => {
   try {
@@ -50,10 +50,11 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       }
 
       // Check for Bans
-      const ban = await McCase.findOne({
+      const ban = await Case.findOne({
         where: {
           memberId: member.id,
           action: "Ban",
+          context: "Minecraft",
         },
         attributes: {
           exclude: ["id", "memberId", "moderatorId", "notebookMsgId"],

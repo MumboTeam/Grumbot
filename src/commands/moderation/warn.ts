@@ -68,6 +68,7 @@ export default {
         action: "Warn",
         reason: reason,
         notebookMsgId: notebookMsg.id,
+        context: "Discord",
       });
 
       // Build the responses

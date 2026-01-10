@@ -36,6 +36,7 @@ try {
         action: log.type,
         length: log.limit ? log.limit * 60000 : undefined, //Convert minutes to millis
         reason: log.reason,
+        context: "Discord",
         createdAt: new Date(log.createdAt + " GMT+0100"),
       });
     }

@@ -3,7 +3,6 @@ import sequelize from "../db.js";
 import ApiKeyDef, { ApiKeyInstance } from "./apiKey.js";
 import CaseDef, { CaseInstance } from "./case.js";
 import LinkedPlayerDef, { LinkedPlayerInstance } from "./linkedPlayer.js";
-import McCaseDef, { McCaseInstance } from "./mcCase.js";
 import McCodeDef, { McCodeInstance } from "./mcCode.js";
 import MemberDef, { MemberInstance } from "./member.js";
 import SessionDef, { SessionInstance } from "./session.js";
@@ -15,7 +14,6 @@ export interface DbInterface {
   ApiKey: ModelStatic<ApiKeyInstance>;
   Case: ModelStatic<CaseInstance>;
   LinkedPlayer: ModelStatic<LinkedPlayerInstance>;
-  McCase: ModelStatic<McCaseInstance>;
   McCode: ModelStatic<McCodeInstance>;
   Member: ModelStatic<MemberInstance>;
   Session: ModelStatic<SessionInstance>;
@@ -28,7 +26,6 @@ const models = [
   ApiKeyDef,
   CaseDef,
   LinkedPlayerDef,
-  McCaseDef,
   McCodeDef,
   MemberDef,
   SessionDef,

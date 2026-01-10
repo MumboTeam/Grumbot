@@ -68,6 +68,7 @@ export default {
         action: "Verbal",
         reason: reason,
         notebookMsgId: notebookMsg.id,
+        context: "Discord",
       });
 
       const reply = new EmbedBuilder()

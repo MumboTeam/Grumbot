@@ -5,7 +5,7 @@ import db from "../../../models/index.js";
 import notebook from "../../../notebooks/mcNotebook.js";
 import { fromMillis } from "../../../utils/time.js";
 
-const { McCase, Member } = db;
+const { Case, Member } = db;
 
 export const createInfraction = (client: Client) => {
   return async (req: Request, res: Response) => {
@@ -51,13 +51,14 @@ export const createInfraction = (client: Client) => {
         reason
       );
 
-      const newCase = await McCase.create({
+      const newCase = await Case.create({
         memberId: member.id,
         moderatorId: moderator.id,
         action,
         length,
         reason,
         notebookMsgId: notebookMsg.id,
+        context: "Minecraft",
       });
 
       res.status(201).json(newCase);

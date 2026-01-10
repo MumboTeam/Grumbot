@@ -65,6 +65,7 @@ export default {
         action: "Ban",
         reason: reason,
         notebookMsgId: notebookMsg.id,
+        context: "Discord",
       });
 
       // Build the responses

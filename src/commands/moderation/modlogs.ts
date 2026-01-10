@@ -59,7 +59,7 @@ async function fetchLogsAndBuildEmbed(
 
   // Fetch data with pagination
   const { count, rows } = await Case.findAndCountAll({
-    where: { memberId },
+    where: { memberId, context: "Discord" },
     order: [["id", "DESC"]],
     limit: PAGE_SIZE,
     offset,

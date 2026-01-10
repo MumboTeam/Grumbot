@@ -46,6 +46,7 @@ export default {
         moderatorId: interaction.user.id,
         action: "Unmute",
         reason: reason,
+        context: "Discord",
       });
 
       await result.targetMember.timeout(null, reason);
