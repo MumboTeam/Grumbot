@@ -42,6 +42,9 @@ interface Secrets {
   db_password: string;
   db_database: string;
   youtubeCallbackUrl: string;
+  discordApiUrl: string;
+  discordRedirectUrl: string;
+  encryptionKey: string;
 }
 
 function loadTomlIfExists<T>(filePath: string): T {

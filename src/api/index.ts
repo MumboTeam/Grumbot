@@ -5,10 +5,13 @@ import mcRouter from "./routes/mc.js";
 import youtubeRouter from "./routes/youtube.js";
 import leaderboardRouter from "./routes/leaderboard.js";
 import membersRouter from "./routes/members.js";
+import authRouter from "./routes/auth.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 const port = 8000;
 app.use(express.json());
+app.use(cookieParser());
 
 export default (client: Client) => {
   app.get("/api", (req, res) => {
@@ -22,6 +25,7 @@ export default (client: Client) => {
   );
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/members", membersRouter);
+  app.use("/api/auth", authRouter);
 
   app.use("/", express.static(path.join(process.cwd(), "web/out")));
 

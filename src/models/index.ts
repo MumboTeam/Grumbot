@@ -6,6 +6,7 @@ import LinkedPlayerDef, { LinkedPlayerInstance } from "./linkedPlayer.js";
 import McCaseDef, { McCaseInstance } from "./mcCase.js";
 import McCodeDef, { McCodeInstance } from "./mcCode.js";
 import MemberDef, { MemberInstance } from "./member.js";
+import SessionDef, { SessionInstance } from "./session.js";
 import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
 
 export interface DbInterface {
@@ -17,6 +18,7 @@ export interface DbInterface {
   McCase: ModelStatic<McCaseInstance>;
   McCode: ModelStatic<McCodeInstance>;
   Member: ModelStatic<MemberInstance>;
+  Session: ModelStatic<SessionInstance>;
   Subscription: ModelStatic<SubscriptionInstance>;
 }
 
@@ -29,6 +31,7 @@ const models = [
   McCaseDef,
   McCodeDef,
   MemberDef,
+  SessionDef,
   SubscriptionDef,
 ];
 
