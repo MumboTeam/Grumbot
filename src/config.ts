@@ -24,6 +24,7 @@ interface AppConfig {
     awardMax: number;
     cooldown: number;
     levelUpMessage: string;
+    rewards: Record<string, string>;
   };
   youtube: {
     videoAnnouncementMessage: string;

@@ -106,6 +106,19 @@ export async function onMessage(message: Message) {
           level: newLevel.toString(),
         })
       );
+
+      const rewardRoleId = config.xp.rewards?.[newLevel.toString()];
+      if (rewardRoleId) {
+        const role = message.guild?.roles.cache.get(rewardRoleId);
+        if (role) {
+          await message.member.roles.add(role).catch((err) => {
+            console.error(
+              `Failed to add role ${role.name} to ${message.author.tag}:`,
+              err
+            );
+          });
+        }
+      }
     }
   } catch (error) {
     console.error("Error awarding XP:", error);

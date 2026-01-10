@@ -85,6 +85,11 @@ cooldown = 60
 # Message sent when a user levels up.
 levelUpMessage = "Congrats {user}, you now have {level} spoons in your drawer!"
 
+[xp.rewards]
+"1" = "ROLE_ID_FOR_LEVEL_1"
+"5" = "ROLE_ID_FOR_LEVEL_5"
+# Add more rewards as needed...
+
 [youtube]
 ## #############################################
 ## YouTube / Video Alerts
