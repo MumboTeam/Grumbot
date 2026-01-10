@@ -29,9 +29,9 @@ export default function RootLayout({
       <body className={`${leagueSpartan.variable} antialiased`}>
         <ThemeProvider>
           <Background />
-          <div className="font-sans flex h-dvh">
+          <div className="flex h-dvh font-sans">
             <Navigation />
-            <main className="grow md:ml-56 max-md:mt-16 absolute inset-0">
+            <main className="absolute inset-0 grow max-md:mt-16 md:ml-56">
               <PageTransition>{children}</PageTransition>
             </main>
           </div>

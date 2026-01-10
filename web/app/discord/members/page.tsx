@@ -33,14 +33,14 @@ export default function Members() {
   }, [inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
-    <div className="flex flex-col items-center gap-3 md:gap-8 p-4 md:p-16">
-      <h1 className="text-5xl md:text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
+    <div className="flex flex-col items-center gap-3 p-4 md:gap-8 md:p-16">
+      <h1 className="text-5xl font-bold tracking-wide text-white uppercase text-shadow-black text-shadow-header md:text-7xl">
         Members
       </h1>
 
       {data && (
         <>
-          <div className="w-full grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
+          <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
             {data.map((page: MemberListResponse) => {
               return page.members.map((member, index) => {
                 return (
@@ -58,7 +58,7 @@ export default function Members() {
             {!isReachingEnd && (
               <div
                 ref={loadingRef}
-                className="flex justify-center font-semibold text-xl p-5"
+                className="flex justify-center p-5 text-xl font-semibold"
               >
                 Loading...
               </div>

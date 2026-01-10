@@ -7,20 +7,20 @@ type Props = {
 
 export default function MemberCard({ member }: Props) {
   return (
-    <div className="bg-background text-foreground rounded-2xl shadow-lg overflow-hidden">
+    <div className="overflow-hidden rounded-2xl bg-background text-foreground shadow-lg">
       <Link
         href={`/discord/members/${member.id}`}
-        className="hover:opacity-80 active:opacity-50 transition-opacity"
+        className="transition-opacity hover:opacity-80 active:opacity-50"
       >
         <div
           style={{ backgroundColor: member.color + "55" || "transparent" }}
-          className="w-full h-full flex gap-4 items-center p-4"
+          className="flex h-full w-full items-center gap-4 p-4"
         >
-          <div className="size-12 rounded-full overflow-hidden shrink-0">
+          <div className="size-12 shrink-0 overflow-hidden rounded-full">
             {member.avatar && <img src={member.avatar} alt="" />}
           </div>
           <div className="flex flex-col justify-center overflow-hidden">
-            <div className="text-2xl font-bold text-ellipsis overflow-hidden text-nowrap">
+            <div className="overflow-hidden text-2xl font-bold text-nowrap text-ellipsis">
               {member.displayname || member.username}
             </div>
             <div className="text-sm opacity-70">{`@${member.username}`}</div>

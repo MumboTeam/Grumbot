@@ -7,7 +7,7 @@ function BackButton() {
     //button will only show on pages that arent / as will be given hidden class
     <button
       onClick={() => router.back()}
-      className="flex flex-row items-center gap-2 font-medium transition hover:opacity-80 active:opacity-60 cursor-pointer text-lg text-white"
+      className="flex cursor-pointer flex-row items-center gap-2 text-lg font-medium text-white transition hover:opacity-80 active:opacity-60"
     >
       <Icon icon="ph:arrow-left-bold"></Icon>
       <span className="pt-0.5">Back</span>

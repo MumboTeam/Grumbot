@@ -12,9 +12,9 @@ export default function PodiumCard({ color, member }: Props) {
     <Link href={`/discord/members/${member.id}`} className="z-10">
       <div
         style={{ borderColor: color }}
-        className={`bg-background text-foreground gap-3 rounded-2xl p-6 shadow-xl/20 w-64 flex flex-col justify-between items-center border-4 transition-transform hover:-translate-y-2 ${member.rank === 1 ? "scale-110" : ""}`}
+        className={`flex w-64 flex-col items-center justify-between gap-3 rounded-2xl border-4 bg-background p-6 text-foreground shadow-xl/20 transition-transform hover:-translate-y-2 ${member.rank === 1 ? "scale-110" : ""}`}
       >
-        <div className="size-24 rounded-full overflow-hidden">
+        <div className="size-24 overflow-hidden rounded-full">
           {member.avatar && <img src={member.avatar} alt="" />}
         </div>
         <div className="flex flex-col items-center text-center">

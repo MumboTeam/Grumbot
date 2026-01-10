@@ -34,14 +34,14 @@ export default function Leaderboard() {
   }, [inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
-    <div className="flex flex-col items-center gap-3 md:gap-8 p-4 md:p-16">
-      <h1 className="text-5xl md:text-7xl font-bold uppercase tracking-wide text-shadow-header text-shadow-black text-white">
+    <div className="flex flex-col items-center gap-3 p-4 md:gap-8 md:p-16">
+      <h1 className="text-5xl font-bold tracking-wide text-white uppercase text-shadow-black text-shadow-header md:text-7xl">
         Leaderboard
       </h1>
 
       {data && (
         <>
-          <div className="flex justify-center gap-5 -mb-6 max-md:hidden">
+          <div className="-mb-6 flex justify-center gap-5 max-md:hidden">
             <PodiumCard
               color={"var(--accent-silver)"}
               member={data[0].members[1]}
@@ -56,7 +56,7 @@ export default function Leaderboard() {
             />
           </div>
 
-          <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden md:pt-8 pb-4 text-foreground">
+          <div className="w-full overflow-hidden rounded-3xl bg-background pb-4 text-foreground shadow-xl/30 md:pt-8">
             {data.map((page: LeaderboardResponse) => {
               return page.members.map((member, index) => {
                 return (
@@ -75,7 +75,7 @@ export default function Leaderboard() {
             {!isReachingEnd && (
               <div
                 ref={loadingRef}
-                className="flex justify-center font-semibold text-xl p-5"
+                className="flex justify-center p-5 text-xl font-semibold"
               >
                 Loading...
               </div>

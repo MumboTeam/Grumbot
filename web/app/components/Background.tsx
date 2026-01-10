@@ -30,14 +30,13 @@ export default function Background() {
 
   return (
     <div
-      suppressHydrationWarning
       style={{
         backgroundImage: `url('${background}')`,
         backgroundSize: 1000,
         backgroundRepeat: "repeat",
         filter: `hue-rotate(${calculateHue(currentRoute)}deg)`,
       }}
-      className="w-full h-full fixed -z-50 transition-all duration-500"
+      className="fixed -z-50 h-full w-full transition-all duration-500"
     ></div>
   );
 }

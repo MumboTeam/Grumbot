@@ -26,14 +26,14 @@ export default function Member({
   return (
     <div className="flex flex-col gap-4 p-4 md:p-16">
       <BackButton />
-      <div className="w-full bg-background rounded-3xl shadow-xl/30 overflow-hidden text-foreground">
+      <div className="w-full overflow-hidden rounded-3xl bg-background text-foreground shadow-xl/30">
         {member && (
-          <div className="w-full h-full flex gap-4 items-center p-8">
-            <div className="size-32 shadow-lg rounded-full overflow-hidden shrink-0">
+          <div className="flex h-full w-full items-center gap-4 p-8">
+            <div className="size-32 shrink-0 overflow-hidden rounded-full shadow-lg">
               {member.avatar && <img src={member.avatar} alt="" />}
             </div>
             <div className="flex flex-col justify-center overflow-hidden">
-              <div className="text-5xl font-bold text-ellipsis overflow-hidden text-nowrap">
+              <div className="overflow-hidden text-5xl font-bold text-nowrap text-ellipsis">
                 {member.displayname || member.username}
               </div>
               <div className="opacity-70">{`@${member.username}`}</div>

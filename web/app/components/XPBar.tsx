@@ -18,7 +18,7 @@ function brightnessByColor(color: string) {
 
 export default function XPBar({ member }: Props) {
   return (
-    <div className="flex flex-col justify-center w-full gap-1">
+    <div className="flex w-full flex-col justify-center gap-1">
       <div className="flex justify-between">
         <div className="font-bold" style={{ color: member.color || "#333" }}>
           {`LEVEL ${member.level !== undefined ? member.level : "?"}`}
@@ -28,7 +28,7 @@ export default function XPBar({ member }: Props) {
           <span className="opacity-80">{` / ${member.xpNeeded} XP`}</span>
         </div>
       </div>
-      <div className="bg-gray-600 h-6 rounded-full w-full overflow-hidden flex items-center">
+      <div className="flex h-6 w-full items-center overflow-hidden rounded-full bg-gray-600">
         <div
           className="h-full"
           style={{
@@ -37,7 +37,7 @@ export default function XPBar({ member }: Props) {
           }}
         ></div>
         <div
-          className="font-bold text-sm"
+          className="text-sm font-bold"
           style={
             member.progressPercent >= 15
               ? {

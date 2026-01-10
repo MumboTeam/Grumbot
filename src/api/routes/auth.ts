@@ -10,7 +10,7 @@ router.get("/", async (req, res) => {
   if (req.cookies.session_id) {
     const session = await db.Session.findByPk(req.cookies.session_id);
     if (session && session.expiresAt > new Date()) {
-      return res.redirect("/user");
+      return res.redirect("/");
     }
   }
 
@@ -80,7 +80,7 @@ router.get("/callback", async (req, res) => {
         sameSite: "lax",
       });
 
-      return res.redirect("/user");
+      return res.redirect("/");
     } catch (error) {
       console.error("Auth Callback Error:", error);
       return res.redirect("/");

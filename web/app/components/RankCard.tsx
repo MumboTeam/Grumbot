@@ -10,22 +10,22 @@ export default function RankCard({ member }: Props) {
   return (
     <Link
       href={`/discord/members/${member.id}`}
-      className="hover:opacity-80 active:opacity-50 transition-opacity"
+      className="transition-opacity hover:opacity-80 active:opacity-50"
     >
-      <div className="flex flex-col md:flex-row items-center md:gap-6 px-8 py-4">
-        <div className="flex items-center gap-6 grow overflow-hidden w-full">
-          <div className="text-3xl font-bold md:w-16 shrink-0">{`#${member.rank}`}</div>
-          <div className="size-12 rounded-full overflow-hidden shrink-0">
+      <div className="flex flex-col items-center px-8 py-4 md:flex-row md:gap-6">
+        <div className="flex w-full grow items-center gap-6 overflow-hidden">
+          <div className="shrink-0 text-3xl font-bold md:w-16">{`#${member.rank}`}</div>
+          <div className="size-12 shrink-0 overflow-hidden rounded-full">
             {member.avatar && <img src={member.avatar} alt="" />}
           </div>
           <div className="flex flex-col justify-center overflow-hidden">
-            <div className="text-2xl font-bold text-ellipsis overflow-hidden text-nowrap">
+            <div className="overflow-hidden text-2xl font-bold text-nowrap text-ellipsis">
               {member.displayname || member.username}
             </div>
             <div className="text-sm opacity-70 max-md:hidden">{`@${member.username}`}</div>
           </div>
         </div>
-        <div className="w-full md:w-1/3 shrink-0">
+        <div className="w-full shrink-0 md:w-1/3">
           <XPBar member={member} />
         </div>
       </div>
