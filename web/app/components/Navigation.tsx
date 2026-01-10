@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 import useUser from "../hooks/useUser";
+import { calculateHue } from "./Background";
 
 export default function Navigation() {
   const currentRoute = usePathname();
@@ -66,6 +67,8 @@ export default function Navigation() {
       ],
     },
   ];
+
+  const hue = calculateHue(currentRoute);
 
   return (
     <AnimatePresence mode="popLayout">
@@ -144,7 +147,14 @@ export default function Navigation() {
                         key={url}
                         href={url}
                         onClick={() => setSidebarOpen(false)}
-                        className={`flex flex-row items-center gap-3 rounded-lg p-2 px-3 font-medium transition-all hover:-translate-y-1 hover:scale-[1.03] hover:bg-foreground/20 hover:shadow-lg active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${currentRoute === url ? "bg-foreground/10 shadow-lg" : ""}`}
+                        className={`flex flex-row items-center gap-3 rounded-lg border-2 p-1.5 px-3 font-medium transition-all hover:scale-[1.03] hover:shadow active:translate-y-0 active:scale-[0.98] ${currentRoute === url ? "border-foreground/10 bg-lime-500/30 shadow hover:bg-lime-500/50 active:bg-lime-500/60" : "border-transparent hover:bg-foreground/20 active:bg-foreground/30"}`}
+                        style={
+                          currentRoute === url
+                            ? {
+                                filter: `hue-rotate(${hue}deg)`,
+                              }
+                            : {}
+                        }
                       >
                         <Icon icon={icon} width={16} />
                         <span className="mt-1">{title}</span>
@@ -157,7 +167,7 @@ export default function Navigation() {
                 <Link
                   href="/settings"
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex grow flex-row items-center gap-3 rounded-lg p-2 px-3 font-medium transition-all hover:-translate-y-1 hover:scale-[1.03] hover:bg-foreground/20 hover:shadow-lg active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${currentRoute === "/settings" ? "bg-foreground/10 shadow-lg" : ""}`}
+                  className={`flex grow flex-row items-center gap-3 rounded-lg border-2 p-1.5 px-3 font-medium transition-all hover:scale-[1.03] hover:bg-foreground/20 hover:shadow active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${currentRoute === "/settings" ? "border-foreground/10 bg-foreground/10 shadow" : "border-transparent"}`}
                 >
                   <Icon icon="ph:gear-bold" width={16} />
                   <span className="mt-1">Settings</span>
@@ -165,7 +175,7 @@ export default function Navigation() {
                 <Link
                   href={user ? `/discord/members/${user.id}` : "/login"}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex aspect-square items-center justify-center rounded-lg font-medium transition-all hover:-translate-y-1 hover:scale-[1.03] hover:bg-foreground/20 hover:shadow-lg active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${user && currentRoute === `/discord/members/${user.id}` ? "bg-foreground/10 shadow-lg" : ""}`}
+                  className={`flex aspect-square items-center justify-center rounded-lg border-2 font-medium transition-all hover:scale-[1.03] hover:bg-foreground/20 hover:shadow active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${user && currentRoute === `/discord/members/${user.id}` ? "border-foreground/10 bg-foreground/10 shadow" : "border-transparent"}`}
                 >
                   {user ? (
                     <div className="w-7 overflow-hidden rounded-full">

@@ -39,7 +39,7 @@ export default function PageTransition({
         exit="exit"
         variants={variants}
         transition={{ type: "spring" }}
-        className="overflow-hidden"
+        className="min-h-full overflow-hidden"
       >
         <FrozenRouter>{children}</FrozenRouter>
       </motion.div>

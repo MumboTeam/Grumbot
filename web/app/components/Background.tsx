@@ -9,7 +9,7 @@ function toHash(string: string): number {
   }, 0);
 }
 
-function calculateHue(path?: string) {
+export function calculateHue(path?: string) {
   const hash = path ? toHash(path) : 0;
   return hash % 180;
 }
