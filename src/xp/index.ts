@@ -4,6 +4,7 @@ import db from "../models/index.js";
 import config from "../config.js";
 import CooldownMap from "./cooldownMap.js";
 import formatPlaceholders from "../utils/formatPlaceholders.js";
+import xpService from "../services/xpService.js";
 
 const { Member } = db;
 
@@ -91,32 +92,39 @@ export async function onMessage(message: Message) {
   if (!message.member) return;
 
   try {
-    const { leveledUp, newLevel } = await awardXp(
-      message.member,
-      Math.floor(
-        Math.random() * (config.xp.awardMax - config.xp.awardMin + 1) +
-          config.xp.awardMin
-      )
+    const baseXp = Math.floor(
+      Math.random() * (config.xp.awardMax - config.xp.awardMin + 1) +
+        config.xp.awardMin
     );
 
-    if (leveledUp) {
-      await message.reply(
-        formatPlaceholders(config.xp.levelUpMessage, {
-          user: message.author.toString(),
-          level: newLevel.toString(),
-        })
-      );
+    const multiplier = await xpService.getMultiplier(
+      message.member,
+      message.channelId
+    );
+    const finalXp = Math.floor(baseXp * multiplier);
 
-      const rewardRoleId = config.xp.rewards?.[newLevel.toString()];
-      if (rewardRoleId) {
-        const role = message.guild?.roles.cache.get(rewardRoleId);
-        if (role) {
-          await message.member.roles.add(role).catch((err) => {
-            console.error(
-              `Failed to add role ${role.name} to ${message.author.tag}:`,
-              err
-            );
-          });
+    if (finalXp > 0) {
+      const { leveledUp, newLevel } = await awardXp(message.member, finalXp);
+
+      if (leveledUp) {
+        await message.reply(
+          formatPlaceholders(config.xp.levelUpMessage, {
+            user: message.author.toString(),
+            level: newLevel.toString(),
+          })
+        );
+
+        const rewardRoleId = config.xp.rewards?.[newLevel.toString()];
+        if (rewardRoleId) {
+          const role = message.guild?.roles.cache.get(rewardRoleId);
+          if (role) {
+            await message.member.roles.add(role).catch((err) => {
+              console.error(
+                `Failed to add role ${role.name} to ${message.author.tag}:`,
+                err
+              );
+            });
+          }
         }
       }
     }
