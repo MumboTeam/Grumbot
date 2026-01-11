@@ -10,7 +10,7 @@ const fetcher = (url: string) =>
   });
 
 export default function useUser() {
-  const { data, error, isLoading } = useSWR(`/api/members/me`, fetcher);
+  const { data, error, isLoading, mutate } = useSWR(`/api/members/me`, fetcher);
 
   const user: MemberInfo = data;
 
@@ -18,5 +18,6 @@ export default function useUser() {
     user,
     isLoading,
     isError: error,
+    mutate,
   };
 }

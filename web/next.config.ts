@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
         source: "/login",
         destination: "http://localhost:8000/api/auth",
       },
+      {
+        source: "/logout",
+        destination: "http://localhost:8000/api/auth/logout",
+      },
     ];
   },
 };

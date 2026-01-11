@@ -121,7 +121,7 @@ export default function Member({
 
   const { data, error } = useSWR(`/api/members/member?id=${id}`, fetcher);
 
-  const { user, isLoading, isError } = useUser();
+  const { user, isLoading, isError, mutate } = useUser();
 
   const member: ApiMemberInfo = data;
 
@@ -148,6 +148,9 @@ export default function Member({
             {isCurrentUser && (
               <Link
                 href="/logout"
+                onClick={async (e) => {
+                  await mutate(null, false);
+                }}
                 className="absolute right-8 bottom-8 flex h-min items-center gap-3 rounded-xl bg-red-500 px-4 py-2 font-medium text-white transition-opacity hover:opacity-90 active:opacity-80"
               >
                 <Icon icon="ph:sign-out-bold" />

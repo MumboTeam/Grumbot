@@ -3,7 +3,7 @@ import { randomBytes } from "crypto";
 import config from "../../config.js";
 import discordUser from "../../services/discordUser.js";
 import db from "../../models/index.js";
-import { encrypt } from "../../utils/crypto.js";
+import { encrypt, decrypt } from "../../utils/crypto.js";
 
 const router = express.Router();
 
@@ -125,8 +125,36 @@ router.get("/callback", async (req, res) => {
       return res.redirect("/");
     }
   } else {
-    res.send("No code provided");
+    res.redirect("/");
   }
+});
+
+// Joe says we can't treat this like a cult and force people to stay 😔
+// He's no fun
+router.get("/logout", async (req, res) => {
+  const sessionId = req.cookies.session_id;
+  res.clearCookie("session_id");
+
+  if (sessionId) {
+    const session = await db.Session.findByPk(sessionId);
+    if (session) {
+      try {
+        await fetch(`${config.secrets.discordApiUrl}/oauth2/token/revoke`, {
+          method: "POST",
+          headers: { "Content-type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: config.secrets.clientId,
+            client_secret: config.secrets.client_secret,
+            token: decrypt(session.accessToken),
+          }),
+        });
+      } catch (error) {
+        console.error("Token revocation failed:", error);
+      }
+      await session.destroy();
+    }
+  }
+  res.redirect("/");
 });
 
 export default router;
