@@ -31,6 +31,13 @@ interface AppConfig {
     videoPingRole: string;
     videoAlertChannelId: string;
   };
+  permissions: {
+    admin: string;
+    moderator: string;
+    spooncraft: string;
+    events: string;
+    devIds: string[];
+  };
 }
 
 interface Secrets {

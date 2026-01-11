@@ -32,7 +32,7 @@ export const requireApiKey = async (
   }
 };
 
-export const requireSession = async (
+export const loadSession = async (
   req: Request,
   res: Response,
   next: NextFunction
@@ -81,17 +81,25 @@ export const requireSession = async (
           }
         } catch (error) {
           console.error("Failed to refresh token:", error);
-          // If refresh fails, fall through to delete session and 401
+          // If refresh fails, fall through to delete session
+          await session.destroy();
+          res.clearCookie("session_id");
         }
       }
+    } else {
+      // Session ID in cookie but not in DB
+      res.clearCookie("session_id");
     }
-
-    // If we are here, session is invalid or refresh failed.
-    if (session) {
-      await session.destroy();
-    }
-    res.clearCookie("session_id");
   }
-
-  return res.status(401).json({ error: "Unauthorized" });
+  next();
 };
+
+export const requireSession = [
+  loadSession,
+  (req: Request, res: Response, next: NextFunction) => {
+    if (!req.member) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    next();
+  },
+];

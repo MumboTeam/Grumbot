@@ -24,7 +24,7 @@ export default (client: Client) => {
     youtubeRouter(client)
   );
   app.use("/api/leaderboard", leaderboardRouter);
-  app.use("/api/members", membersRouter);
+  app.use("/api/members", membersRouter(client));
   app.use("/api/auth", authRouter);
 
   app.use("/", express.static(path.join(process.cwd(), "web/out")));

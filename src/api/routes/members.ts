@@ -1,10 +1,15 @@
 import express, { Request, Response } from "express";
+import { Client } from "discord.js";
 import db from "../../models/index.js";
 import { MemberInstance } from "../../models/member.js";
-import { requireSession } from "../middleware/auth.js";
+import { requireSession, loadSession } from "../middleware/auth.js";
+import { getMemberPermissions } from "../../utils/permissions.js";
 import { Op } from "sequelize";
+import config from "../../config.js";
+import { levelForXp } from "../../xp/index.js";
+import { CaseAttributes } from "../../models/case.js";
 
-const { Member } = db;
+const { Member, Case } = db;
 const router = express.Router();
 
 export interface MemberInfo {
@@ -13,6 +18,19 @@ export interface MemberInfo {
   displayname: string;
   avatar: string;
   color: string;
+  roles?: {
+    id: string;
+    name: string;
+    color: string;
+    icon: string | null;
+  }[];
+  level?: number;
+  javaId?: string;
+  javaUsername?: string;
+  bedrockId?: string;
+  bedrockUsername?: string;
+  infractions?: CaseAttributes[];
+  permissions?: string[];
 }
 
 export interface MemberListResponse {
@@ -22,105 +40,187 @@ export interface MemberListResponse {
   members: MemberInfo[];
 }
 
-router.get("/me", requireSession, (req: Request, res: Response) => {
-  const member = req.member!;
-  const data: MemberInfo = {
-    id: member.id,
-    username: member.username,
-    displayname: member.displayname || member.username,
-    avatar: member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
-    color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
-  };
+export default (client: Client) => {
+  router.get("/me", requireSession, (req: Request, res: Response) => {
+    const member = req.member!;
+    const data: MemberInfo = {
+      id: member.id,
+      username: member.username,
+      displayname: member.displayname || member.username,
+      avatar: member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+      color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
+      permissions: [],
+    };
 
-  res.json(data);
-});
+    data.permissions = getMemberPermissions(client, member.id);
 
-router.get("/", async (req: Request, res: Response) => {
-  try {
-    const page = parseInt(req.query.page as string) || 1;
-    const searchQuery = (req.query.searchQuery as string) || "";
-    const limit = 100;
-    const offset = (page - 1) * limit;
+    res.json(data);
+  });
 
-    const members = await Member.findAndCountAll({
-      limit: limit,
-      offset: offset,
-      attributes: ["id", "username", "displayname", "avatar", "color"],
-      where:
-        searchQuery === ""
-          ? {
-              // inServer: true,
-            }
-          : {
-              [Op.or]: {
-                username: {
-                  [Op.substring]: searchQuery,
+  router.get("/", async (req: Request, res: Response) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const searchQuery = (req.query.searchQuery as string) || "";
+      const limit = 100;
+      const offset = (page - 1) * limit;
+
+      const members = await Member.findAndCountAll({
+        limit: limit,
+        offset: offset,
+        attributes: ["id", "username", "displayname", "avatar", "color"],
+        where:
+          searchQuery === ""
+            ? {
+                // inServer: true,
+              }
+            : {
+                [Op.or]: {
+                  username: {
+                    [Op.substring]: searchQuery,
+                  },
+                  displayname: {
+                    [Op.substring]: searchQuery,
+                  },
+                  id: searchQuery,
                 },
-                displayname: {
-                  [Op.substring]: searchQuery,
-                },
-                id: searchQuery,
+                // inServer: true,
               },
-              // inServer: true,
-            },
-    });
+      });
 
-    // Format the response
-    const formattedMembers = members.rows.map(
-      (member: MemberInstance): MemberInfo => {
-        return {
+      // Format the response
+      const formattedMembers = members.rows.map(
+        (member: MemberInstance): MemberInfo => {
+          return {
+            id: member.id,
+            username: member.username,
+            displayname: member.displayname || member.username,
+            avatar:
+              member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+            color: `#${(member.color || 0x333333)
+              .toString(16)
+              .padStart(6, "0")}`,
+          };
+        }
+      );
+
+      const data: MemberListResponse = {
+        page: page,
+        totalPages: Math.ceil(members.count / limit),
+        totalMembers: members.count,
+        members: formattedMembers,
+      };
+
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+  router.get("/member", loadSession, async (req: Request, res: Response) => {
+    try {
+      const id = req.query.id as string;
+
+      const member = await Member.findOne({
+        attributes: [
+          "id",
+          "username",
+          "displayname",
+          "avatar",
+          "color",
+          "xp",
+          "javaId",
+          "javaUsername",
+          "bedrockId",
+          "bedrockUsername",
+        ],
+        where: {
+          id: id,
+        },
+      });
+
+      if (member) {
+        const data: MemberInfo = {
           id: member.id,
           username: member.username,
           displayname: member.displayname || member.username,
           avatar:
             member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
           color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
+          level: levelForXp(member.xp || 0),
+          javaId: member.javaId,
+          javaUsername: member.javaUsername,
+          bedrockId: member.bedrockId,
+          bedrockUsername: member.bedrockUsername,
         };
+
+        if (req.member) {
+          const isSelf = req.member.id === member.id;
+          const perms = getMemberPermissions(client, req.member.id);
+          const isAdminOrMod =
+            perms.includes("admin") || perms.includes("moderator");
+          const isSpooncraft = perms.includes("spooncraft");
+
+          let whereClause: any = { memberId: id };
+
+          if (isSelf) {
+            // Self sees everything, BUT hide verbals if not staff
+            const isStaff = perms.some((p) =>
+              ["admin", "moderator", "spooncraft", "events"].includes(p)
+            );
+            if (!isStaff) {
+              whereClause.action = { [Op.ne]: "Verbal" };
+            }
+          } else if (isAdminOrMod && isSpooncraft) {
+            // Admins/Mods who are ALSO spooncraft see everything
+          } else if (isAdminOrMod) {
+            // Admins/Mods see Discord Only
+            whereClause.context = "Discord";
+          } else if (isSpooncraft) {
+            // Spooncraft sees Spooncraft Only
+            whereClause.context = "Minecraft";
+          } else {
+            // Everyone else sees nothing
+            whereClause = null;
+          }
+
+          if (whereClause) {
+            const infractions = await Case.findAll({
+              where: whereClause,
+              order: [["createdAt", "DESC"]],
+            });
+            data.infractions = infractions;
+          }
+        }
+
+        try {
+          const guild = client.guilds.cache.get(config.guildId);
+          if (guild) {
+            const guildMember = await guild.members.fetch(id);
+            if (guildMember) {
+              data.roles = guildMember.roles.cache
+                .filter((r) => r.name !== "@everyone")
+                .sort((a, b) => b.position - a.position)
+                .map((r) => ({
+                  id: r.id,
+                  name: r.name,
+                  color: r.hexColor,
+                  icon: r.iconURL(),
+                }));
+            }
+          }
+        } catch (e) {
+          console.error(`Failed to fetch roles for ${id}`, e);
+        }
+
+        res.json(data);
+      } else {
+        res.status(404).send("Member not found");
       }
-    );
-
-    const data: MemberListResponse = {
-      page: page,
-      totalPages: Math.ceil(members.count / limit),
-      totalMembers: members.count,
-      members: formattedMembers,
-    };
-
-    res.json(data);
-  } catch (error) {
-    console.error("Error fetching leaderboard:", error);
-    res.status(500).json({ error: "Internal Server Error" });
-  }
-});
-router.get("/member", async (req: Request, res: Response) => {
-  try {
-    const id = req.query.id as string;
-
-    const member = await Member.findOne({
-      attributes: ["id", "username", "displayname", "avatar", "color"],
-      where: {
-        id: id,
-      },
-    });
-
-    if (member) {
-      const data: MemberInfo = {
-        id: member.id,
-        username: member.username,
-        displayname: member.displayname || member.username,
-        avatar:
-          member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
-        color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
-      };
-
-      res.json(data);
-    } else {
-      res.status(404).send("Member not found");
+    } catch (error) {
+      console.error("Error fetching member:", error);
+      res.status(500).json({ error: "Internal Server Error" });
     }
-  } catch (error) {
-    console.error("Error fetching member:", error);
-    res.status(500).json({ error: "Internal Server Error" });
-  }
-});
+  });
 
-export default router;
+  return router;
+};
