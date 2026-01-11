@@ -171,7 +171,7 @@ export default function Member({
                   <span className="mb-4 text-sm font-bold uppercase opacity-50">
                     Level
                   </span>
-                  <div className="text-8xl font-bold leading-none text-black/5 dark:text-white">
+                  <div className="text-8xl font-bold leading-none text-black dark:text-white">
                     {member.level}
                   </div>
                 </div>
