@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import db from "../../models/index.js";
 import { MemberInstance } from "../../models/member.js";
 import { requireSession } from "../middleware/auth.js";
+import { Op } from "sequelize";
 
 const { Member } = db;
 const router = express.Router();
@@ -37,6 +38,7 @@ router.get("/me", requireSession, (req: Request, res: Response) => {
 router.get("/", async (req: Request, res: Response) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
+    const searchQuery = (req.query.searchQuery as string) || "";
     const limit = 100;
     const offset = (page - 1) * limit;
 
@@ -44,9 +46,23 @@ router.get("/", async (req: Request, res: Response) => {
       limit: limit,
       offset: offset,
       attributes: ["id", "username", "displayname", "avatar", "color"],
-      where: {
-        // inServer: true,
-      },
+      where:
+        searchQuery === ""
+          ? {
+              // inServer: true,
+            }
+          : {
+              [Op.or]: {
+                username: {
+                  [Op.substring]: searchQuery,
+                },
+                displayname: {
+                  [Op.substring]: searchQuery,
+                },
+                id: searchQuery,
+              },
+              // inServer: true,
+            },
     });
 
     // Format the response
