@@ -19,6 +19,17 @@ mcNotebookChannelId = "1428075117455478865"
 # Channel where YouTube upload alerts will be sent.
 videoAlertChannelId = "892054451731451927"
 
+[permissions]
+admin = "ROLE_ID_FOR_ADMIN"
+moderator = "ROLE_ID_FOR_MOD"
+spooncraft = "ROLE_ID_FOR_SC"
+events = "ROLE_ID_FOR_EVENTS"
+
+devIds = [
+  "643866552793432086",
+  "220584716804423680"
+]
+
 
 ## #############################################
 ## Ignored Channels
