@@ -6,6 +6,8 @@ import youtubeRouter from "./routes/youtube.js";
 import leaderboardRouter from "./routes/leaderboard.js";
 import membersRouter from "./routes/members.js";
 import authRouter from "./routes/auth.js";
+import serverRouter from "./routes/server.js";
+import settingsRouter from "./routes/settings.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -26,6 +28,8 @@ export default (client: Client) => {
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/members", membersRouter(client));
   app.use("/api/auth", authRouter);
+  app.use("/api/server", serverRouter(client));
+  app.use("/api/settings", settingsRouter(client));
 
   app.use("/", express.static(path.join(process.cwd(), "web/out")));
 

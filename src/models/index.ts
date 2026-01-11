@@ -7,6 +7,7 @@ import McCodeDef, { McCodeInstance } from "./mcCode.js";
 import MemberDef, { MemberInstance } from "./member.js";
 import SessionDef, { SessionInstance } from "./session.js";
 import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
+import XpMultiplierDef, { XpMultiplierInstance } from "./xpMultiplier.js";
 
 export interface DbInterface {
   sequelize: Sequelize;
@@ -18,6 +19,7 @@ export interface DbInterface {
   Member: ModelStatic<MemberInstance>;
   Session: ModelStatic<SessionInstance>;
   Subscription: ModelStatic<SubscriptionInstance>;
+  XpMultiplier: ModelStatic<XpMultiplierInstance>;
 }
 
 const db = {} as DbInterface;
@@ -30,6 +32,7 @@ const models = [
   MemberDef,
   SessionDef,
   SubscriptionDef,
+  XpMultiplierDef,
 ];
 
 models.forEach((modelDef) => {
