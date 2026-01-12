@@ -99,9 +99,9 @@ const Modlogs = ({
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            {filteredInfractions.map((infraction) => (
+            {filteredInfractions.map((infraction, index) => (
               <div
-                key={infraction.id}
+                key={index}
                 className="flex flex-col gap-1 rounded-xl bg-foreground/5 p-3"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -157,7 +157,7 @@ export default function Member({
 
   const allowedContexts = Array.from(
     new Set(member?.infractions?.map((i) => i.context)),
-  ) as ("Discord" | "Minecraft")[];
+  ).sort();
 
   const hasLinkedAccounts = !!(member?.javaUsername || member?.bedrockUsername);
 
@@ -183,6 +183,7 @@ export default function Member({
                 {isCurrentUser && (
                   <Link
                     href="/logout"
+                    prefetch={false}
                     onClick={async () => {
                       await mutate(null, false);
                     }}
@@ -275,7 +276,7 @@ export default function Member({
           </div>
         )}
 
-        {showModlogs && (
+        {showModlogs && allowedContexts && (
           <div className="flex-1">
             <Modlogs
               infractions={member.infractions!}

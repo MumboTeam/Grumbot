@@ -90,7 +90,10 @@ export default function Navigation() {
             <img src="/assets/grumbot.png" className="w-8" alt="Grumbot logo" />
             <h1 className="text-main-200 pt-2 text-3xl font-bold">Grumbot</h1>
           </Link>
-          <Link href={user ? `/discord/members/${user.id}` : "/login"}>
+          <Link
+            href={user ? `/discord/members/${user.id}` : "/login"}
+            prefetch={false}
+          >
             {user ? (
               <div className="w-8 overflow-hidden rounded-full">
                 <img src={user.avatar} alt="" />
