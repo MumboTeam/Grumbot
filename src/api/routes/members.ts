@@ -1,13 +1,13 @@
 import express, { Request, Response } from "express";
-import { Client } from "discord.js";
+import { Client, RoleColors } from "discord.js";
 import db from "../../models/index.js";
 import { MemberInstance } from "../../models/member.js";
 import { requireSession, loadSession } from "../middleware/auth.js";
 import { getMemberPermissions } from "../../utils/permissions.js";
-import { Op } from "sequelize";
+import { Op, WhereOptions } from "sequelize";
 import config from "../../config.js";
 import { levelForXp } from "../../xp/index.js";
-import { CaseAttributes } from "../../models/case.js";
+import { CaseAttributes, CaseInstance } from "../../models/case.js";
 
 const { Member, Case } = db;
 const router = express.Router();
@@ -21,7 +21,7 @@ export interface MemberInfo {
   roles?: {
     id: string;
     name: string;
-    color: string;
+    colors: RoleColors;
     icon: string | null;
   }[];
   level?: number;
@@ -29,7 +29,7 @@ export interface MemberInfo {
   javaUsername?: string;
   bedrockId?: string;
   bedrockUsername?: string;
-  infractions?: CaseAttributes[];
+  infractions?: CaseInstance[];
   permissions?: string[];
 }
 
@@ -160,7 +160,7 @@ export default (client: Client) => {
             perms.includes("admin") || perms.includes("moderator");
           const isSpooncraft = perms.includes("spooncraft");
 
-          let whereClause: any = { memberId: id };
+          let whereClause: WhereOptions<CaseAttributes> | null = { memberId: id };
 
           if (isSelf) {
             // Self sees everything, BUT hide verbals if not staff
@@ -187,6 +187,10 @@ export default (client: Client) => {
             const infractions = await Case.findAll({
               where: whereClause,
               order: [["createdAt", "DESC"]],
+              include: {
+                model: Member,
+                as: "moderator"
+              }
             });
             data.infractions = infractions;
           }
@@ -203,7 +207,7 @@ export default (client: Client) => {
                 .map((r) => ({
                   id: r.id,
                   name: r.name,
-                  color: r.hexColor,
+                  colors: r.colors,
                   icon: r.iconURL(),
                 }));
             }
