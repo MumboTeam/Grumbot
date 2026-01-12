@@ -40,7 +40,7 @@ export default function SearchBox({ setSearchQuery, placeholders }: Props) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.8 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none absolute left-8 animate-text-gradient bg-radial-[circle_at_center] from-white to-white/50 bg-size-[200%] bg-clip-text text-transparent"
+            className="pointer-events-none absolute left-8 animate-text-gradient bg-radial-[circle_at_center] from-foreground to-foreground/50 bg-size-[200%] bg-clip-text text-transparent"
           >
             {placeholders[index]}
           </motion.div>

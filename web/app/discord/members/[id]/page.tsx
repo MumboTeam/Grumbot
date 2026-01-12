@@ -102,7 +102,7 @@ const Modlogs = ({
             {filteredInfractions.map((infraction) => (
               <div
                 key={infraction.id}
-                className="flex flex-col gap-1 rounded-xl bg-black/5 p-3 dark:bg-white/5"
+                className="flex flex-col gap-1 rounded-xl bg-foreground/5 p-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold uppercase opacity-70">
@@ -199,7 +199,7 @@ export default function Member({
                   {member.roles.map((role) => (
                     <div
                       key={role.id}
-                      className="flex items-center gap-2 rounded-full bg-black/20 px-3 py-1 text-sm font-medium dark:bg-white/10"
+                      className="flex items-center gap-2 rounded-full bg-foreground/10 px-3 py-1 text-sm font-medium"
                     >
                       <div
                         className="size-3 rounded-full"
@@ -229,7 +229,7 @@ export default function Member({
               <h3 className="text-2xl font-bold">Minecraft Profiles</h3>
               <div className="flex flex-col gap-4">
                 {member.javaUsername && (
-                  <div className="flex items-center gap-4 rounded-2xl bg-black/5 p-4 dark:bg-white/5">
+                  <div className="flex items-center gap-4 rounded-2xl bg-foreground/5 p-4">
                     <img
                       src={
                         member.javaId
@@ -250,7 +250,7 @@ export default function Member({
                   </div>
                 )}
                 {member.bedrockUsername && (
-                  <div className="flex items-center gap-4 rounded-2xl bg-black/5 p-4 dark:bg-white/5">
+                  <div className="flex items-center gap-4 rounded-2xl bg-foreground/5 p-4">
                     {member.bedrockId ? (
                       <BedrockAvatar xuid={member.bedrockId} />
                     ) : (
