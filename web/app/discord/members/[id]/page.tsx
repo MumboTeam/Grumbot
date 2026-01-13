@@ -117,12 +117,15 @@ const Modlogs = ({
                     {infraction.reason ? infraction.reason : "No reason given."}
                   </span>
                   {infraction.moderator && (
-                    <div className="flex items-center gap-2">
+                    <Link
+                      href={`/discord/members/${infraction.moderator.id}`}
+                      className="flex items-center gap-2 transition-opacity hover:opacity-80 active:opacity-50"
+                    >
                       <div className="size-5 overflow-hidden rounded-full">
-                        <img src={infraction.moderator?.avatar} alt="" />
+                        <img src={infraction.moderator.avatar} alt="" />
                       </div>
-                      <span className="pt-1 opacity-80">{`@${infraction.moderator?.username}`}</span>
-                    </div>
+                      <span className="pt-1 opacity-80">{`@${infraction.moderator.username}`}</span>
+                    </Link>
                   )}
                 </div>
               </div>
@@ -164,20 +167,22 @@ export default function Member({
   return (
     <div className="flex flex-col gap-4 p-4 md:p-16">
       <BackButton />
-      <div className="w-full overflow-hidden rounded-3xl bg-background text-foreground shadow-xl/30">
+      <div className="w-full rounded-3xl bg-background text-foreground shadow-xl/30">
         {member && (
           <>
             <div className="flex flex-col gap-6 p-8">
               <div className="flex w-full items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="size-32 shrink-0 overflow-hidden rounded-full shadow-lg">
-                    {member.avatar && <img src={member.avatar} alt="" />}
+                <div className="flex items-center gap-4 overflow-hidden">
+                  <div className="size-24 shrink-0 overflow-hidden rounded-full shadow-lg md:size-32">
+                    {member.avatar && (
+                      <img className="size-full" src={member.avatar} alt="" />
+                    )}
                   </div>
                   <div className="flex flex-col justify-center overflow-hidden">
-                    <div className="overflow-hidden text-5xl font-bold text-nowrap text-ellipsis">
+                    <div className="overflow-hidden text-3xl font-bold text-ellipsis md:text-5xl">
                       {member.displayname || member.username}
                     </div>
-                    <div className="opacity-70">{`@${member.username}`}</div>
+                    <div className="overflow-hidden text-sm text-ellipsis opacity-70 md:text-base">{`@${member.username}`}</div>
                   </div>
                 </div>
                 {isCurrentUser && (
@@ -187,7 +192,7 @@ export default function Member({
                     onClick={async () => {
                       await mutate(null, false);
                     }}
-                    className="flex h-min items-center gap-3 rounded-xl bg-red-500 px-4 py-2 font-medium text-white transition-opacity hover:opacity-90 active:opacity-80"
+                    className="flex h-min items-center gap-3 rounded-xl bg-red-500 px-4 py-2 font-medium text-nowrap text-white transition-opacity hover:opacity-90 active:opacity-80"
                   >
                     <Icon icon="ph:sign-out-bold" />
                     <span className="mt-1">Sign out</span>
