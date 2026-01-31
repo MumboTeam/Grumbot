@@ -74,14 +74,11 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         let expiryStr = "";
 
         if (ban.length) {
-          console.log(ban.length);
           const expiryTime = new Date(ban.createdAt).getTime() + ban.length;
-          console.log(expiryTime);
           if (Date.now() > expiryTime) {
             active = false;
           } else {
             const remaining = expiryTime - Date.now();
-            console.log(remaining);
             expiryStr = fromMillis(remaining) || "Unknown time";
           }
         }
@@ -124,7 +121,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         let code = "";
         for (let i = 0; i < 4; i++) {
           code += characters.charAt(
-            Math.floor(Math.random() * characters.length)
+            Math.floor(Math.random() * characters.length),
           );
         }
         // Check if user is bedrock (len 16)
