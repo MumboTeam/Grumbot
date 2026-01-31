@@ -24,10 +24,11 @@ type MemberCreationAttributes = Optional<
 >;
 
 export interface MemberInstance
-  extends Model<MemberAttributes, MemberCreationAttributes>,
-    MemberAttributes {
+  extends Model<MemberAttributes, MemberCreationAttributes>, MemberAttributes {
   cases?: CaseInstance[];
   moderatedCases?: CaseInstance[];
+
+  isLinked: () => boolean;
 
   associate?: (models: DbInterface) => void;
 }
@@ -58,7 +59,7 @@ export default (sequelize: Sequelize) => {
           fields: ["xp"],
         },
       ],
-    }
+    },
   );
 
   (Member as any).associate = (models: DbInterface) => {
@@ -67,6 +68,10 @@ export default (sequelize: Sequelize) => {
       foreignKey: "moderatorId",
       as: "moderatedCases",
     });
+  };
+
+  (Member as any).prototype.isLinked = function (this: MemberInstance) {
+    return !!(this.javaId || this.bedrockId);
   };
 
   return Member;

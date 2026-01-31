@@ -79,7 +79,7 @@ export async function awardXp(guildMember: GuildMember, amount: number) {
     inServer: true,
   });
 
-  return { leveledUp, newLevel };
+  return { leveledUp, newLevel, member };
 }
 
 export async function onMessage(message: Message) {
@@ -105,7 +105,10 @@ export async function onMessage(message: Message) {
     const finalXp = Math.floor(baseXp * multiplier);
 
     if (finalXp > 0) {
-      const { leveledUp, newLevel } = await awardXp(message.member, finalXp);
+      const { leveledUp, newLevel, member } = await awardXp(
+        message.member,
+        finalXp,
+      );
 
       if (leveledUp) {
         await message.reply(
@@ -128,7 +131,10 @@ export async function onMessage(message: Message) {
           }
         }
 
-        if (newLevel === config.minecraft.spooncraftLevel) {
+        if (
+          newLevel === config.minecraft.spooncraftLevel &&
+          member.isLinked()
+        ) {
           grantSpooncraftRole(message.member);
         }
       }

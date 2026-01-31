@@ -3,7 +3,7 @@ import db from "../models/index.js";
 import { Op } from "sequelize";
 import config from "../config.js";
 
-const { Case } = db;
+const { Case, Member } = db;
 
 export async function grantSpooncraftRole(member: GuildMember) {
   const latestBan = await Case.findOne({
@@ -26,4 +26,6 @@ export async function grantSpooncraftRole(member: GuildMember) {
   if (!member.roles.cache.has(config.minecraft.SpooncraftPlayerRole)) {
     await member.roles.add(config.minecraft.SpooncraftPlayerRole);
   }
+
+  await Member.update({ spooncraft: true }, { where: { id: member.id } });
 }

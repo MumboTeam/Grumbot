@@ -3,6 +3,7 @@ import config from "../config.js";
 import db from "../models/index.js";
 import { getTimeSince } from "../utils/time.js";
 import { levelForXp } from "../xp/index.js";
+import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
 
 const { Member, Case } = db;
 
@@ -72,26 +73,9 @@ export default {
             }
           }
         }
-      })(),
-      (async () => {
-        // Check for active Minecraft ban
-        const recentCase = await Case.findOne({
-          where: {
-            memberId: member.id,
-            context: "Minecraft",
-          },
-          order: [["createdAt", "DESC"]],
-        });
 
-        if (recentCase && recentCase.action === "Ban" && !recentCase.length) {
-          try {
-            await member.roles.add(config.minecraft.mcBannedRoleId);
-          } catch (error) {
-            console.error(
-              `Failed to re-apply MC Banned role to ${member.user.tag}:`,
-              error,
-            );
-          }
+        if (memberEntry.spooncraft) {
+          await grantSpooncraftRole(member);
         }
       })(),
     ]);
