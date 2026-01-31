@@ -4,6 +4,7 @@ import { Client } from "discord.js";
 import db from "../../../models/index.js";
 import notebook from "../../../notebooks/mcNotebook.js";
 import { fromMillis } from "../../../utils/time.js";
+import config from "../../../config.js";
 
 const { Case, Member } = db;
 
@@ -48,7 +49,7 @@ export const createInfraction = (client: Client) => {
         playerId,
         action,
         length ? fromMillis(length) : null,
-        reason
+        reason,
       );
 
       const newCase = await Case.create({
@@ -60,6 +61,21 @@ export const createInfraction = (client: Client) => {
         notebookMsgId: notebookMsg.id,
         context: "Minecraft",
       });
+
+      // If we are perma-banning somebody, then they shouldn't be able to see the spooncraft channels
+      if (action === "Ban" && !length) {
+        try {
+          const guild = client.guilds.cache.get(config.guildId);
+          if (guild) {
+            const discordMember = await guild.members.fetch(member.id);
+            if (discordMember) {
+              await discordMember.roles.add(config.minecraft.mcBannedRoleId);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to add MC Banned role:", error);
+        }
+      }
 
       res.status(201).json(newCase);
     } catch (error) {

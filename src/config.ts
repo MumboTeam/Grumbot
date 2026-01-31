@@ -12,6 +12,7 @@ interface AppConfig {
   ignoredChannels: string[];
   minecraft: {
     FgPrefix: string;
+    mcBannedRoleId: string;
   };
   colors: {
     primary: string;

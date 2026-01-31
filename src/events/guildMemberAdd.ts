@@ -3,7 +3,7 @@ import config from "../config.js";
 import db from "../models/index.js";
 import { getTimeSince } from "../utils/time.js";
 
-const { Member } = db;
+const { Member, Case } = db;
 
 export default {
   name: Events.GuildMemberAdd,
@@ -48,6 +48,27 @@ export default {
           color: member.displayColor,
           inServer: true,
         });
+      })(),
+      (async () => {
+        // Check for active Minecraft ban
+        const recentCase = await Case.findOne({
+          where: {
+            memberId: member.id,
+            context: "Minecraft",
+          },
+          order: [["createdAt", "DESC"]],
+        });
+
+        if (recentCase && recentCase.action === "Ban" && !recentCase.length) {
+          try {
+            await member.roles.add(config.minecraft.mcBannedRoleId);
+          } catch (error) {
+            console.error(
+              `Failed to re-apply MC Banned role to ${member.user.tag}:`,
+              error,
+            );
+          }
+        }
       })(),
     ]);
   },

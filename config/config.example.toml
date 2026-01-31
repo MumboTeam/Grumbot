@@ -56,6 +56,9 @@ devIds = [
 # Prefix used to identify Bedrock players (Floodgate).
 FgPrefix = "."
 
+# Role ID to give to players who are permanently banned from the server.
+mcBannedRoleId = "ROLE_ID_FOR_MC_BANNED"
+
 
 ## #############################################
 ## Visual Design
