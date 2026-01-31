@@ -44,36 +44,39 @@ router.get("/", async (req: Request, res: Response) => {
     });
 
     // Format the response
-    const formattedMembers = members.rows.map((member: MemberInstance, index: number): LeaderboardMember => {
-      const xpValue = Number(member.xp);
-      const level = levelForXp(xpValue);
-      const currentLevelXp = xpForLevel(level);
-      const nextLevelXp = xpForLevel(level + 1);
-      const xpNeeded = nextLevelXp - currentLevelXp;
-      const xpProgress = xpValue - currentLevelXp;
-      const percent = (xpProgress / xpNeeded) * 100;
+    const formattedMembers = members.rows.map(
+      (member: MemberInstance, index: number): LeaderboardMember => {
+        const xpValue = Number(member.xp);
+        const level = levelForXp(xpValue);
+        const currentLevelXp = xpForLevel(level);
+        const nextLevelXp = xpForLevel(level + 1);
+        const xpNeeded = nextLevelXp - currentLevelXp;
+        const xpProgress = xpValue - currentLevelXp;
+        const percent = (xpProgress / xpNeeded) * 100;
 
-      return {
-        id: member.id,
-        rank: offset + index + 1,
-        username: member.username,
-        displayname: member.displayname || member.username,
-        avatar: member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
-        xp: xpValue,
-        level: level,
-        xpProgress: xpProgress,
-        xpNeeded: xpNeeded,
-        progressPercent: percent,
-        color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
-      };
-    });
+        return {
+          id: member.id,
+          rank: offset + index + 1,
+          username: member.username,
+          displayname: member.displayname || member.username,
+          avatar:
+            member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+          xp: xpValue,
+          level: level,
+          xpProgress: xpProgress,
+          xpNeeded: xpNeeded,
+          progressPercent: percent,
+          color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
+        };
+      }
+    );
 
     const data: LeaderboardResponse = {
       page: page,
       totalPages: Math.ceil(members.count / limit),
       totalMembers: members.count,
       members: formattedMembers,
-    }
+    };
 
     res.json(data);
   } catch (error) {
