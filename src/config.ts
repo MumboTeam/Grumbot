@@ -13,6 +13,8 @@ interface AppConfig {
   minecraft: {
     FgPrefix: string;
     mcBannedRoleId: string;
+    spooncraftLevel: number;
+    SpooncraftPlayerRole: string;
   };
   colors: {
     primary: string;

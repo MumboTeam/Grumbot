@@ -5,6 +5,7 @@ import config from "../config.js";
 import CooldownMap from "./cooldownMap.js";
 import formatPlaceholders from "../utils/formatPlaceholders.js";
 import xpService from "../services/xpService.js";
+import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
 
 const { Member } = db;
 
@@ -12,7 +13,7 @@ const cooldown = new CooldownMap();
 
 // budget `exec`
 const xpForLevelFunc = new Function("x", `return ${config.xp.curve};`) as (
-  x: number
+  x: number,
 ) => number;
 
 export function xpForLevel(level: number): number {
@@ -94,12 +95,12 @@ export async function onMessage(message: Message) {
   try {
     const baseXp = Math.floor(
       Math.random() * (config.xp.awardMax - config.xp.awardMin + 1) +
-        config.xp.awardMin
+        config.xp.awardMin,
     );
 
     const multiplier = await xpService.getMultiplier(
       message.member,
-      message.channelId
+      message.channelId,
     );
     const finalXp = Math.floor(baseXp * multiplier);
 
@@ -111,7 +112,7 @@ export async function onMessage(message: Message) {
           formatPlaceholders(config.xp.levelUpMessage, {
             user: message.author.toString(),
             level: newLevel.toString(),
-          })
+          }),
         );
 
         const rewardRoleId = config.xp.rewards?.[newLevel.toString()];
@@ -121,10 +122,14 @@ export async function onMessage(message: Message) {
             await message.member.roles.add(role).catch((err) => {
               console.error(
                 `Failed to add role ${role.name} to ${message.author.tag}:`,
-                err
+                err,
               );
             });
           }
+        }
+
+        if (newLevel === config.minecraft.spooncraftLevel) {
+          grantSpooncraftRole(message.member);
         }
       }
     }

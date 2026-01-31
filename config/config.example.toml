@@ -56,8 +56,11 @@ devIds = [
 # Prefix used to identify Bedrock players (Floodgate).
 FgPrefix = "."
 
-# Role ID to give to players who are permanently banned from the server.
-mcBannedRoleId = "ROLE_ID_FOR_MC_BANNED"
+# The level at which *new* players can join spooncraft
+spooncraftLevel = 10
+
+# The role given to players who have reached the spooncraft level *and* linked an account
+SpooncraftPlayerRole = "ROLE_ID_FOR_SPOONCRAFT_PLAYER"
 
 
 ## #############################################

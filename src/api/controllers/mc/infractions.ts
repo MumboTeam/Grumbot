@@ -68,12 +68,19 @@ export const createInfraction = (client: Client) => {
           const guild = client.guilds.cache.get(config.guildId);
           if (guild) {
             const discordMember = await guild.members.fetch(member.id);
-            if (discordMember) {
-              await discordMember.roles.add(config.minecraft.mcBannedRoleId);
+            if (
+              discordMember &&
+              discordMember.roles.cache.has(
+                config.minecraft.SpooncraftPlayerRole,
+              )
+            ) {
+              await discordMember.roles.remove(
+                config.minecraft.SpooncraftPlayerRole,
+              );
             }
           }
         } catch (error) {
-          console.error("Failed to add MC Banned role:", error);
+          console.error("Failed to remove Spooncraft role:", error);
         }
       }
 
