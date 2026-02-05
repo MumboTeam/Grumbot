@@ -35,6 +35,18 @@ function roleStyle(colors: RoleColors) {
   }
 }
 
+function infractionColor(infraction: CaseInstance) {
+  const action = infraction.action;
+
+  if (action === "Verbal") return "#F2FF00";
+  if (action === "Warn") return "#FFD000";
+  if (action === "Kick") return "#FF8400";
+  if (action === "Mute") return "#FF4800";
+  if (action === "Ban") return "#FF0000";
+  if (action === "Unban") return "#0DFF00";
+  if (action === "Unmute") return "#9DFF00";
+}
+
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 const BedrockAvatar = ({ xuid }: { xuid: string }) => {
@@ -102,14 +114,15 @@ const Modlogs = ({
             {filteredInfractions.map((infraction, index) => (
               <div
                 key={index}
-                className="flex flex-col gap-1 rounded-xl bg-foreground/5 p-3"
+                className="flex flex-col gap-1 rounded-xl p-3"
+                style={{backgroundColor: infractionColor(infraction) + "28"}}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold uppercase opacity-70">
                     {infraction.action}
                   </span>
                   <span className="text-xs opacity-50">
-                    {new Date(infraction.createdAt).toLocaleDateString()}
+                    {new Date(infraction.createdAt).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"})}
                   </span>
                 </div>
                 <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
