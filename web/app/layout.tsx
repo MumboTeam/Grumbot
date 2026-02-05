@@ -5,6 +5,7 @@ import "./globals.css";
 import Navigation from "./components/Navigation";
 import PageTransition from "./components/PageTransition";
 import Background from "./components/Background";
+import { RootProvider } from "fumadocs-ui/provider/next";
 
 const leagueSpartan = League_Spartan({
   variable: "--font-league-spartan",
@@ -27,14 +28,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${leagueSpartan.variable} antialiased`}>
-        <ThemeProvider>
-          <Background />
-          <div className="flex h-dvh font-sans">
-            <Navigation />
-            <main className="absolute inset-0 grow max-md:mt-16 md:ml-56">
-              <PageTransition>{children}</PageTransition>
-            </main>
-          </div>
+        <ThemeProvider attribute="class">
+          <RootProvider theme={{ enabled: false }}>
+            <Background />
+            <div className="flex h-dvh font-sans">
+              <Navigation />
+              <main className="absolute inset-0 grow max-md:mt-16 md:ml-56">
+                <PageTransition>{children}</PageTransition>
+              </main>
+            </div>
+          </RootProvider>
         </ThemeProvider>
       </body>
     </html>

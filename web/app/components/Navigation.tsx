@@ -64,6 +64,11 @@ export default function Navigation() {
           title: "Map",
           icon: "ph:map-trifold-bold",
         },
+        {
+          url: "/docs/info",
+          title: "Docs",
+          icon: "ph:book-bold",
+        },
       ],
     },
   ];
@@ -78,7 +83,7 @@ export default function Navigation() {
           initial={{ opacity: 0, translateY: -64 }}
           animate={{ opacity: 1, translateY: 0 }}
           exit={{ opacity: 0, translateY: -64 }}
-          className="fixed z-50 -mt-8 flex h-24 w-full items-center justify-between bg-background p-4 pt-12 text-foreground shadow-lg/30"
+          className="fixed z-40 -mt-8 flex h-24 w-full items-center justify-between bg-background p-4 pt-12 text-foreground shadow-lg/30"
         >
           <button onClick={() => setSidebarOpen(true)}>
             <Icon icon="ph:list-bold" width={24} className="w-8" />
@@ -104,7 +109,7 @@ export default function Navigation() {
           </Link>
         </motion.div>
       ) : (
-        <div className="fixed z-50 h-full w-56 py-10 max-md:w-full">
+        <div className="fixed z-40 h-full w-56 py-10 max-md:w-full">
           <motion.div
             key="background"
             initial={{ opacity: 0 }}

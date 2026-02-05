@@ -28,20 +28,23 @@ export default function PageTransition({
   children: React.ReactNode;
 }) {
   // The `key` is tied to the url using the `usePathname` hook.
-  const key = usePathname();
+  const pathname = usePathname();
+
+  const isDocs = pathname.startsWith("/docs");
+  const animationKey = isDocs ? "docs" : pathname;
 
   return (
     <AnimatePresence mode="popLayout">
       <motion.div
-        key={key}
+        key={animationKey}
         initial="initial"
         animate="enter"
         exit="exit"
         variants={variants}
         transition={{ type: "spring" }}
-        className="min-h-full overflow-hidden"
+        className="min-h-full"
       >
-        <FrozenRouter>{children}</FrozenRouter>
+        <FrozenRouter key={pathname}>{children}</FrozenRouter>
       </motion.div>
     </AnimatePresence>
   );

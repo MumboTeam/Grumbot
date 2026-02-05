@@ -8,7 +8,7 @@ export default function Home() {
         <h1 className="text-7xl font-bold text-shadow-black text-shadow-header">
           Grumbot
         </h1>
-        <h2 className="text-2xl font-semibold text-shadow-black/50 text-shadow-md">
+        <h2 className="text-2xl font-semibold text-shadow-black text-shadow-header-sm">
           The multi-purpose bot for the Mumbo Jumbo Discord.
         </h2>
       </div>

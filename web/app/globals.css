@@ -1,6 +1,6 @@
 @import "tailwindcss";
-
-@variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
 
 :root {
   --background: #fff;
@@ -13,7 +13,7 @@
   --accent-bronze: #cd7f32;
 }
 
-:root[data-theme="dark"] {
+:root.dark {
   --background: #1e1e1e;
   --foreground: #eee;
   --stripe-1: #1e1e1e;
@@ -22,6 +22,7 @@
 
 @theme {
   --text-shadow-header: 4px 4px 0px #000;
+  --text-shadow-header-sm: 2px 2px 0px #000;
 
   --animate-text-gradient: text-gradient 1s ease-in-out infinite alternate;
 
@@ -46,4 +47,34 @@
 
 body {
   font-family: Arial, Helvetica, sans-serif;
+}
+
+#nd-docs-layout {
+  @apply overflow-x-visible;
+}
+
+#nd-sidebar {
+  @apply -left-96 my-11 w-[calc(var(--fd-sidebar-width)+384px)] rounded-2xl pl-96 shadow-lg/30;
+}
+
+#nd-page {
+  > h1 {
+    @apply text-5xl uppercase;
+  }
+  details {
+    @apply rounded-lg bg-foreground/10 px-4 py-2 shadow;
+  }
+  @apply mx-4 my-10 w-auto overflow-hidden rounded-3xl bg-background p-8 text-foreground shadow-xl/30;
+}
+
+#nd-toc {
+  @apply my-11 mr-4 h-min overflow-hidden rounded-3xl bg-fd-card p-6 text-foreground shadow-xl/30;
+}
+
+[data-toc-popover] {
+  header {
+    @apply rounded-3xl;
+  }
+
+  @apply p-5;
 }
