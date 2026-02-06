@@ -2,8 +2,5 @@ dist
 node_modules
 config/secrets.toml
 config/config.toml
-commands/test
-modlogs.json
-experimental_script.js
-experimental_style.css
 tsconfig.tsbuildinfo
+import data/
