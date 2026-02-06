@@ -197,7 +197,7 @@ export default function Navigation() {
                   href={user ? `/discord/members/${user.id}` : "/login"}
                   onClick={() => setSidebarOpen(false)}
                   prefetch={false}
-                  className={`flex aspect-square items-center justify-center rounded-lg border-2 font-medium transition-all hover:scale-[1.03] hover:bg-foreground/20 hover:shadow active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${user && currentRoute === `/discord/members/${user.id}` ? "border-foreground/10 bg-foreground/10 shadow" : "border-transparent"}`}
+                  className={`flex w-11 items-center justify-center rounded-lg border-2 font-medium transition-all hover:scale-[1.03] hover:bg-foreground/20 hover:shadow active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${user && currentRoute === `/discord/members/${user.id}` ? "border-foreground/10 bg-foreground/10 shadow" : "border-transparent"}`}
                 >
                   {user ? (
                     <div className="w-7 overflow-hidden rounded-full">

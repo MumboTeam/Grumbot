@@ -1,6 +1,7 @@
 import { Client } from "discord.js";
 import express from "express";
 import path from "path";
+import fs from "fs";
 import mcRouter from "./routes/mc.js";
 import youtubeRouter from "./routes/youtube.js";
 import leaderboardRouter from "./routes/leaderboard.js";
@@ -23,7 +24,7 @@ export default (client: Client) => {
   app.use(
     "/api/youtube",
     express.text({ type: "application/atom+xml" }),
-    youtubeRouter(client)
+    youtubeRouter(client),
   );
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/members", membersRouter(client));
@@ -31,7 +32,27 @@ export default (client: Client) => {
   app.use("/api/server", serverRouter(client));
   app.use("/api/settings", settingsRouter(client));
 
-  app.use("/", express.static(path.join(process.cwd(), "web/out")));
+  // liveatlas
+  const liveatlasDir = path.join(process.cwd(), "liveatlas");
+  app.get("/liveatlas/*path", (req, res, next) => {
+    const requestedPath = path.join(
+      liveatlasDir,
+      req.path.replace("/liveatlas/", ""),
+    );
+
+    if (fs.existsSync(requestedPath) && fs.statSync(requestedPath).isFile()) {
+      return next();
+    }
+
+    return res.sendFile(path.join(liveatlasDir, "index.html"));
+  });
+  app.use(
+    "/liveatlas",
+    express.static(liveatlasDir, {
+      redirect: false,
+      extensions: ["html", "htm"],
+    }),
+  );
 
   const serverPromise = new Promise<void>((resolve) => {
     app.listen(port, () => {
