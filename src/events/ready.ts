@@ -15,7 +15,7 @@ async function runBackgroundSync(guild: Guild) {
     attributes: ["id", "inServer"],
   });
   const dbMemberMap = new Map<string, MemberInstance>(
-    dbMembers.map((m) => [m.id, m])
+    dbMembers.map((m) => [m.id, m]),
   );
   const discordMembers = guild.members.cache;
 
@@ -70,7 +70,7 @@ async function runBackgroundSync(guild: Guild) {
     console.log(`Marking ${toSetReturningIds.length} members as returning...`);
     await Member.update(
       { inServer: true },
-      { where: { id: toSetReturningIds } }
+      { where: { id: toSetReturningIds } },
     );
   }
 
@@ -103,12 +103,12 @@ export default {
           try {
             const cached = await guild.members.fetch();
             console.log(
-              `Cached ${cached.size} members for guild ${guild.name}`
+              `Cached ${cached.size} members for guild ${guild.name}`,
             );
           } catch (err) {
             console.error(
               `Failed to cache members for guild ${guild.name}:\n`,
-              err
+              err,
             );
           }
         });
@@ -129,16 +129,16 @@ export default {
                   limit: 100,
                 });
                 console.log(
-                  `Cached ${messages.size} messages from #${channel.name}`
+                  `Cached ${messages.size} messages from #${channel.name}`,
                 );
               } catch (error) {
                 console.warn(
                   `Could not cache messages for #${channel.name}. Missing permissions?`,
-                  error
+                  error,
                 );
               }
             }
-          }
+          },
         );
 
         await Promise.all([...memberCachePromises, ...messageCachePromises]);

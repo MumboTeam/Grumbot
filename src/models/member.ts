@@ -16,11 +16,18 @@ export interface MemberAttributes {
   bedrockId?: string;
   bedrockUsername?: string;
   spooncraft?: boolean;
+  spooncraftNotifications?: boolean;
+  spooncraftEvents?: boolean;
 }
 
 type MemberCreationAttributes = Optional<
   MemberAttributes,
-  "xp" | "color" | "inServer" | "spooncraft"
+  | "xp"
+  | "color"
+  | "inServer"
+  | "spooncraft"
+  | "spooncraftNotifications"
+  | "spooncraftEvents"
 >;
 
 export interface MemberInstance
@@ -49,7 +56,9 @@ export default (sequelize: Sequelize) => {
       javaUsername: { type: DataTypes.STRING(16), allowNull: true },
       bedrockId: { type: DataTypes.STRING },
       bedrockUsername: { type: DataTypes.STRING(16), allowNull: true },
-      spooncraft: { type: DataTypes.BOOLEAN, defaultValue: false },
+      spooncraft: { type: DataTypes.BOOLEAN, allowNull: true },
+      spooncraftNotifications: { type: DataTypes.BOOLEAN, allowNull: true },
+      spooncraftEvents: { type: DataTypes.BOOLEAN, allowNull: true },
     },
     {
       timestamps: false,

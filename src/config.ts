@@ -15,6 +15,8 @@ interface AppConfig {
     mcBannedRoleId: string;
     spooncraftLevel: number;
     SpooncraftPlayerRole: string;
+    spooncraftNotificationsRole: string;
+    spooncraftEventsRole: string;
   };
   colors: {
     primary: string;

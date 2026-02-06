@@ -23,9 +23,60 @@ export async function grantSpooncraftRole(member: GuildMember) {
     return;
   }
 
-  if (!member.roles.cache.has(config.minecraft.SpooncraftPlayerRole)) {
-    await member.roles.add(config.minecraft.SpooncraftPlayerRole);
-  }
+  // Load the member from DB to get current flags
+  const memberData = await Member.findOne({ where: { id: member.id } });
+  if (!memberData) return; // I sure hope this already exists... stupid typescript
 
-  await Member.update({ spooncraft: true }, { where: { id: member.id } });
+  const updates: Record<string, boolean> = {};
+
+  const handleRole = async (
+    roleId: string,
+    flag: boolean | null | undefined,
+    flagName: string,
+  ) => {
+    if (flag === null || flag === undefined) {
+      if (roleId && !member.roles.cache.has(roleId)) {
+        try {
+          await member.roles.add(roleId);
+        } catch (e) {
+          console.error(
+            `Failed to add ${flagName} role to ${member.user.tag}`,
+            e,
+          );
+        }
+      }
+      updates[flagName] = true;
+    } else if (flag === true) {
+      if (roleId && !member.roles.cache.has(roleId)) {
+        try {
+          await member.roles.add(roleId);
+        } catch (e) {
+          console.error(
+            `Failed to restore ${flagName} role to ${member.user.tag}`,
+            e,
+          );
+        }
+      }
+    }
+  };
+
+  await handleRole(
+    config.minecraft.SpooncraftPlayerRole,
+    memberData.spooncraft,
+    "spooncraft",
+  );
+
+  await handleRole(
+    config.minecraft.spooncraftNotificationsRole,
+    memberData.spooncraftNotifications,
+    "spooncraftNotifications",
+  );
+
+  await handleRole(
+    config.minecraft.spooncraftEventsRole,
+    memberData.spooncraftEvents,
+    "spooncraftEvents",
+  );
+
+  await Member.update(updates, { where: { id: member.id } });
 }
