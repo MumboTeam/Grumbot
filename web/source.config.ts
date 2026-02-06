@@ -1,7 +1,7 @@
 import { defineDocs, defineConfig } from "fumadocs-mdx/config";
 
-export const docs = defineDocs({
-  dir: "content/docs",
+export const spooncraftDocs = defineDocs({
+  dir: "content/spooncraft/docs",
 });
 
 export default defineConfig();

@@ -65,7 +65,7 @@ export default function Navigation() {
           icon: "ph:map-trifold-bold",
         },
         {
-          url: "/docs/info",
+          url: "/spooncraft/docs/info",
           title: "Docs",
           icon: "ph:book-bold",
         },
@@ -183,6 +183,7 @@ export default function Navigation() {
                 <Link
                   href={user ? `/discord/members/${user.id}` : "/login"}
                   onClick={() => setSidebarOpen(false)}
+                  prefetch={false}
                   className={`flex aspect-square items-center justify-center rounded-lg border-2 font-medium transition-all hover:scale-[1.03] hover:bg-foreground/20 hover:shadow active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${user && currentRoute === `/discord/members/${user.id}` ? "border-foreground/10 bg-foreground/10 shadow" : "border-transparent"}`}
                 >
                   {user ? (

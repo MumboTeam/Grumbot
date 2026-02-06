@@ -1,12 +1,12 @@
-import { source } from "@/lib/source";
+import { spooncraftSource } from "@/lib/source";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { baseOptions } from "@/lib/layout.shared";
 
-export default function Layout({ children }: LayoutProps<"/docs">) {
+export default function Layout({ children }: LayoutProps<"/spooncraft/docs">) {
   return (
     <DocsLayout
       sidebar={{ collapsible: false }}
-      tree={source.getPageTree()}
+      tree={spooncraftSource.getPageTree()}
       {...baseOptions()}
     >
       {children}

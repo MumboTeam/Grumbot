@@ -30,7 +30,7 @@ export default function PageTransition({
   // The `key` is tied to the url using the `usePathname` hook.
   const pathname = usePathname();
 
-  const isDocs = pathname.startsWith("/docs");
+  const isDocs = pathname.includes("/docs");
   const animationKey = isDocs ? "docs" : pathname;
 
   return (

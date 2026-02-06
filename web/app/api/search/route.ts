@@ -1,7 +1,7 @@
-import { source } from "@/lib/source";
+import { spooncraftSource } from "@/lib/source";
 import { createFromSource } from "fumadocs-core/search/server";
 
-export const { GET } = createFromSource(source, {
+export const { GET } = createFromSource(spooncraftSource, {
   // https://docs.orama.com/docs/orama-js/supported-languages
   language: "english",
 });
