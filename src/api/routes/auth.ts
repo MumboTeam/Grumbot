@@ -74,7 +74,7 @@ router.get("/callback", async (req, res) => {
         : undefined;
 
       // 3. Upsert Member
-      const [member] = await db.Member.upsert({
+      await db.Member.upsert({
         id: user.id,
         username: user.username,
         displayname: (user.global_name as string) || user.username,

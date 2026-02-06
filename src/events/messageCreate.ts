@@ -1,15 +1,10 @@
 import {
   Events,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ComponentType,
   Message,
 } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 import * as xp from "../xp/index.js";
-import { CUSTOM_ISSUE } from "../templates/errors.js";
 
 import * as AccountLink from "../services/accountLink.js";
 

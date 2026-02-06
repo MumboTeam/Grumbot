@@ -7,18 +7,18 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 import useUser from "../hooks/useUser";
-import { calculateHue } from "./Background";
+import { calculateHue } from "./BackgroundClient";
 
 export default function Navigation() {
   const currentRoute = usePathname();
   const isMobile = useMediaQuery({ query: "(max-width: 48rem)" });
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, isLoading, isError } = useUser();
+  const { user } = useUser();
 
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    Promise.resolve().then(() => setMounted(true));
   }, []);
 
   if (!mounted) {

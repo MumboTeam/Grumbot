@@ -5,7 +5,7 @@ import { getTimeSince } from "../utils/time.js";
 import { levelForXp } from "../xp/index.js";
 import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
 
-const { Member, Case } = db;
+const { Member } = db;
 
 export default {
   name: Events.GuildMemberAdd,

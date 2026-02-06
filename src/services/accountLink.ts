@@ -11,10 +11,9 @@ import config from "../config.js";
 import * as xp from "../xp/index.js";
 import { McCodeInstance } from "../models/mcCode.js";
 import { MemberInstance } from "../models/member.js";
-import { Op } from "sequelize";
 import { grantSpooncraftRole } from "./joinSpooncraft.js";
 
-const { Member, McCode, Case } = db;
+const { Member, McCode } = db;
 const LINK_CONFIRM_TIME = 60 * 1000;
 
 export async function handleLinkMessage(message: Message) {
@@ -171,7 +170,6 @@ async function postLink(member: MemberInstance, message: Message) {
 
   const currentLevel = xp.levelForXp(member.xp);
   const targetLevel = config.minecraft.spooncraftLevel;
-  const roleId = config.minecraft.SpooncraftPlayerRole;
 
   if (currentLevel >= targetLevel) {
     try {

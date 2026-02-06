@@ -47,7 +47,7 @@ class XpService {
       await this.refreshCache();
     }
 
-    let multiplier = this.globalMultiplier;
+    const multiplier = this.globalMultiplier;
 
     let channelMult = 1;
     if (this.channelMultipliers.has(channelId)) {

@@ -24,13 +24,13 @@ export default function Members() {
     return `/api/members?page=${pageIndex + 1}&searchQuery=${searchQuery}`; // SWR key
   };
 
-  const { data, error, isLoading, isValidating, mutate, size, setSize } =
+  const { data, isValidating, size, setSize } =
     useSWRInfinite(getKey, fetcher, { revalidateFirstPage: false });
 
   const isReachingEnd =
     data && data[data.length - 1]?.members.length < PAGE_SIZE;
 
-  const [loadingRef, inView, entry] = useInView();
+  const [loadingRef, inView] = useInView();
 
   useEffect(() => {
     if (inView && !isValidating && !isReachingEnd) {

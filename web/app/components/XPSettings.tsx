@@ -390,7 +390,7 @@ export default function XpSettings() {
                     className="flex items-center justify-between rounded-xl bg-foreground/5 p-3"
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
-                      <div className="flex h-8 w-8 min-w-[2rem] items-center justify-center rounded-full bg-foreground/10">
+                      <div className="flex h-8 w-8 min-w-8 items-center justify-center rounded-full bg-foreground/10">
                         <Icon icon="ph:hash-bold" />
                       </div>
                       <span className="truncate font-bold">{info.name}</span>

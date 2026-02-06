@@ -18,7 +18,7 @@ app.use(cookieParser());
 
 export default (client: Client) => {
   app.get("/api", (req, res) => {
-    res.status(200).json({ message: "Mumbot API is running!" });
+    res.status(200).json({ message: "Grumbot API is running!" });
   });
   app.use("/api/mc", mcRouter(client));
   app.use(

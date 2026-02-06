@@ -4,7 +4,7 @@ import path from "path";
 
 const { sequelize, Member, Case } = db;
 
-let logs: any[] = [];
+let logs = [];
 try {
   const raw = fs.readFileSync(path.join(process.cwd(), "modlogs.json"), "utf8");
   logs = JSON.parse(raw).logs;
@@ -46,5 +46,5 @@ try {
     process.exit(1);
   });
 } catch (e) {
-  console.log("modlogs.json not found, skipping.");
+  console.log("modlogs.json not found, skipping.", e);
 }

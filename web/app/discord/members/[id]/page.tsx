@@ -157,9 +157,9 @@ export default function Member({
 }) {
   const { id } = use(params);
 
-  const { data, error } = useSWR(`/api/members/member?id=${id}`, fetcher);
+  const { data } = useSWR(`/api/members/member?id=${id}`, fetcher);
 
-  const { user, isLoading, isError, mutate } = useUser();
+  const { user, mutate } = useUser();
 
   const member: MemberInfo = data;
 

@@ -3,7 +3,7 @@
 import { Icon } from "@iconify/react";
 import { AnimatePresence, motion } from "motion/react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 
 export interface SelectionItem {
   id: string;
@@ -38,20 +38,21 @@ export default function ItemSelector({
     return items.filter((item) => item.name.toLowerCase().includes(query));
   }, [items, search]);
 
-  useEffect(() => {
-    if (!isOpen) setSearch("");
-  }, [isOpen]);
+  const onDialogClose = useCallback(() => {
+    setSearch("");
+    onClose();
+  }, [onClose]);
 
   const handleSelect = useCallback(
     (item: SelectionItem) => {
       onSelect(item);
-      onClose();
+      onDialogClose();
     },
-    [onSelect, onClose],
+    [onDialogClose, onSelect],
   );
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={(val) => !val && onClose()}>
+    <Dialog.Root open={isOpen} onOpenChange={(val) => !val && onDialogClose()}>
       <AnimatePresence>
         {isOpen && (
           <Dialog.Portal forceMount>
@@ -60,7 +61,7 @@ export default function ItemSelector({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
               >
                 <Dialog.Content asChild>
                   <motion.div
@@ -115,7 +116,7 @@ export default function ItemSelector({
                             <button
                               key={item.id}
                               onClick={() => handleSelect(item)}
-                              className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-foreground/5 transition-colors group"
+                              className="group flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-foreground/5"
                             >
                               <div className="flex h-8 w-8 shrink-0 items-center justify-center">
                                 {item.color ? (
@@ -137,7 +138,7 @@ export default function ItemSelector({
                                 )}
                               </div>
 
-                              <span className="font-medium truncate text-foreground/90">
+                              <span className="truncate font-medium text-foreground/90">
                                 {item.name}
                               </span>
                             </button>

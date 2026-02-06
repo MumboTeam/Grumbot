@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import XpSettings from "../../components/XpSettings";
+import XpSettings from "../../components/XPSettings";
 import useUser from "../../hooks/useUser";
 import { Icon } from "@iconify/react";
 

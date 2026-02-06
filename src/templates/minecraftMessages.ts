@@ -8,7 +8,7 @@ export const getNotWhitelistedMessage = (code: string) => {
         color: "gray",
       },
       {
-        text: "@Mumbot",
+        text: "@Grumbot",
         color: "blue",
       },
       {
@@ -64,7 +64,7 @@ interface BanDetails {
 }
 
 export const getBanMessage = (details: BanDetails) => {
-  const components: any = {
+  const components = {
     text: "You are banned from this server!",
     color: "red",
     bold: true,
