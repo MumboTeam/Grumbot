@@ -8,7 +8,7 @@ const { ApiKey } = db;
 export const requireApiKey = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const authHeader = req.headers.authorization;
 
@@ -35,7 +35,7 @@ export const requireApiKey = async (
 export const loadSession = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   if (req.cookies && req.cookies.session_id) {
     const session = await db.Session.findByPk(req.cookies.session_id);
@@ -60,7 +60,7 @@ export const loadSession = async (
             session.accessToken = encrypt(newTokens.access_token);
             session.refreshToken = encrypt(newTokens.refresh_token);
             session.expiresAt = new Date(
-              Date.now() + newTokens.expires_in * 1000
+              Date.now() + newTokens.expires_in * 1000,
             );
             await session.save();
 

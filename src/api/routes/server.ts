@@ -1,8 +1,29 @@
 import express, { Request, Response } from "express";
-import { Client, Role } from "discord.js";
+import { Client, Role, ChannelType } from "discord.js";
 import config from "../../config.js";
 
 const router = express.Router();
+
+export interface ServerRole {
+  id: string;
+  name: string;
+  color: `#${string}`;
+  icon: string | null;
+}
+
+export interface ServerChannel {
+  id: string;
+  name: string;
+  type: // This is just what it says it returns, sobeit
+    | ChannelType.GuildText
+    | ChannelType.GuildVoice
+    | ChannelType.GuildAnnouncement
+    | ChannelType.AnnouncementThread
+    | ChannelType.PublicThread
+    | ChannelType.PrivateThread
+    | ChannelType.GuildStageVoice;
+  parentId: string | null;
+}
 
 export default (client: Client) => {
   router.get("/roles", async (req: Request, res: Response) => {

@@ -73,6 +73,19 @@ export default function Navigation() {
     },
   ];
 
+  if (user?.permissions?.includes("admin")) {
+    navItems.push({
+      category: "Manage",
+      items: [
+        {
+          url: "/manage/xp",
+          title: "XP Multipliers",
+          icon: "ph:sparkle-bold",
+        },
+      ],
+    });
+  }
+
   const hue = calculateHue(currentRoute);
 
   return (
