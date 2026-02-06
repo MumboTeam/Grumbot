@@ -28,7 +28,7 @@ async function run(): Promise<void> {
       .sort((a, b) => b.xp - a.xp);
 
     const allUserIds = sortedEntries.map((e) => e.id);
-    const top1000Ids = new Set(allUserIds.slice(0, 100));
+    const top1000Ids = new Set(allUserIds.slice(0, 1000));
 
     const guild = await client.guilds.fetch(config.guildId);
     console.log(`Requesting ${allUserIds.length} members via Gateway`);
