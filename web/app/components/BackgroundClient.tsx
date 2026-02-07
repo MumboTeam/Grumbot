@@ -122,7 +122,7 @@ export default function Background() {
             }}
             className="fixed flex size-full flex-col items-center justify-end pb-5 md:pl-56"
           >
-            <div className="font-sans text-lg font-medium text-shadow-md/70">
+            <div className="font-sans text-lg font-medium text-white text-shadow-md/70">
               {homeBackgrounds[homeBackgroundIndex].caption}
             </div>
           </motion.div>
