@@ -5,19 +5,19 @@ import { Sequelize, DataTypes, Model, Optional } from "sequelize";
 export interface MemberAttributes {
   id: string;
   username: string;
-  displayname?: string;
-  nickname?: string;
-  avatar?: string;
-  color?: number;
+  displayname?: string | null;
+  nickname?: string | null;
+  avatar?: string | null;
+  color?: number | null;
   xp?: number;
   inServer?: boolean;
-  javaId?: string;
-  javaUsername?: string;
-  bedrockId?: string;
-  bedrockUsername?: string;
-  spooncraft?: boolean;
-  spooncraftNotifications?: boolean;
-  spooncraftEvents?: boolean;
+  javaId?: string | null;
+  javaUsername?: string | null;
+  bedrockId?: string | null;
+  bedrockUsername?: string | null;
+  spooncraft?: boolean | null;
+  spooncraftNotifications?: boolean | null;
+  spooncraftEvents?: boolean | null;
 }
 
 type MemberCreationAttributes = Optional<

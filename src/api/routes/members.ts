@@ -25,10 +25,10 @@ export interface MemberInfo {
     icon: string | null;
   }[];
   level?: number;
-  javaId?: string;
-  javaUsername?: string;
-  bedrockId?: string;
-  bedrockUsername?: string;
+  javaId?: string | null;
+  javaUsername?: string | null;
+  bedrockId?: string | null;
+  bedrockUsername?: string | null;
   infractions?: CaseInstance[];
   permissions?: string[];
 }
@@ -100,7 +100,7 @@ export default (client: Client) => {
               .toString(16)
               .padStart(6, "0")}`,
           };
-        }
+        },
       );
 
       const data: MemberListResponse = {
@@ -160,12 +160,14 @@ export default (client: Client) => {
             perms.includes("admin") || perms.includes("moderator");
           const isSpooncraft = perms.includes("spooncraft");
 
-          let whereClause: WhereOptions<CaseAttributes> | null = { memberId: id };
+          let whereClause: WhereOptions<CaseAttributes> | null = {
+            memberId: id,
+          };
 
           if (isSelf) {
             // Self sees everything, BUT hide verbals if not staff
             const isStaff = perms.some((p) =>
-              ["admin", "moderator", "spooncraft", "events"].includes(p)
+              ["admin", "moderator", "spooncraft", "events"].includes(p),
             );
             if (!isStaff) {
               whereClause.action = { [Op.ne]: "Verbal" };
@@ -189,8 +191,8 @@ export default (client: Client) => {
               order: [["createdAt", "DESC"]],
               include: {
                 model: Member,
-                as: "moderator"
-              }
+                as: "moderator",
+              },
             });
             data.infractions = infractions;
           }
