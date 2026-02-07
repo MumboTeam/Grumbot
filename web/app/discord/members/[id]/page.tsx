@@ -135,7 +135,7 @@ const Modlogs = ({
                       className="flex items-center gap-2 transition-opacity hover:opacity-80 active:opacity-50"
                     >
                       <div className="size-5 overflow-hidden rounded-full">
-                        <img src={infraction.moderator.avatar} alt="" />
+                        <img src={infraction.moderator.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} alt="" />
                       </div>
                       <span className="pt-1 opacity-80">{`@${infraction.moderator.username}`}</span>
                     </Link>
