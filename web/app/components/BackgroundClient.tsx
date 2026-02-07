@@ -25,27 +25,72 @@ export default function Background() {
   ];
 
   const homeBackgrounds = [
-    "/assets/backgrounds/home/background1.jpg",
-    "/assets/backgrounds/home/background2.jpg",
-    "/assets/backgrounds/home/background3.jpg",
-    "/assets/backgrounds/home/background4.jpg",
-    "/assets/backgrounds/home/background5.jpg",
-    "/assets/backgrounds/home/background6.jpg",
-    "/assets/backgrounds/home/background7.jpg",
-    "/assets/backgrounds/home/background8.jpg",
-    "/assets/backgrounds/home/background9.jpg",
-    "/assets/backgrounds/home/background10.jpg",
-    "/assets/backgrounds/home/background11.jpg",
-    "/assets/backgrounds/home/background12.jpg",
-    "/assets/backgrounds/home/background13.jpg",
+    {
+      path: "/assets/backgrounds/home/background1.jpg",
+      caption: "Spawn, Spooncraft Season 2",
+    },
+    {
+      path: "/assets/backgrounds/home/background2.jpg",
+      caption: "Sporkville, Spooncraft Season 1",
+    },
+    {
+      path: "/assets/backgrounds/home/background3.jpg",
+      caption: "Community Iron Farm, Spooncraft Season 1",
+    },
+    {
+      path: "/assets/backgrounds/home/background4.jpg",
+      caption: "The Oasis, Spooncraft Season 2",
+    },
+    {
+      path: "/assets/backgrounds/home/background5.jpg",
+      caption: "Sandcastle Competition, Spooncraft Season 2",
+    },
+    {
+      path: "/assets/backgrounds/home/background6.jpg",
+      caption: "Town Solar, Spooncraft Season 3",
+    },
+    {
+      path: "/assets/backgrounds/home/background7.jpg",
+      caption: "LycanX & Chips_4814's Starter Base, Spooncraft Season 3",
+    },
+    {
+      path: "/assets/backgrounds/home/background8.jpg",
+      caption: "Shopping District, Spooncraft Season 3",
+    },
+    {
+      path: "/assets/backgrounds/home/background9.jpg",
+      caption: "PvP Arena, Spooncraft Season 3",
+    },
+    {
+      path: "/assets/backgrounds/home/background10.jpg",
+      caption: "Museum, Spooncraft Season 4",
+    },
+    {
+      path: "/assets/backgrounds/home/background11.jpg",
+      caption: "Actoria, Spooncraft Season 4",
+    },
+    {
+      path: "/assets/backgrounds/home/background12.jpg",
+      caption: "Sarah's Base, Spooncraft Season 4",
+    },
+    {
+      path: "/assets/backgrounds/home/background13.jpg",
+      caption: "Spawn, Spooncraft Season 4",
+    },
   ];
 
-  const [background] = useState(() => {return backgrounds[Math.floor(Math.random() * backgrounds.length)]});
-  const [homeBackgroundIndex, setHomeBackgroundIndex] = useState(() => {return Math.floor(Math.random() * homeBackgrounds.length)});
+  const [background] = useState(() => {
+    return backgrounds[Math.floor(Math.random() * backgrounds.length)];
+  });
+  const [homeBackgroundIndex, setHomeBackgroundIndex] = useState(() => {
+    return Math.floor(Math.random() * homeBackgrounds.length);
+  });
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setHomeBackgroundIndex((homeBackgroundIndex + 1) % homeBackgrounds.length);
+      setHomeBackgroundIndex(
+        Math.floor(Math.random() * homeBackgrounds.length),
+      );
     }, 5000);
 
     return () => clearInterval(interval);
@@ -70,13 +115,17 @@ export default function Background() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             style={{
-              backgroundImage: `url(${homeBackgrounds[homeBackgroundIndex]})`,
+              backgroundImage: `url(${homeBackgrounds[homeBackgroundIndex].path})`,
               backgroundPosition: "center",
               backgroundRepeat: "no-repeat",
-              filter: "brightness(70%)"
+              filter: "brightness(70%)",
             }}
-            className="fixed size-full"
-          ></motion.div>
+            className="fixed flex size-full flex-col items-center justify-end pb-5 md:pl-56"
+          >
+            <div className="font-sans text-lg font-medium text-shadow-md/70">
+              {homeBackgrounds[homeBackgroundIndex].caption}
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
