@@ -39,6 +39,25 @@ async function fetchJavaUsername(uuid: string): Promise<string | null> {
     return null;
   }
 }
+async function fetchBedrockUsername(xuid: string): Promise<string | null> {
+  if (usernameCache.has(xuid)) return usernameCache.get(xuid)!;
+  try {
+    const response = await fetch(
+      `https://api.geysermc.org/v2/xbox/gamertag/${xuid}`,
+    );
+    if (!response.ok) {
+      console.warn(`Could not find bedrock username for XUID ${xuid}`);
+      return null;
+    }
+    const data = (await response.json()) as { gamertag: string };
+    console.log(`Found bedrock username for XUID ${xuid}: ${data.gamertag}`);
+    usernameCache.set(xuid, data.gamertag);
+    return data.gamertag;
+  } catch (e) {
+    console.warn(`Could not find bedrock username for XUID ${xuid}`);
+    return null;
+  }
+}
 
 async function run(): Promise<void> {
   try {
@@ -122,6 +141,9 @@ async function run(): Promise<void> {
             ? await fetchJavaUsername(player.UUID)
             : null,
           bedrockId: player.XUID,
+          bedrockUsername: player.XUID
+            ? await fetchBedrockUsername(player.XUID)
+            : null,
         });
       } else {
         totalRest++;
@@ -140,6 +162,9 @@ async function run(): Promise<void> {
                   ? await fetchJavaUsername(player.UUID)
                   : null,
                 bedrockId: player.XUID,
+                bedrockUsername: player.XUID
+                  ? await fetchBedrockUsername(player.XUID)
+                  : null,
               });
             } catch (e) {
               console.warn(`Could not find user ${player.UserID} via REST.`);
