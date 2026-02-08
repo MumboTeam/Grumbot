@@ -1,5 +1,6 @@
 import { Sequelize, ModelStatic } from "sequelize";
 import sequelize from "../db.js";
+import floodgateSequelize from "../floodgateDb.js";
 import ApiKeyDef, { ApiKeyInstance } from "./apiKey.js";
 import CaseDef, { CaseInstance } from "./case.js";
 import LinkedPlayerDef, { LinkedPlayerInstance } from "./linkedPlayer.js";
@@ -11,6 +12,7 @@ import XpMultiplierDef, { XpMultiplierInstance } from "./xpMultiplier.js";
 
 export interface DbInterface {
   sequelize: Sequelize;
+  floodgateSequelize: Sequelize;
   Sequelize: typeof Sequelize;
   ApiKey: ModelStatic<ApiKeyInstance>;
   Case: ModelStatic<CaseInstance>;
@@ -27,7 +29,6 @@ const db = {} as DbInterface;
 const models = [
   ApiKeyDef,
   CaseDef,
-  LinkedPlayerDef,
   McCodeDef,
   MemberDef,
   SessionDef,
@@ -40,6 +41,10 @@ models.forEach((modelDef) => {
   (db as any)[model.name] = model;
 });
 
+// Initialize LinkedPlayer with Floodgate DB
+const linkedPlayerModel = LinkedPlayerDef(floodgateSequelize);
+(db as any)[linkedPlayerModel.name] = linkedPlayerModel;
+
 Object.keys(db).forEach((modelName) => {
   if ((db as any)[modelName].associate) {
     (db as any)[modelName].associate(db);
@@ -47,6 +52,7 @@ Object.keys(db).forEach((modelName) => {
 });
 
 db.sequelize = sequelize;
+db.floodgateSequelize = floodgateSequelize;
 db.Sequelize = Sequelize;
 
 export default db as DbInterface;

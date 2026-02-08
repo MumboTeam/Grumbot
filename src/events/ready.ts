@@ -3,11 +3,10 @@ import db from "../models/index.js";
 import config from "../config.js";
 import { scheduleSubscription } from "../services/youtube.js";
 import type { MemberInstance } from "../models/member.js";
-import { initTriggers } from "../utils/initTriggers.js";
 import api from "../api/index.js";
 import { scheduleCleanup } from "../utils/cleanup.js";
 
-const { sequelize, Subscription, Member } = db;
+const { sequelize, floodgateSequelize, Subscription, Member } = db;
 
 async function runBackgroundSync(guild: Guild) {
   console.log("Starting background member sync...");
@@ -84,12 +83,8 @@ export default {
     // 1. Initial Setup Promise (DB Connect)
     const dbPromise = (async () => {
       await sequelize.authenticate();
+      await floodgateSequelize.authenticate();
       // await sequelize.sync({ alter: true });
-
-      // Initialize the triggers
-      // Probably shouldn't be running this every time the bot restarts in prod
-      // But that requires migrations, and isn't a big deal for now
-      await initTriggers(sequelize);
 
       console.log("Database connected");
     })();

@@ -77,6 +77,68 @@ export default (sequelize: Sequelize) => {
       foreignKey: "moderatorId",
       as: "moderatedCases",
     });
+
+    Member.addHook("afterCreate", async (instance: MemberInstance) => {
+      if (instance.javaId && instance.bedrockId) {
+        const LinkedPlayer = models.LinkedPlayer;
+        if (!LinkedPlayer) return;
+
+        try {
+          await LinkedPlayer.upsert({
+            bedrockId: Buffer.from(instance.bedrockId.padStart(32, "0"), "hex"),
+            javaUniqueId: Buffer.from(instance.javaId.replace(/-/g, ""), "hex"),
+            javaUsername: instance.javaUsername || "",
+          });
+        } catch (error) {
+          console.error("Failed to create LinkedPlayer:", error);
+        }
+      }
+    });
+
+    Member.addHook("afterUpdate", async (instance: MemberInstance) => {
+      const LinkedPlayer = models.LinkedPlayer;
+      if (!LinkedPlayer) return;
+
+      const hasBothIds =
+        instance.javaId &&
+        instance.bedrockId &&
+        instance.javaId !== "" &&
+        instance.bedrockId !== "";
+
+      try {
+        if (hasBothIds) {
+          await LinkedPlayer.upsert({
+            bedrockId: Buffer.from(
+              instance.bedrockId!.padStart(32, "0"),
+              "hex",
+            ),
+            javaUniqueId: Buffer.from(
+              instance.javaId!.replace(/-/g, ""),
+              "hex",
+            ),
+            javaUsername: instance.javaUsername || "",
+          });
+        } else {
+          // Check if we need to delete (if previously existed)
+          const oldBedrockId = instance.changed("bedrockId")
+            ? instance.previous("bedrockId")
+            : instance.bedrockId;
+          const oldJavaId = instance.changed("javaId")
+            ? instance.previous("javaId")
+            : instance.javaId;
+
+          if (oldBedrockId && oldJavaId) {
+            await LinkedPlayer.destroy({
+              where: {
+                bedrockId: Buffer.from(oldBedrockId.padStart(32, "0"), "hex"),
+              },
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Failed to sync LinkedPlayer:", error);
+      }
+    });
   };
 
   (Member as any).prototype.isLinked = function (this: MemberInstance) {

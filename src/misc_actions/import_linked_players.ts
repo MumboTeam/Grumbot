@@ -10,6 +10,8 @@ import pLimit from "p-limit";
 import db from "../models/index.js";
 import config from "../config.js";
 
+const { sequelize, floodgateSequelize } = db;
+
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
 });
@@ -59,7 +61,8 @@ async function fetchBedrockUsername(xuid: string): Promise<string | null> {
 async function run(): Promise<void> {
   try {
     console.log("Starting import...");
-    await db.sequelize.authenticate();
+    await sequelize.authenticate();
+    await floodgateSequelize.authenticate();
     await client.login(config.secrets.token);
 
     // Load and Sort Data
@@ -182,6 +185,19 @@ async function run(): Promise<void> {
     // and actually update the database
     if (upsertBuffer.length > 0) {
       console.log(`Upserting ${upsertBuffer.length} records...`);
+
+      // Prepare LinkedPlayer buffer
+      const linkedPlayerBuffer: any[] = [];
+      for (const member of upsertBuffer) {
+        if (member.javaId && member.bedrockId) {
+          linkedPlayerBuffer.push({
+            bedrockId: Buffer.from(member.bedrockId.padStart(32, "0"), "hex"),
+            javaUniqueId: Buffer.from(member.javaId.replace(/-/g, ""), "hex"),
+            javaUsername: member.javaUsername || "",
+          });
+        }
+      }
+
       const DB_BATCH_SIZE = 1000;
 
       for (let i = 0; i < upsertBuffer.length; i += DB_BATCH_SIZE) {
@@ -199,7 +215,22 @@ async function run(): Promise<void> {
             "bedrockUsername",
           ],
         });
-        console.log(`  - Upserted batch ${i / DB_BATCH_SIZE + 1}`);
+        console.log(`  - Upserted Members batch ${i / DB_BATCH_SIZE + 1}`);
+      }
+
+      if (linkedPlayerBuffer.length > 0) {
+        console.log(
+          `Upserting ${linkedPlayerBuffer.length} linked players to Floodgate DB...`,
+        );
+        for (let i = 0; i < linkedPlayerBuffer.length; i += DB_BATCH_SIZE) {
+          const batch = linkedPlayerBuffer.slice(i, i + DB_BATCH_SIZE);
+          await db.LinkedPlayer.bulkCreate(batch, {
+            updateOnDuplicate: ["javaUniqueId", "javaUsername"],
+          });
+          console.log(
+            `  - Upserted LinkedPlayers batch ${i / DB_BATCH_SIZE + 1}`,
+          );
+        }
       }
     }
 

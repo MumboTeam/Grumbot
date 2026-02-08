@@ -54,6 +54,11 @@ interface Secrets {
   db_user: string;
   db_password: string;
   db_database: string;
+  floodgate_db_dialect: Dialect;
+  floodgate_db_host: string;
+  floodgate_db_user: string;
+  floodgate_db_password: string;
+  floodgate_db_database: string;
   youtubeCallbackUrl: string;
   discordApiUrl: string;
   discordRedirectUrl: string;
