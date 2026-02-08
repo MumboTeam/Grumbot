@@ -46,15 +46,12 @@ async function fetchBedrockUsername(xuid: string): Promise<string | null> {
       `https://api.geysermc.org/v2/xbox/gamertag/${xuid}`,
     );
     if (!response.ok) {
-      console.warn(`Could not find bedrock username for XUID ${xuid}`);
       return null;
     }
     const data = (await response.json()) as { gamertag: string };
-    console.log(`Found bedrock username for XUID ${xuid}: ${data.gamertag}`);
     usernameCache.set(xuid, data.gamertag);
     return data.gamertag;
   } catch (e) {
-    console.warn(`Could not find bedrock username for XUID ${xuid}`);
     return null;
   }
 }
@@ -196,6 +193,10 @@ async function run(): Promise<void> {
             "avatar",
             "color",
             "inServer",
+            "javaId",
+            "javaUsername",
+            "bedrockId",
+            "bedrockUsername",
           ],
         });
         console.log(`  - Upserted batch ${i / DB_BATCH_SIZE + 1}`);
