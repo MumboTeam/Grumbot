@@ -83,8 +83,10 @@ export default {
     // 1. Initial Setup Promise (DB Connect)
     const dbPromise = (async () => {
       await sequelize.authenticate();
-      await floodgateSequelize.authenticate();
+      await sequelize.sync();
       // await sequelize.sync({ alter: true });
+      await floodgateSequelize.authenticate();
+      await floodgateSequelize.sync();
 
       console.log("Database connected");
     })();
