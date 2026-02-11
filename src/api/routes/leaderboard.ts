@@ -39,7 +39,7 @@ router.get("/", async (req: Request, res: Response) => {
       offset: offset,
       attributes: ["id", "username", "displayname", "avatar", "xp", "color"],
       where: {
-        // inServer: true,
+        inServer: true,
       },
     });
 
@@ -68,7 +68,7 @@ router.get("/", async (req: Request, res: Response) => {
           progressPercent: percent,
           color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
         };
-      }
+      },
     );
 
     const data: LeaderboardResponse = {

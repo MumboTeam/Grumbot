@@ -71,7 +71,7 @@ export default (client: Client) => {
         where:
           searchQuery === ""
             ? {
-                // inServer: true,
+                inServer: true,
               }
             : {
                 [Op.or]: {
