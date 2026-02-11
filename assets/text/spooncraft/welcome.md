@@ -1,0 +1,2 @@
+# <:mumbospoon:1470890286229094400> Welcome to Spooncraft!
+Spooncraft is the official Minecraft server connected to this Discord server. With a kind and helpful community we aim to get a Hermitcraft vibe going on. Every season the world resets, allowing new and fresh experiences to be had and projects to be built.

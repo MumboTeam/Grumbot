@@ -20,7 +20,7 @@ declare global {
       y: number,
       w: number,
       h: number,
-      radii: number | number[]
+      radii: number | number[],
     ): void;
     textDrawingMode: "path" | "glyph";
   }
