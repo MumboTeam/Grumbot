@@ -166,10 +166,25 @@ export default (client: Client) => {
 
           if (isSelf) {
             // Self sees everything, BUT hide verbals if not staff
-            const isStaff = perms.some((p) =>
-              ["admin", "moderator", "spooncraft", "events"].includes(p),
-            );
-            if (!isStaff) {
+            if (isAdminOrMod && isSpooncraft) {
+              // See everything
+            } else if (isAdminOrMod) {
+              whereClause = {
+                ...whereClause,
+                [Op.or]: [
+                  { action: { [Op.ne]: "Verbal" } },
+                  { context: "Discord" },
+                ],
+              };
+            } else if (isSpooncraft) {
+              whereClause = {
+                ...whereClause,
+                [Op.or]: [
+                  { action: { [Op.ne]: "Verbal" } },
+                  { context: "Minecraft" },
+                ],
+              };
+            } else {
               whereClause.action = { [Op.ne]: "Verbal" };
             }
           } else if (isAdminOrMod && isSpooncraft) {
