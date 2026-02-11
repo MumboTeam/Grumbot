@@ -1,0 +1,49 @@
+import {
+  SlashCommandBuilder,
+  ChatInputCommandInteraction,
+  GuildMember,
+  PermissionFlagsBits,
+  EmbedBuilder,
+} from "discord.js";
+import db from "../../models/index.js";
+import config from "../../config.js";
+
+const { Member } = db;
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName("addxp")
+    .setDescription("Add XP to a user")
+    .addUserOption((option) =>
+      option
+        .setName("user")
+        .setDescription("The user to add XP to")
+        .setRequired(true),
+    )
+    .addNumberOption((option) =>
+      option
+        .setName("amount")
+        .setDescription("The amount of XP to add")
+        .setRequired(true),
+    )
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  async execute(interaction: ChatInputCommandInteraction) {
+    const targetUser = interaction.options.getMember("user") as GuildMember;
+    const amount = interaction.options.getNumber("amount") as number;
+    await interaction.deferReply();
+    const [member] = await Member.findOrCreate({
+      where: { id: targetUser.id },
+    });
+    member.xp = (member.xp ?? 0) + amount;
+    await member.save();
+    await interaction.followUp({
+      embeds: [
+        new EmbedBuilder()
+          .setDescription(
+            ` <:succeed:1420296192302121001> Added ${amount} XP to ${targetUser.user.username}`,
+          )
+          .setColor(parseInt(config.colors.success)),
+      ],
+    });
+  },
+};
