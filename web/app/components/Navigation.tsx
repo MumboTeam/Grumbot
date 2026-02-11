@@ -49,11 +49,6 @@ export default function Navigation() {
           title: "Leaderboard",
           icon: "ph:chart-bar-bold",
         },
-        {
-          url: "/discord/statistics",
-          title: "Statistics",
-          icon: "ph:chart-line-up-bold",
-        },
       ],
     },
     {
@@ -74,16 +69,28 @@ export default function Navigation() {
   ];
 
   if (user?.permissions?.includes("admin")) {
-    navItems.push({
-      category: "Manage",
-      items: [
-        {
-          url: "/manage/xp",
-          title: "XP Multipliers",
-          icon: "ph:sparkle-bold",
-        },
-      ],
-    });
+    navItems.push(
+      {
+        category: "Manage",
+        items: [
+          {
+            url: "/manage/xp",
+            title: "XP Multipliers",
+            icon: "ph:sparkle-bold",
+          },
+        ],
+      },
+      {
+        category: "Under Development",
+        items: [
+          {
+            url: "/discord/statistics",
+            title: "Statistics",
+            icon: "ph:chart-line-up-bold",
+          },
+        ],
+      },
+    );
   }
 
   const hue = calculateHue(currentRoute);
