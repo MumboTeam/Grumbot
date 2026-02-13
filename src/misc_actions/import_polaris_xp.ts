@@ -3,6 +3,7 @@ import { Client, GatewayIntentBits, Collection, GuildMember } from "discord.js";
 import pLimit from "p-limit";
 import db from "../models/index.js";
 import config from "../config.js";
+import path from "node:path";
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
@@ -17,11 +18,15 @@ async function run(): Promise<void> {
   try {
     console.log("Starting import...");
     await db.sequelize.authenticate();
+    await db.sequelize.sync();
     await client.login(config.secrets.token);
 
     // Load and Sort Data
     const rawData = JSON.parse(
-      fs.readFileSync("./import data/polarius data.json", "utf-8"),
+      fs.readFileSync(
+        path.join(process.cwd(), "import data/polarius data.json"),
+        "utf-8",
+      ),
     );
     const sortedEntries: ImportEntry[] = Object.entries(rawData.users)
       .map(([id, data]: [string, any]) => ({ id, xp: data.xp }))

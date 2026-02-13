@@ -6,7 +6,10 @@ const { sequelize, Member, Case } = db;
 
 let logs = [];
 try {
-  const raw = fs.readFileSync(path.join(process.cwd(), "modlogs.json"), "utf8");
+  const raw = fs.readFileSync(
+    path.join(process.cwd(), "import data/modlogs.json"),
+    "utf8",
+  );
   logs = JSON.parse(raw).logs;
 
   (async () => {

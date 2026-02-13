@@ -9,6 +9,7 @@ import {
 import pLimit from "p-limit";
 import db from "../models/index.js";
 import config from "../config.js";
+import path from "node:path";
 
 const { sequelize, floodgateSequelize } = db;
 
@@ -62,13 +63,15 @@ async function run(): Promise<void> {
   try {
     console.log("Starting import...");
     await sequelize.authenticate();
+    await sequelize.sync();
     await floodgateSequelize.authenticate();
+    await floodgateSequelize.sync();
     await client.login(config.secrets.token);
 
     // Load and Sort Data
     const rawFile = fs.readFileSync(
-      "./import data/linked players.json",
-      "utf-8",
+      path.join(process.cwd(), "import data/linked players - truncated.json"),
+      "utf8",
     );
     const processedFile = rawFile
       .replace(/"UserID":\s*(\d+)/g, '"UserID":"$1"')
@@ -144,6 +147,7 @@ async function run(): Promise<void> {
           bedrockUsername: player.XUID
             ? await fetchBedrockUsername(player.XUID)
             : null,
+          spooncraft: true,
         });
       } else {
         totalRest++;
@@ -165,6 +169,7 @@ async function run(): Promise<void> {
                 bedrockUsername: player.XUID
                   ? await fetchBedrockUsername(player.XUID)
                   : null,
+                spooncraft: true,
               });
             } catch (e) {
               console.warn(`Could not find user ${player.UserID} via REST.`);
@@ -213,11 +218,13 @@ async function run(): Promise<void> {
             "javaUsername",
             "bedrockId",
             "bedrockUsername",
+            "spooncraft",
           ],
         });
         console.log(`  - Upserted Members batch ${i / DB_BATCH_SIZE + 1}`);
       }
 
+      // The member hook doesn't work for bulk create actions
       if (linkedPlayerBuffer.length > 0) {
         console.log(
           `Upserting ${linkedPlayerBuffer.length} linked players to Floodgate DB...`,
