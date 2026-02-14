@@ -7,6 +7,7 @@ import useSWR from "swr";
 import { AggregatedStats } from "../../../../src/misc_actions/import_mc_stats";
 import SelectMenu from "@/app/components/SelectMenu";
 import { MemberInstance } from "../../../../src/models/member";
+import MinecraftHead from "@/app/components/MinecraftHead";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -142,15 +143,7 @@ export default function Statistics() {
                         <span className="mt-1 min-w-14 text-right text-3xl font-bold">
                           {index + 1}.
                         </span>
-                        <img
-                          src={
-                            row.player
-                              ? `https://mc-heads.net/avatar/${row.player}/64`
-                              : "/assets/steve.png"
-                          }
-                          alt="Java"
-                          className="size-8"
-                        />
+                        <MinecraftHead uuid={row.player} className="size-8" />
                         <div className="flex flex-col overflow-hidden">
                           <span className="overflow-hidden font-mono text-xl font-bold text-nowrap text-ellipsis">
                             {row.player.replaceAll("-", "") ===
@@ -158,7 +151,7 @@ export default function Statistics() {
                               ? discordMember?.javaUsername
                               : discordMember?.bedrockUsername}
                           </span>
-                          <span className="overflow-hidden font-mono text-sm text-nowrap text-ellipsis opacity-80">
+                          <span className="overflow-hidden font-mono text-sm text-nowrap text-ellipsis opacity-70">
                             {row.player}
                           </span>
                         </div>

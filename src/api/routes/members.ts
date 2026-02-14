@@ -83,7 +83,7 @@ export default (client: Client) => {
                   },
                   id: searchQuery,
                 },
-                // inServer: true,
+                inServer: true,
               },
       });
 
@@ -112,10 +112,87 @@ export default (client: Client) => {
 
       res.json(data);
     } catch (error) {
-      console.error("Error fetching leaderboard:", error);
+      console.error("Error fetching members:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
+
+  router.get("/spooncraft", async (req: Request, res: Response) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const searchQuery = (req.query.searchQuery as string) || "";
+      const limit = 100;
+      const offset = (page - 1) * limit;
+
+      const members = await Member.findAndCountAll({
+        limit: limit,
+        offset: offset,
+        attributes: [
+          "id",
+          "username",
+          "displayname",
+          "avatar",
+          "color",
+          "javaId",
+          "javaUsername",
+          "bedrockId",
+          "bedrockUsername",
+        ],
+        where:
+          searchQuery === ""
+            ? {
+                inServer: true,
+                spooncraft: true,
+              }
+            : {
+                [Op.or]: {
+                  username: {
+                    [Op.substring]: searchQuery,
+                  },
+                  displayname: {
+                    [Op.substring]: searchQuery,
+                  },
+                  id: searchQuery,
+                },
+                inServer: true,
+                spooncraft: true,
+              },
+      });
+
+      // Format the response
+      const formattedMembers = members.rows.map(
+        (member: MemberInstance): MemberInfo => {
+          return {
+            id: member.id,
+            username: member.username,
+            displayname: member.displayname || member.username,
+            avatar:
+              member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+            color: `#${(member.color || 0x333333)
+              .toString(16)
+              .padStart(6, "0")}`,
+            javaId: member.javaId,
+            javaUsername: member.javaUsername,
+            bedrockId: member.bedrockId,
+            bedrockUsername: member.bedrockUsername,
+          };
+        },
+      );
+
+      const data: MemberListResponse = {
+        page: page,
+        totalPages: Math.ceil(members.count / limit),
+        totalMembers: members.count,
+        members: formattedMembers,
+      };
+
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching players:", error);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+
   router.get("/member", loadSession, async (req: Request, res: Response) => {
     try {
       const id = req.query.id as string;
@@ -259,18 +336,19 @@ export default (client: Client) => {
           spooncraft: true,
         },
       });
-  
+
       const players: Record<string, MemberInstance> = {};
-  
+
       for (const member of members) {
         if (member.javaId) {
           players[member.javaId] = member;
         }
         if (member.bedrockId) {
-          players[parseInt(member.bedrockId).toString(16).padStart(32, "0")] = member;
+          players[parseInt(member.bedrockId).toString(16).padStart(32, "0")] =
+            member;
         }
       }
-      
+
       res.json(players);
     } catch (error) {
       console.error("Error fetching statistics:", error);

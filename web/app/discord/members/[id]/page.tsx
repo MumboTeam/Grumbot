@@ -9,6 +9,7 @@ import useUser from "@/app/hooks/useUser";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { RoleColors } from "discord.js";
+import MinecraftHead from "@/app/components/MinecraftHead";
 
 function toHexColor(color: number) {
   return `#${color.toString(16).padStart(6, "0")}`;
@@ -48,30 +49,6 @@ function infractionColor(infraction: CaseInstance) {
 }
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
-
-const BedrockAvatar = ({ xuid }: { xuid: string }) => {
-  const { data: skinData } = useSWR(
-    `https://api.geysermc.org/v2/skin/${xuid}`,
-    fetcher,
-  );
-
-  const textureId = skinData?.texture_id;
-
-  return (
-    <div className="relative size-8 overflow-hidden">
-      <img
-        src={`https://textures.minecraft.net/texture/${textureId}`}
-        alt="Bedrock"
-        className="absolute max-w-none [image-rendering:pixelated]"
-        style={{
-          width: "800%",
-          left: "-100%",
-          top: "-100%",
-        }}
-      />
-    </div>
-  );
-};
 
 const Modlogs = ({
   infractions,
@@ -256,17 +233,9 @@ export default function Member({
             <div className="flex flex-col gap-6 p-8">
               <h3 className="text-2xl font-bold">Minecraft Profiles</h3>
               <div className="flex flex-col gap-4">
-                {member.javaUsername && (
+                {member.javaUsername && member.javaId && (
                   <div className="flex items-center gap-4 rounded-2xl bg-foreground/5 p-4">
-                    <img
-                      src={
-                        member.javaId
-                          ? `https://mc-heads.net/avatar/${member.javaId}/64`
-                          : "/assets/steve.png"
-                      }
-                      alt="Java"
-                      className="size-8"
-                    />
+                    <MinecraftHead uuid={member.javaId} className="size-8" />
                     <div className="flex flex-col">
                       <span className="font-mono text-lg font-bold">
                         {member.javaUsername}
@@ -280,7 +249,10 @@ export default function Member({
                 {member.bedrockUsername && (
                   <div className="flex items-center gap-4 rounded-2xl bg-foreground/5 p-4">
                     {member.bedrockId ? (
-                      <BedrockAvatar xuid={member.bedrockId} />
+                      <MinecraftHead
+                        xuid={member.bedrockId}
+                        className="size-8"
+                      />
                     ) : (
                       <img
                         src="/assets/steve.png"

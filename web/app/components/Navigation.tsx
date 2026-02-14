@@ -61,6 +61,11 @@ export default function Navigation() {
       category: "Spooncraft",
       items: [
         {
+          url: "/spooncraft/players",
+          title: "Players",
+          icon: "ph:game-controller-bold",
+        },
+        {
           url: "/spooncraft/map",
           title: "Map",
           icon: "ph:map-trifold-bold",
@@ -73,7 +78,7 @@ export default function Navigation() {
         {
           url: "/spooncraft/statistics",
           title: "Statistics",
-          icon: "ph:game-controller-bold",
+          icon: "ph:cube-bold",
         },
       ],
     },
