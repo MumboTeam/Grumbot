@@ -15,6 +15,12 @@ export default function Navigation() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useUser();
 
+  function isActive(path: string) {
+    if (path === "/") return currentRoute === "/";
+    if (currentRoute === `/discord/members/${user?.id}`) return false;
+    return currentRoute.startsWith(path);
+  }
+
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -60,7 +66,7 @@ export default function Navigation() {
           icon: "ph:map-trifold-bold",
         },
         {
-          url: "/spooncraft/docs/info",
+          url: "/spooncraft/docs",
           title: "Docs",
           icon: "ph:book-bold",
         },
@@ -180,9 +186,9 @@ export default function Navigation() {
                         key={url}
                         href={url}
                         onClick={() => setSidebarOpen(false)}
-                        className={`flex flex-row items-center gap-3 rounded-lg border-2 p-1.5 px-3 font-medium transition-all hover:scale-[1.03] hover:shadow active:translate-y-0 active:scale-[0.98] ${currentRoute === url ? "border-foreground/10 bg-lime-500/30 shadow hover:bg-lime-500/50 active:bg-lime-500/60" : "border-transparent hover:bg-foreground/20 active:bg-foreground/30"}`}
+                        className={`flex flex-row items-center gap-3 rounded-lg border-2 p-1.5 px-3 font-medium transition-all hover:scale-[1.03] hover:shadow active:translate-y-0 active:scale-[0.98] ${isActive(url) ? "border-foreground/10 bg-lime-500/30 shadow hover:bg-lime-500/50 active:bg-lime-500/60" : "border-transparent hover:bg-foreground/20 active:bg-foreground/30"}`}
                         style={
-                          currentRoute === url
+                          isActive(url)
                             ? {
                                 filter: `hue-rotate(${hue}deg)`,
                               }
