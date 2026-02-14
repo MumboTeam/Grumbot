@@ -10,7 +10,9 @@ import { getMDXComponents } from "../../../mdx-components";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 
-export default async function Page(props: PageProps<"/spooncraft/docs/[[...slug]]">) {
+export default async function Page(
+  props: PageProps<"/spooncraft/docs/[[...slug]]">,
+) {
   const params = await props.params;
   const page = spooncraftSource.getPage(params.slug);
   if (!page) notFound();

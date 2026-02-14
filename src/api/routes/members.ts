@@ -243,5 +243,40 @@ export default (client: Client) => {
     }
   });
 
+  router.get("/uuidmap", async (req: Request, res: Response) => {
+    try {
+      const members = await Member.findAll({
+        attributes: [
+          "id",
+          "username",
+          "displayname",
+          "javaId",
+          "javaUsername",
+          "bedrockId",
+          "bedrockUsername",
+        ],
+        where: {
+          spooncraft: true,
+        },
+      });
+  
+      const players: Record<string, MemberInstance> = {};
+  
+      for (const member of members) {
+        if (member.javaId) {
+          players[member.javaId] = member;
+        }
+        if (member.bedrockId) {
+          players[parseInt(member.bedrockId).toString(16).padStart(32, "0")] = member;
+        }
+      }
+      
+      res.json(players);
+    } catch (error) {
+      console.error("Error fetching statistics:", error);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+
   return router;
 };

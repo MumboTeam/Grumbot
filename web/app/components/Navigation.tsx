@@ -64,6 +64,11 @@ export default function Navigation() {
           title: "Docs",
           icon: "ph:book-bold",
         },
+        {
+          url: "/spooncraft/statistics",
+          title: "Statistics",
+          icon: "ph:game-controller-bold",
+        },
       ],
     },
   ];

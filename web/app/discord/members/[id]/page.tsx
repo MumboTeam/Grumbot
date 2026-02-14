@@ -115,14 +115,17 @@ const Modlogs = ({
               <div
                 key={index}
                 className="flex flex-col gap-1 rounded-xl p-3"
-                style={{backgroundColor: infractionColor(infraction) + "28"}}
+                style={{ backgroundColor: infractionColor(infraction) + "28" }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold uppercase opacity-70">
                     {infraction.action}
                   </span>
                   <span className="text-xs opacity-50">
-                    {new Date(infraction.createdAt).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"})}
+                    {new Date(infraction.createdAt).toLocaleString(undefined, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </span>
                 </div>
                 <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
@@ -135,7 +138,13 @@ const Modlogs = ({
                       className="flex items-center gap-2 transition-opacity hover:opacity-80 active:opacity-50"
                     >
                       <div className="size-5 overflow-hidden rounded-full">
-                        <img src={infraction.moderator.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} alt="" />
+                        <img
+                          src={
+                            infraction.moderator.avatar ||
+                            "https://cdn.discordapp.com/embed/avatars/0.png"
+                          }
+                          alt=""
+                        />
                       </div>
                       <span className="pt-1 opacity-80">{`@${infraction.moderator.username}`}</span>
                     </Link>

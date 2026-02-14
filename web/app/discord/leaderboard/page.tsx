@@ -19,8 +19,11 @@ const getKey = (pageIndex: number, previousPageData: LeaderboardResponse) => {
 };
 
 export default function Leaderboard() {
-  const { data, isValidating, size, setSize } =
-    useSWRInfinite(getKey, fetcher, { revalidateFirstPage: false });
+  const { data, isValidating, size, setSize } = useSWRInfinite(
+    getKey,
+    fetcher,
+    { revalidateFirstPage: false },
+  );
 
   const isReachingEnd =
     data && data[data.length - 1]?.members.length < PAGE_SIZE;

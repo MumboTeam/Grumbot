@@ -6,8 +6,11 @@ export const metadata: Metadata = {
 
 export default function Map() {
   return (
-    <div className="w-dvw h-dvh md:-ml-56 max-md:-mt-16">
-        <iframe className="size-full bg-background/80" src="/liveatlas/survival" />
+    <div className="h-dvh w-dvw max-md:-mt-16 md:-ml-56">
+      <iframe
+        className="size-full bg-background/80"
+        src="/liveatlas/survival"
+      />
     </div>
   );
 }

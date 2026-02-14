@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
-import { Icon } from "@iconify/react";
+import SelectMenu from "./SelectMenu";
 
 export default function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
@@ -17,19 +17,10 @@ export default function ThemeSwitch() {
   }
 
   return (
-    <div className="relative flex items-center">
-      <select
-        className="appearance-none rounded-xl bg-foreground/20 px-5 py-3 pr-12 font-medium shadow transition-colors hover:bg-foreground/15 active:bg-foreground/10"
-        value={theme}
-        onChange={(e) => setTheme(e.target.value)}
-      >
-        <option value="system">System</option>
-        <option value="dark">Dark</option>
-        <option value="light">Light</option>
-      </select>
-      <div className="pointer-events-none absolute right-4">
-        <Icon icon="ph:caret-down-bold" />
-      </div>
-    </div>
+    <SelectMenu value={theme} onChange={(e) => setTheme(e.target.value)}>
+      <option value="system">System</option>
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+    </SelectMenu>
   );
 }

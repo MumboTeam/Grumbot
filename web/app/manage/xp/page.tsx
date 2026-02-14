@@ -17,7 +17,7 @@ export default function ManageXpPage() {
         router.push("/");
       }
     } else if (!isLoading && !user) {
-         router.push("/login?redirect=/manage/xp");
+      router.push("/login?redirect=/manage/xp");
     }
   }, [user, isLoading, router]);
 
@@ -30,7 +30,7 @@ export default function ManageXpPage() {
   }
 
   if (!user || !user.permissions?.includes("admin")) {
-    return null; 
+    return null;
   }
 
   return (
