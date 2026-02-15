@@ -24,10 +24,10 @@ export default function PlayerCard({ member }: Props) {
             />
           </div>
           <div className="flex flex-col justify-center overflow-hidden">
-            <div className="overflow-hidden font-mono text-2xl font-bold text-nowrap text-ellipsis">
+            <div className="truncate font-mono text-2xl font-bold">
               {member.javaId ? member.javaUsername : member.bedrockUsername}
             </div>
-            <div className="font-mono text-sm opacity-70">
+            <div className="truncate font-mono text-sm opacity-70">
               {member.javaId ? member.javaId : member.bedrockId}
             </div>
           </div>
