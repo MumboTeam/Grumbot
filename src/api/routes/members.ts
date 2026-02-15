@@ -146,13 +146,13 @@ export default (client: Client) => {
               }
             : {
                 [Op.or]: {
-                  username: {
-                    [Op.substring]: searchQuery,
-                  },
-                  displayname: {
-                    [Op.substring]: searchQuery,
-                  },
+                  username: { [Op.substring]: searchQuery },
+                  displayname: { [Op.substring]: searchQuery },
                   id: searchQuery,
+                  javaId: searchQuery,
+                  javaUsername: { [Op.substring]: searchQuery },
+                  bedrockId: searchQuery,
+                  bedrockUsername: { [Op.substring]: searchQuery },
                 },
                 inServer: true,
                 spooncraft: true,
