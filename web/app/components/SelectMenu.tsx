@@ -7,7 +7,7 @@ export default function SelectMenu({
   return (
     <div className="relative flex items-center">
       <select
-        className="w-full appearance-none rounded-xl bg-foreground/20 px-5 py-3 pr-12 font-medium shadow transition-colors hover:bg-foreground/15 active:bg-foreground/10"
+        className="w-full cursor-pointer appearance-none rounded-xl bg-foreground/20 px-5 py-3 pr-12 font-medium shadow transition-colors hover:bg-foreground/15 active:bg-foreground/10"
         {...props}
       >
         {children}

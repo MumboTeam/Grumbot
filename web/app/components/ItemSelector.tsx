@@ -75,7 +75,7 @@ export default function ItemSelector({
                         {title}
                       </Dialog.Title>
                       <Dialog.Close asChild>
-                        <button className="rounded-lg p-2 hover:bg-foreground/10">
+                        <button className="cursor-pointer rounded-lg p-2 hover:bg-foreground/10">
                           <Icon icon="ph:x-bold" />
                         </button>
                       </Dialog.Close>
@@ -116,7 +116,7 @@ export default function ItemSelector({
                             <button
                               key={item.id}
                               onClick={() => handleSelect(item)}
-                              className="group flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-foreground/5"
+                              className="group flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-foreground/5"
                             >
                               <div className="flex h-8 w-8 shrink-0 items-center justify-center">
                                 {item.color ? (

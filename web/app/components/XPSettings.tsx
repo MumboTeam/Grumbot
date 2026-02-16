@@ -231,7 +231,7 @@ export default function XpSettings() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className={`flex items-center gap-2 rounded-xl bg-foreground/5 px-6 py-3 font-bold text-white transition-all ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-xl bg-foreground/5 px-6 py-3 font-bold text-white transition-all ${
                     saveStatus === "success"
                       ? "bg-green-500 hover:bg-green-600"
                       : saveStatus === "error"
@@ -296,7 +296,7 @@ export default function XpSettings() {
               <h3 className="text-xl font-bold">Role Multipliers</h3>
               <button
                 onClick={() => handleOpenModal("role")}
-                className="bg-main-200/20 text-main-200 hover:bg-main-200/30 flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold transition-colors"
+                className="bg-main-200/20 text-main-200 hover:bg-main-200/30 flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold transition-colors"
               >
                 <Icon icon="ph:plus-bold" />
                 Add Role
@@ -351,7 +351,7 @@ export default function XpSettings() {
                             id: item.id,
                           })
                         }
-                        className="text-red-400 hover:text-red-300"
+                        className="cursor-pointer text-red-400 hover:text-red-300"
                       >
                         <Icon icon="ph:trash-bold" width={20} />
                       </button>
@@ -368,7 +368,7 @@ export default function XpSettings() {
               <h3 className="text-xl font-bold">Channel Multipliers</h3>
               <button
                 onClick={() => handleOpenModal("channel")}
-                className="bg-main-200/20 text-main-200 hover:bg-main-200/30 flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold transition-colors"
+                className="bg-main-200/20 text-main-200 hover:bg-main-200/30 flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold transition-colors"
               >
                 <Icon icon="ph:plus-bold" />
                 Add Channel
@@ -421,7 +421,7 @@ export default function XpSettings() {
                             id: item.id,
                           })
                         }
-                        className="text-red-400 hover:text-red-300"
+                        className="cursor-pointer text-red-400 hover:text-red-300"
                       >
                         <Icon icon="ph:trash-bold" width={20} />
                       </button>
