@@ -93,6 +93,9 @@ alert = "0xf04a47"
 # XP curve formula for total XP required per level.
 curve = "(10*x**3 + 135*x**2 + 455*x) / 6"
 
+# Whether level up messages should be sent.
+levelUpMessages = true
+
 # Minimum XP awarded per valid message.
 awardMin = 15
 

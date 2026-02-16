@@ -25,6 +25,7 @@ interface AppConfig {
   };
   xp: {
     curve: string;
+    levelUpMessages: boolean;
     awardMin: number;
     awardMax: number;
     cooldown: number;

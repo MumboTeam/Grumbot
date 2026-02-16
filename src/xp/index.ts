@@ -111,12 +111,14 @@ export async function onMessage(message: Message) {
       );
 
       if (leveledUp) {
-        await message.reply(
-          formatPlaceholders(config.xp.levelUpMessage, {
-            user: message.author.toString(),
-            level: newLevel.toString(),
-          }),
-        );
+        if (config.xp.levelUpMessages) {
+          await message.reply(
+            formatPlaceholders(config.xp.levelUpMessage, {
+              user: message.author.toString(),
+              level: newLevel.toString(),
+            }),
+          );
+        }
 
         const rewardRoleId = config.xp.rewards?.[newLevel.toString()];
         if (rewardRoleId) {
