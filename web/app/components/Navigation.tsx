@@ -159,7 +159,7 @@ export default function Navigation() {
             initial={{ opacity: 0, translateX: -224 }}
             animate={{ opacity: 1, translateX: 0 }}
             exit={{ opacity: 0, translateX: -224 }}
-            className="-ml-8 flex h-full w-64 flex-col rounded-r-2xl bg-background p-2 pl-10 text-foreground shadow-xl/30 backdrop-blur-2xl"
+            className="-ml-8 flex h-full w-64 flex-col overflow-scroll rounded-r-2xl bg-background p-2 pl-10 text-foreground shadow-xl/30 backdrop-blur-2xl"
           >
             <Link
               href="/"
@@ -231,6 +231,23 @@ export default function Navigation() {
                   )}
                 </Link>
               </div>
+            </div>
+            <div className="flex w-full items-center justify-center gap-2 pt-2 text-sm">
+              <Link
+                href="/terms"
+                onClick={() => setSidebarOpen(false)}
+                className="opacity-80 hover:underline hover:opacity-70 active:opacity-60"
+              >
+                Terms
+              </Link>
+              •
+              <Link
+                href="/privacy"
+                onClick={() => setSidebarOpen(false)}
+                className="opacity-80 hover:underline hover:opacity-70 active:opacity-60"
+              >
+                Privacy Policy
+              </Link>
             </div>
           </motion.div>
         </div>
