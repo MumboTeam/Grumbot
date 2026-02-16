@@ -3,6 +3,26 @@
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import Image from "next/image";
+
+import background1 from "../../public/assets/backgrounds/home/background1.jpg";
+import background2 from "../../public/assets/backgrounds/home/background2.jpg";
+import background3 from "../../public/assets/backgrounds/home/background3.jpg";
+import background4 from "../../public/assets/backgrounds/home/background4.jpg";
+import background5 from "../../public/assets/backgrounds/home/background5.jpg";
+import background6 from "../../public/assets/backgrounds/home/background6.jpg";
+import background7 from "../../public/assets/backgrounds/home/background7.jpg";
+import background8 from "../../public/assets/backgrounds/home/background8.jpg";
+import background9 from "../../public/assets/backgrounds/home/background9.jpg";
+import background10 from "../../public/assets/backgrounds/home/background10.jpg";
+import background11 from "../../public/assets/backgrounds/home/background11.jpg";
+import background12 from "../../public/assets/backgrounds/home/background12.jpg";
+import background13 from "../../public/assets/backgrounds/home/background13.jpg";
+import background14 from "../../public/assets/backgrounds/home/background14.jpg";
+import background15 from "../../public/assets/backgrounds/home/background15.jpg";
+import background16 from "../../public/assets/backgrounds/home/background16.jpg";
+import background17 from "../../public/assets/backgrounds/home/background17.jpg";
+import background18 from "../../public/assets/backgrounds/home/background18.jpg";
 
 function toHash(string: string): number {
   return string.split("").reduce((hash, char) => {
@@ -26,75 +46,75 @@ export default function Background() {
 
   const homeBackgrounds = [
     {
-      path: "/assets/backgrounds/home/background1.jpg",
+      path: background1,
       caption: "Sporkville, Spooncraft Season 1",
     },
     {
-      path: "/assets/backgrounds/home/background2.jpg",
+      path: background2,
       caption: "Community Iron Farm, Spooncraft Season 1",
     },
     {
-      path: "/assets/backgrounds/home/background3.jpg",
+      path: background3,
       caption: "Spawn, Spooncraft Season 2",
     },
     {
-      path: "/assets/backgrounds/home/background4.jpg",
+      path: background4,
       caption: "The Oasis, Spooncraft Season 2",
     },
     {
-      path: "/assets/backgrounds/home/background5.jpg",
+      path: background5,
       caption: "Sandcastle Competition, Spooncraft Season 2",
     },
     {
-      path: "/assets/backgrounds/home/background6.jpg",
+      path: background6,
       caption: "Town Solar, Spooncraft Season 3",
     },
     {
-      path: "/assets/backgrounds/home/background7.jpg",
+      path: background7,
       caption: "LycanX & Chips_4814's Starter Base, Spooncraft Season 3",
     },
     {
-      path: "/assets/backgrounds/home/background8.jpg",
+      path: background8,
       caption: "Shopping District, Spooncraft Season 3",
     },
     {
-      path: "/assets/backgrounds/home/background9.jpg",
+      path: background9,
       caption: "PvP Arena, Spooncraft Season 3",
     },
     {
-      path: "/assets/backgrounds/home/background10.jpg",
+      path: background10,
       caption: "Museum, Spooncraft Season 4",
     },
     {
-      path: "/assets/backgrounds/home/background11.jpg",
+      path: background11,
       caption: "Actoria, Spooncraft Season 4",
     },
     {
-      path: "/assets/backgrounds/home/background12.jpg",
+      path: background12,
       caption: "Sarah's Base, Spooncraft Season 4",
     },
     {
-      path: "/assets/backgrounds/home/background13.jpg",
+      path: background13,
       caption: "Spawn, Spooncraft Season 4",
     },
     {
-      path: "/assets/backgrounds/home/background14.jpg",
+      path: background14,
       caption: "A preserved site of Spooncraft history, Spooncraft Season 2",
     },
     {
-      path: "/assets/backgrounds/home/background15.jpg",
+      path: background15,
       caption: "Mumbolympics, Spooncraft Season 2",
     },
     {
-      path: "/assets/backgrounds/home/background16.jpg",
+      path: background16,
       caption: "Spawn, Spooncraft Season 3",
     },
     {
-      path: "/assets/backgrounds/home/background17.jpg",
+      path: background17,
       caption: "Cube inc, Spooncraft Season 3",
     },
     {
-      path: "/assets/backgrounds/home/background18.jpg",
+      path: background18,
       caption: "The City of Endion, Spooncraft Season 3",
     },
   ];
@@ -102,13 +122,18 @@ export default function Background() {
   const [background] = useState(() => {
     return backgrounds[Math.floor(Math.random() * backgrounds.length)];
   });
+
   const [homeBackgroundIndex, setHomeBackgroundIndex] = useState(() => {
+    return Math.floor(Math.random() * homeBackgrounds.length);
+  });
+  const [nextHomeBackgroundIndex, setNextHomeBackgroundIndex] = useState(() => {
     return Math.floor(Math.random() * homeBackgrounds.length);
   });
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setHomeBackgroundIndex(
+      setHomeBackgroundIndex(nextHomeBackgroundIndex);
+      setNextHomeBackgroundIndex(
         Math.floor(Math.random() * homeBackgrounds.length),
       );
     }, 10000);
@@ -129,27 +154,37 @@ export default function Background() {
       ></div>
       <AnimatePresence mode="popLayout">
         {currentRoute === "/" && (
-          <motion.div
-            key={homeBackgroundIndex}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed flex size-full flex-col items-center justify-end"
-          >
-            <div
-              style={{
-                backgroundImage: `url(${homeBackgrounds[homeBackgroundIndex].path})`,
-                backgroundPosition: "center",
-                backgroundSize: "cover",
-                backgroundRepeat: "no-repeat",
-              }}
-              className="fixed size-full brightness-50"
+          <>
+            <motion.div
+              key={homeBackgroundIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed flex size-full flex-col items-center justify-end"
+            >
+              <Image
+                src={homeBackgrounds[homeBackgroundIndex].path}
+                alt=""
+                fill
+                sizes="100vw"
+                className="fixed object-cover brightness-50"
+              />
+              <div className="fixed size-full bg-white opacity-20 dark:hidden"></div>
+              <div className="z-0 p-5 text-center font-sans text-lg font-medium text-white opacity-80 text-shadow-md/70 md:ml-56">
+                {homeBackgrounds[homeBackgroundIndex].caption}
+              </div>
+            </motion.div>
+
+            {/* preload next background so transition is smooth */}
+            <Image
+              src={homeBackgrounds[nextHomeBackgroundIndex].path}
+              alt=""
+              fill
+              sizes="100vw"
+              className="fixed hidden object-cover"
+              priority
             />
-            <div className="fixed size-full bg-white opacity-20 dark:hidden"></div>
-            <div className="z-0 p-5 text-center font-sans text-lg font-medium text-white opacity-80 text-shadow-md/70 md:ml-56">
-              {homeBackgrounds[homeBackgroundIndex].caption}
-            </div>
-          </motion.div>
+          </>
         )}
       </AnimatePresence>
     </div>
