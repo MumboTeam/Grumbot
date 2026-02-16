@@ -27,15 +27,15 @@ export default function Background() {
   const homeBackgrounds = [
     {
       path: "/assets/backgrounds/home/background1.jpg",
-      caption: "Spawn, Spooncraft Season 2",
-    },
-    {
-      path: "/assets/backgrounds/home/background2.jpg",
       caption: "Sporkville, Spooncraft Season 1",
     },
     {
-      path: "/assets/backgrounds/home/background3.jpg",
+      path: "/assets/backgrounds/home/background2.jpg",
       caption: "Community Iron Farm, Spooncraft Season 1",
+    },
+    {
+      path: "/assets/backgrounds/home/background3.jpg",
+      caption: "Spawn, Spooncraft Season 2",
     },
     {
       path: "/assets/backgrounds/home/background4.jpg",
@@ -77,6 +77,26 @@ export default function Background() {
       path: "/assets/backgrounds/home/background13.jpg",
       caption: "Spawn, Spooncraft Season 4",
     },
+    {
+      path: "/assets/backgrounds/home/background14.jpg",
+      caption: "A preserved site of Spooncraft history, Spooncraft Season 2",
+    },
+    {
+      path: "/assets/backgrounds/home/background15.jpg",
+      caption: "Mumbolympics, Spooncraft Season 2",
+    },
+    {
+      path: "/assets/backgrounds/home/background16.jpg",
+      caption: "Spawn, Spooncraft Season 3",
+    },
+    {
+      path: "/assets/backgrounds/home/background17.jpg",
+      caption: "Cube inc, Spooncraft Season 3",
+    },
+    {
+      path: "/assets/backgrounds/home/background18.jpg",
+      caption: "The City of Endion, Spooncraft Season 3",
+    },
   ];
 
   const [background] = useState(() => {
@@ -91,7 +111,7 @@ export default function Background() {
       setHomeBackgroundIndex(
         Math.floor(Math.random() * homeBackgrounds.length),
       );
-    }, 5000);
+    }, 10000);
 
     return () => clearInterval(interval);
   });
@@ -114,15 +134,19 @@ export default function Background() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            style={{
-              backgroundImage: `url(${homeBackgrounds[homeBackgroundIndex].path})`,
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
-              filter: "brightness(70%)",
-            }}
-            className="fixed flex size-full flex-col items-center justify-end pb-5 md:pl-56"
+            className="fixed flex size-full flex-col items-center justify-end"
           >
-            <div className="font-sans text-lg font-medium text-white text-shadow-md/70">
+            <div
+              style={{
+                backgroundImage: `url(${homeBackgrounds[homeBackgroundIndex].path})`,
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+                backgroundRepeat: "no-repeat",
+              }}
+              className="fixed size-full brightness-50"
+            />
+            <div className="fixed size-full bg-white opacity-20 dark:hidden"></div>
+            <div className="z-0 p-5 text-center font-sans text-lg font-medium text-white opacity-80 text-shadow-md/70 md:ml-56">
               {homeBackgrounds[homeBackgroundIndex].caption}
             </div>
           </motion.div>

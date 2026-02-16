@@ -4,7 +4,7 @@ export default function Home() {
       <div className="w-64 drop-shadow-xl drop-shadow-black/50">
         <img src="/assets/grumbot.png" alt="Grumbot logo" />
       </div>
-      <div className="flex flex-col text-center text-white">
+      <div className="m-5 flex flex-col text-center text-white">
         <h1 className="text-7xl font-bold text-shadow-black text-shadow-header">
           Grumbot
         </h1>
