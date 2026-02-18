@@ -107,6 +107,18 @@ export default (sequelize: Sequelize) => {
 
       try {
         if (hasBothIds) {
+          // If bedrockId changed, we need to delete the old record since it's the primary key
+          if (instance.changed("bedrockId")) {
+            const oldBedrockId = instance.previous("bedrockId");
+            if (oldBedrockId) {
+              await LinkedPlayer.destroy({
+                where: {
+                  bedrockId: Buffer.from(oldBedrockId.padStart(32, "0"), "hex"),
+                },
+              });
+            }
+          }
+
           await LinkedPlayer.upsert({
             bedrockId: Buffer.from(
               instance.bedrockId!.padStart(32, "0"),
@@ -119,7 +131,7 @@ export default (sequelize: Sequelize) => {
             javaUsername: instance.javaUsername || "",
           });
         } else {
-          // Check if we need to delete (if previously existed)
+          // check if either ID changed, and if so, try to find the "valid pair"
           const oldBedrockId = instance.changed("bedrockId")
             ? instance.previous("bedrockId")
             : instance.bedrockId;
@@ -127,6 +139,7 @@ export default (sequelize: Sequelize) => {
             ? instance.previous("javaId")
             : instance.javaId;
 
+          // delete if we had a valid pair before
           if (oldBedrockId && oldJavaId) {
             await LinkedPlayer.destroy({
               where: {

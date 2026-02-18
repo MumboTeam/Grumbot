@@ -1,0 +1,86 @@
+import {
+  SlashCommandBuilder,
+  ChatInputCommandInteraction,
+  GuildMember,
+  PermissionFlagsBits,
+  EmbedBuilder,
+  MessageFlags,
+} from "discord.js";
+import db from "../../models/index.js";
+import config from "../../config.js";
+import { validatePermissions } from "../../services/accessControl.js";
+import { CUSTOM_ISSUE } from "../../templates/errors.js";
+const { Member } = db;
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName("unlinkminecraft")
+    .setDescription("Unlink minecraft accounts from a user")
+    .addUserOption((option) =>
+      option
+        .setName("user")
+        .setDescription("The user to unlink minecraft accounts from")
+        .setRequired(true),
+    )
+    .addStringOption((option) =>
+      option
+        .setName("type")
+        .setDescription("The type of minecraft account to unlink")
+        .addChoices(
+          { name: "bedrock", value: "bedrock" },
+          { name: "java", value: "java" },
+        )
+        .setRequired(true),
+    )
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
+  async execute(interaction: ChatInputCommandInteraction) {
+    const targetUser = interaction.options.getMember("user") as GuildMember;
+    const type = interaction.options.getString("type") as "bedrock" | "java";
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    const result = await validatePermissions(
+      interaction,
+      ["spooncraftAdmin"],
+      "unlink minecraft accounts",
+    );
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
+    }
+
+    const [member] = await Member.findOrCreate({
+      where: { id: targetUser.id },
+    });
+    if (type === "bedrock") {
+      if (!member.bedrockId) {
+        return await interaction.followUp(
+          CUSTOM_ISSUE(
+            `${targetUser.user.username} doesn't have a linked bedrock account`,
+          ),
+        );
+      }
+      member.bedrockId = null;
+      member.bedrockUsername = null;
+    } else {
+      if (!member.javaId) {
+        return await interaction.followUp(
+          CUSTOM_ISSUE(
+            `${targetUser.user.username} doesn't have a linked java account`,
+          ),
+        );
+      }
+      member.javaId = null;
+      member.javaUsername = null;
+    }
+    await member.save();
+    await interaction.followUp({
+      embeds: [
+        new EmbedBuilder()
+          .setDescription(
+            ` <:succeed:1420296192302121001> Unlinked ${type} account from ${targetUser.user.username}`,
+          )
+          .setColor(parseInt(config.colors.success)),
+      ],
+    });
+  },
+};
