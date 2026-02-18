@@ -16,8 +16,9 @@ export default {
     .addUserOption((option) =>
       option
         .setName("user")
-        .setDescription("The user whose rank to show (Default=self)")
+        .setDescription("The user whose rank to show (Default=self)"),
     ),
+
   async execute(interaction: ChatInputCommandInteraction) {
     const targetUser =
       (interaction.options.getMember("user") as GuildMember) ??

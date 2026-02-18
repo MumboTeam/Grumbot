@@ -5,10 +5,12 @@ import {
   EmbedBuilder,
   ChatInputCommandInteraction,
   GuildMember,
+  PermissionFlagsBits,
 } from "discord.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
+import { validatePermissions } from "../../services/accessControl.js";
 
 const { Case } = db;
 
@@ -19,14 +21,15 @@ export default {
     .addUserOption((option) =>
       option
         .setName("mod")
-        .setDescription("The mod to view stats for (Default=self)")
+        .setDescription("The mod to view stats for (Default=self)"),
     )
     .addBooleanOption((option) =>
       option
         .setName("ephemeral")
-        .setDescription("Hide the results (Default=false)")
+        .setDescription("Hide the results (Default=false)"),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction: ChatInputCommandInteraction) {
     const targetMod =
@@ -38,6 +41,15 @@ export default {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     } else {
       await interaction.deferReply();
+    }
+
+    const result = await validatePermissions(
+      interaction,
+      ["moderator"],
+      "check modstats",
+    );
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
     }
 
     try {
@@ -102,7 +114,7 @@ export default {
           {
             name: "Total",
             value: (verbals + warns + mutes + bans).toString(),
-          }
+          },
         );
 
       await interaction.followUp({

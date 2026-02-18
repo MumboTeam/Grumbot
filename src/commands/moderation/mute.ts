@@ -4,9 +4,10 @@ import {
   MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
+  PermissionFlagsBits,
 } from "discord.js";
 import { toMillis, fromMillis } from "../../utils/time.js";
-import { checkRoles } from "../../services/moderation.js";
+import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import notebook from "../../notebooks/dcNotebook.js";
@@ -22,21 +23,22 @@ export default {
       option
         .setName("user")
         .setDescription("The user to mute")
-        .setRequired(true)
+        .setRequired(true),
     )
     .addStringOption((option) =>
       option
         .setName("duration")
         .setDescription("The duration of the mute. Ex: 5m, 3h, 1d")
-        .setRequired(true)
+        .setRequired(true),
     )
     .addStringOption((option) =>
       option
         .setName("reason")
         .setDescription("The reason for the mute")
-        .setRequired(true)
+        .setRequired(true),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -45,7 +47,12 @@ export default {
     const reason = interaction.options.getString("reason", true);
 
     try {
-      const result = await checkRoles(interaction, targetUser, "mute");
+      const result = await validatePermissions(
+        interaction,
+        ["moderator"],
+        "mute",
+        targetUser,
+      );
       if (!result.ok) {
         return await interaction.followUp(result.reply);
       }
@@ -72,7 +79,7 @@ export default {
         targetUser.id,
         "Mute",
         reason,
-        fromMillis(duration)
+        fromMillis(duration),
       );
 
       await Case.create({
@@ -91,15 +98,15 @@ export default {
         .setDescription(
           `<:succeed:1420296192302121001> ***${
             targetUser.username
-          } was muted*** | ${reason ?? "No reason provided"}`
+          } was muted*** | ${reason ?? "No reason provided"}`,
         );
 
       const dm = new EmbedBuilder()
         .setColor(parseInt(config.colors.alert))
         .setDescription(
           `You were muted in ${interaction.guild!.name} for ${fromMillis(
-            duration
-          )}${reason != null ? ` | ${reason}` : ""}`
+            duration,
+          )}${reason != null ? ` | ${reason}` : ""}`,
         );
 
       // DM the user (if possible)

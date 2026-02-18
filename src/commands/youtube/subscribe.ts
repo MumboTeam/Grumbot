@@ -3,10 +3,13 @@ import {
   MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
+  PermissionFlagsBits,
+  InteractionContextType,
 } from "discord.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { subscribe } from "../../services/youtube.js";
+import { validatePermissions } from "../../services/accessControl.js";
 
 export default {
   data: new SlashCommandBuilder()
@@ -16,11 +19,23 @@ export default {
       option
         .setName("channelid")
         .setDescription("YouTube channel ID to subscribe to")
-        .setRequired(true)
-    ),
+        .setRequired(true),
+    )
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
   async execute(interaction: ChatInputCommandInteraction) {
     const channelId = interaction.options.getString("channelid", true);
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    const result = await validatePermissions(
+      interaction,
+      ["admin"],
+      "subscribe to a youtube channel",
+    );
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
+    }
 
     try {
       await subscribe("subscribe", channelId);
@@ -28,7 +43,7 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***Subscribed to ${channelId}***`
+          `<:succeed:1420296192302121001> ***Subscribed to ${channelId}***`,
         );
       await interaction.followUp({ embeds: [reply] });
     } catch (error) {

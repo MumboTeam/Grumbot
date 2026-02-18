@@ -4,8 +4,9 @@ import {
   MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
+  PermissionFlagsBits,
 } from "discord.js";
-import { checkRoles } from "../../services/moderation.js";
+import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
@@ -20,15 +21,16 @@ export default {
       option
         .setName("user")
         .setDescription("The user to unmute")
-        .setRequired(true)
+        .setRequired(true),
     )
     .addStringOption((option) =>
       option
         .setName("reason")
         .setDescription("The reason for the unmute")
-        .setRequired(true)
+        .setRequired(true),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -36,7 +38,12 @@ export default {
     const reason = interaction.options.getString("reason", true);
 
     try {
-      const result = await checkRoles(interaction, targetUser, "unmute");
+      const result = await validatePermissions(
+        interaction,
+        ["moderator"],
+        "unmute",
+        targetUser,
+      );
       if (!result.ok) {
         return await interaction.followUp(result.reply);
       }
@@ -54,7 +61,7 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was unmuted*** | ${reason}`
+          `<:succeed:1420296192302121001> ***${targetUser.username} was unmuted*** | ${reason}`,
         );
 
       if (interaction.channel?.isSendable()) {

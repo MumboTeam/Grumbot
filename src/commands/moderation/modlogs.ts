@@ -16,6 +16,7 @@ import db from "../../models/index.js";
 import type { CaseInstance } from "../../models/case.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
+import { validatePermissions } from "../../services/accessControl.js";
 
 const { Case } = db;
 
@@ -52,7 +53,7 @@ function formatCaseRow(aCase: CaseInstance) {
 async function fetchLogsAndBuildEmbed(
   memberId: string,
   username: string,
-  page: number = 1
+  page: number = 1,
 ) {
   // Calculate offset based on page number and page size
   const offset = (page - 1) * PAGE_SIZE;
@@ -106,20 +107,21 @@ export default {
       option
         .setName("user")
         .setDescription("The user to view logs for")
-        .setRequired(true)
+        .setRequired(true),
     )
     .addIntegerOption((option) =>
       option
         .setName("page")
         .setDescription("Page number (10 logs per page)")
-        .setMinValue(1)
+        .setMinValue(1),
     )
     .addBooleanOption((option) =>
       option
         .setName("ephemeral")
-        .setDescription("Hide the results (Default=true)")
+        .setDescription("Hide the results (Default=true)"),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction: ChatInputCommandInteraction) {
     const targetUser = interaction.options.getUser("user", true);
@@ -131,6 +133,15 @@ export default {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     } else {
       await interaction.deferReply();
+    }
+
+    const result = await validatePermissions(
+      interaction,
+      ["moderator"],
+      "view modlogs",
+    );
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
     }
 
     try {
@@ -157,7 +168,7 @@ export default {
 
       const actionRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
         previousPage,
-        nextPage
+        nextPage,
       );
 
       // Send the initial response with embed and buttons
@@ -194,7 +205,7 @@ export default {
           const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
             targetUser.id,
             targetUser.username,
-            currentPageState
+            currentPageState,
           );
           await button.update({ embeds: [newEmbed] });
         } else if (button.customId == "nextPageLogs") {
@@ -203,7 +214,7 @@ export default {
           const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
             targetUser.id,
             targetUser.username,
-            currentPageState
+            currentPageState,
           );
           await button.update({ embeds: [newEmbed] });
         }

@@ -22,6 +22,7 @@ export default {
         .setName("minecraft")
         .setDescription("The Minecraft user to search for (Java or Bedrock)"),
     ),
+
   async execute(interaction: ChatInputCommandInteraction) {
     const user = interaction.options.getUser("user");
     const minecraft = interaction.options.getString("minecraft");

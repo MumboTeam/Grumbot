@@ -4,8 +4,9 @@ import {
   MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
+  PermissionFlagsBits,
 } from "discord.js";
-import { checkRoles } from "../../services/moderation.js";
+import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import notebook from "../../notebooks/dcNotebook.js";
@@ -21,22 +22,29 @@ export default {
       option
         .setName("user")
         .setDescription("The user verbaled")
-        .setRequired(true)
+        .setRequired(true),
     )
     .addStringOption((option) =>
       option
         .setName("reason")
         .setDescription("The reason for the verbal")
-        .setRequired(true)
+        .setRequired(true),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
+
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const targetUser = interaction.options.getUser("user", true);
     const reason = interaction.options.getString("reason", true);
 
     try {
-      const result = await checkRoles(interaction, targetUser, "ban");
+      const result = await validatePermissions(
+        interaction,
+        ["moderator"],
+        "verbal",
+        targetUser,
+      );
       if (!result.ok) {
         return await interaction.followUp(result.reply);
       }
@@ -59,7 +67,7 @@ export default {
         targetUser.username,
         targetUser.id,
         "Verbal",
-        reason
+        reason,
       );
 
       await Case.create({
@@ -74,7 +82,7 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***Verbal for ${targetUser.username} logged*** | ${reason}`
+          `<:succeed:1420296192302121001> ***Verbal for ${targetUser.username} logged*** | ${reason}`,
         );
 
       await interaction.followUp({ embeds: [reply], ephemeral: true });

@@ -40,6 +40,7 @@ interface AppConfig {
   permissions: {
     admin: string;
     moderator: string;
+    spooncraftAdmin: string;
     spooncraft: string;
     events: string;
     devIds: string[];

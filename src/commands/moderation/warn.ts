@@ -4,8 +4,9 @@ import {
   MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
+  PermissionFlagsBits,
 } from "discord.js";
-import { checkRoles } from "../../services/moderation.js";
+import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import notebook from "../../notebooks/dcNotebook.js";
@@ -21,15 +22,16 @@ export default {
       option
         .setName("user")
         .setDescription("The user to warn")
-        .setRequired(true)
+        .setRequired(true),
     )
     .addStringOption((option) =>
       option
         .setName("reason")
         .setDescription("The reason for the warn")
-        .setRequired(true)
+        .setRequired(true),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -37,7 +39,12 @@ export default {
     const reason = interaction.options.getString("reason", true);
 
     try {
-      const result = await checkRoles(interaction, targetUser, "warn");
+      const result = await validatePermissions(
+        interaction,
+        ["moderator"],
+        "warn",
+        targetUser,
+      );
       if (!result.ok) {
         return await interaction.followUp(result.reply);
       }
@@ -59,7 +66,7 @@ export default {
         targetUser.username,
         targetUser.id,
         "Warn",
-        reason
+        reason,
       );
 
       await Case.create({
@@ -75,13 +82,13 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was warned*** | ${reason}`
+          `<:succeed:1420296192302121001> ***${targetUser.username} was warned*** | ${reason}`,
         );
 
       const dm = new EmbedBuilder()
         .setColor(parseInt(config.colors.alert))
         .setDescription(
-          `***You were were warned in ${interaction.guild!.name}*** | ${reason}`
+          `***You were were warned in ${interaction.guild!.name}*** | ${reason}`,
         );
 
       // DM the user (if possible)

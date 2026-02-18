@@ -37,6 +37,7 @@ ignoredChannels = [
 [permissions]
 admin = "ROLE_ID_FOR_ADMIN"
 moderator = "ROLE_ID_FOR_MOD"
+spooncraftAdmin = "ROLE_ID_FOR_SPOONCRAFT_ADMIN"
 spooncraft = "ROLE_ID_FOR_SC"
 events = "ROLE_ID_FOR_EVENTS"
 

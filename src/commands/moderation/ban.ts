@@ -4,8 +4,9 @@ import {
   MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
+  PermissionFlagsBits,
 } from "discord.js";
-import { checkRoles } from "../../services/moderation.js";
+import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
 import notebook from "../../notebooks/dcNotebook.js";
@@ -18,15 +19,19 @@ export default {
     .setName("ban")
     .setDescription("Ban a user")
     .addUserOption((option) =>
-      option.setName("user").setDescription("The user to ban").setRequired(true)
+      option
+        .setName("user")
+        .setDescription("The user to ban")
+        .setRequired(true),
     )
     .addStringOption((option) =>
       option
         .setName("reason")
         .setDescription("The reason for the ban")
-        .setRequired(true)
+        .setRequired(true),
     )
-    .setContexts(InteractionContextType.Guild),
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -34,7 +39,12 @@ export default {
     const reason = interaction.options.getString("reason", true);
 
     try {
-      const result = await checkRoles(interaction, targetUser, "ban");
+      const result = await validatePermissions(
+        interaction,
+        ["moderator"],
+        "ban",
+        targetUser,
+      );
       if (!result.ok) {
         return await interaction.followUp(result.reply);
       }
@@ -56,7 +66,7 @@ export default {
         targetUser.username,
         targetUser.id,
         "Ban",
-        reason
+        reason,
       );
 
       await Case.create({
@@ -72,13 +82,13 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was banned*** | ${reason}`
+          `<:succeed:1420296192302121001> ***${targetUser.username} was banned*** | ${reason}`,
         );
 
       const dm = new EmbedBuilder()
         .setColor(parseInt(config.colors.alert))
         .setDescription(
-          `***You were banned from ${interaction.guild!.name}*** | ${reason}`
+          `***You were banned from ${interaction.guild!.name}*** | ${reason}`,
         );
 
       // DM the user (if possible)

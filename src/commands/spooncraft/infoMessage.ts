@@ -15,6 +15,7 @@ import config from "../../config.js";
 
 import fs from "fs";
 import path from "path";
+import { validatePermissions } from "../../services/accessControl.js";
 
 export default {
   data: new SlashCommandBuilder()
@@ -25,6 +26,15 @@ export default {
 
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    const result = await validatePermissions(
+      interaction,
+      ["spooncraftAdmin"],
+      "post info the message",
+    );
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
+    }
 
     const thumbnail = new AttachmentBuilder(
       path.join(process.cwd(), "assets/images/spooncraft.png"),

@@ -7,6 +7,7 @@ import {
 } from "discord.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
+import { validatePermissions } from "../../services/accessControl.js";
 
 const { Member } = db;
 
@@ -27,10 +28,17 @@ export default {
         .setRequired(true),
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
   async execute(interaction: ChatInputCommandInteraction) {
     const targetUser = interaction.options.getMember("user") as GuildMember;
     const amount = interaction.options.getNumber("amount") as number;
     await interaction.deferReply();
+
+    const result = await validatePermissions(interaction, ["admin"], "add xp");
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
+    }
+
     const [member] = await Member.findOrCreate({
       where: { id: targetUser.id },
     });
