@@ -11,7 +11,13 @@ const router = express.Router();
 
 async function saveSubscription(channelId: string, leaseSeconds: number) {
   const expiresAt = new Date(Date.now() + leaseSeconds * 1000);
-  await Subscription.upsert({ channelId, expiresAt });
+  const sub = await Subscription.findByPk(channelId);
+  if (sub) {
+    sub.expiresAt = expiresAt;
+    await sub.save();
+  } else {
+    await Subscription.create({ channelId, expiresAt });
+  }
   console.log(`Saved subscription for ${channelId}, expires at ${expiresAt}`);
 
   scheduleSubscription(channelId, expiresAt);
@@ -25,13 +31,13 @@ export default (client: Client) => {
 
     if (mode == "subscribe") {
       const topic = new URL(
-        decodeURIComponent(req.query["hub.topic"] as string)
+        decodeURIComponent(req.query["hub.topic"] as string),
       );
       const channelId = topic.searchParams.get("channel_id");
       if (channelId) {
         saveSubscription(
           channelId,
-          parseInt(req.query["hub.lease_seconds"] as string)
+          parseInt(req.query["hub.lease_seconds"] as string),
         );
       }
     }
@@ -71,14 +77,14 @@ export default (client: Client) => {
       if (!isNewUpload) {
         console.log(
           `Skipping metadata update for ${entry.title} (updated ${Math.round(
-            timeDiff / 1000
-          )}s later)`
+            timeDiff / 1000,
+          )}s later)`,
         );
         return res.sendStatus(204);
       }
 
       const channel = (await client.channels.fetch(
-        config.youtube.videoAlertChannelId
+        config.youtube.videoAlertChannelId,
       )) as TextChannel;
       channel.send(
         formatPlaceholders(config.youtube.videoAnnouncementMessage, {
@@ -88,7 +94,7 @@ export default (client: Client) => {
               : "",
           channel: channelName,
           link: link,
-        })
+        }),
       );
 
       res.sendStatus(200);

@@ -10,6 +10,9 @@ import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { subscribe } from "../../services/youtube.js";
 import { validatePermissions } from "../../services/accessControl.js";
+import db from "../../models/index.js";
+
+const { Subscription } = db;
 
 export default {
   data: new SlashCommandBuilder()
@@ -21,11 +24,15 @@ export default {
         .setDescription("YouTube channel ID to subscribe to")
         .setRequired(true),
     )
+    .addStringOption((option) =>
+      option.setName("name").setDescription("Channel name").setRequired(false),
+    )
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction: ChatInputCommandInteraction) {
     const channelId = interaction.options.getString("channelid", true);
+    const channelName = interaction.options.getString("name");
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const result = await validatePermissions(
@@ -39,6 +46,20 @@ export default {
 
     try {
       await subscribe("subscribe", channelId);
+
+      if (channelName) {
+        const sub = await Subscription.findByPk(channelId);
+        if (sub) {
+          sub.channelName = channelName;
+          await sub.save();
+        } else {
+          await Subscription.create({
+            channelId,
+            channelName,
+            expiresAt: new Date(0),
+          });
+        }
+      }
 
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))

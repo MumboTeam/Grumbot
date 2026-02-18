@@ -1,14 +1,20 @@
 import { Sequelize, DataTypes, Model, Optional } from "sequelize";
 
 export interface SubscriptionAttributes {
-    channelId: string;
-    expiresAt: Date;
+  channelId: string;
+  channelName?: string;
+  expiresAt: Date;
 }
 
-type SubscriptionCreationAttributes = Optional<SubscriptionAttributes, "expiresAt">
+type SubscriptionCreationAttributes = Optional<
+  SubscriptionAttributes,
+  "expiresAt"
+>;
 
-// define class/interface merge
-export interface SubscriptionInstance extends Model<SubscriptionAttributes, SubscriptionCreationAttributes>, SubscriptionAttributes {}
+export interface SubscriptionInstance
+  extends
+    Model<SubscriptionAttributes, SubscriptionCreationAttributes>,
+    SubscriptionAttributes {}
 
 export default (sequelize: Sequelize) => {
   const Subscription = sequelize.define<SubscriptionInstance>(
@@ -23,10 +29,14 @@ export default (sequelize: Sequelize) => {
         type: DataTypes.DATE,
         allowNull: false,
       },
+      channelName: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
     },
     {
       timestamps: false,
-    }
+    },
   );
   return Subscription;
 };
