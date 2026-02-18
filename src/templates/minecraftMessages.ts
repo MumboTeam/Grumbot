@@ -50,7 +50,7 @@ export const getMemberNotInServerMessage = () => {
   });
 };
 
-export const getSpooncraftLevelMessage = () => {
+export const getLevelMessage = () => {
   return JSON.stringify({
     text: "You are not a high enough level to join this server. Keep chatting!",
     color: "red",

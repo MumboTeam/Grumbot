@@ -5,16 +5,17 @@ import config from "../../../config.js";
 import { fromMillis } from "../../../utils/time.js";
 import {
   getBanMessage,
+  getLevelMessage,
   getMemberNotInServerMessage,
   getNotWhitelistedMessage,
-  getSpooncraftLevelMessage,
 } from "../../../templates/minecraftMessages.js";
+import { levelForXp } from "../../../xp/index.js";
 
 const { Case, Member, McCode } = db;
 
 export const checkWhitelist = async (req: Request, res: Response) => {
   try {
-    const { uuid, name, spooncraft } = req.body;
+    const { uuid, name, spooncraft, level } = req.body;
 
     if (!uuid) {
       return res.status(400).json({ error: "uuid is required" });
@@ -103,7 +104,15 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       if (spooncraft && !member.spooncraft) {
         return res.status(200).json({
           allowed: false,
-          kickMessage: getSpooncraftLevelMessage(),
+          kickMessage: getLevelMessage(),
+        });
+      }
+
+      // Level Check
+      if (level && levelForXp(member.xp || 0) < level) {
+        return res.status(200).json({
+          allowed: false,
+          kickMessage: getLevelMessage(),
         });
       }
 
