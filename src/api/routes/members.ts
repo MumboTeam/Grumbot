@@ -6,7 +6,7 @@ import { requireSession, loadSession } from "../middleware/auth.js";
 import { getMemberPermissions } from "../../utils/permissions.js";
 import { Op, WhereOptions } from "sequelize";
 import config from "../../config.js";
-import { levelForXp } from "../../xp/index.js";
+import { levelForXp, xpForLevel } from "../../xp/index.js";
 import { CaseAttributes, CaseInstance } from "../../models/case.js";
 
 const { Member, Case } = db;
@@ -72,6 +72,9 @@ export default (client: Client) => {
           searchQuery === ""
             ? {
                 inServer: true,
+                xp: {
+                  [Op.gte]: xpForLevel(5),
+                },
               }
             : {
                 [Op.or]: {
