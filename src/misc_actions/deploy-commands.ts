@@ -29,7 +29,7 @@ const commandFolders = fs.readdirSync(foldersPath);
       .filter(
         (file) =>
           file.endsWith(".js") ||
-          (file.endsWith(".ts") && !file.endsWith(".d.ts"))
+          (file.endsWith(".ts") && !file.endsWith(".d.ts")),
       );
 
     for (const file of commandFiles) {
@@ -41,7 +41,7 @@ const commandFolders = fs.readdirSync(foldersPath);
         commands.push(command.data.toJSON());
       } else {
         console.log(
-          `[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`
+          `[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`,
         );
       }
     }
@@ -54,7 +54,7 @@ const commandFolders = fs.readdirSync(foldersPath);
 
     const data = (await rest.put(
       Routes.applicationGuildCommands(config.secrets.clientId, config.guildId),
-      { body: commands }
+      { body: commands },
     )) as unknown[];
 
     console.log(`Successfully reloaded ${data.length} commands.`);

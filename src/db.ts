@@ -9,7 +9,11 @@ const sequelize = new Sequelize(
     host: config.secrets.db_host,
     dialect: config.secrets.db_dialect,
     logging: false,
-  }
+    define: {
+      charset: "utf8mb4",
+      collate: "utf8mb4_unicode_ci",
+    },
+  },
 );
 
 export default sequelize;
