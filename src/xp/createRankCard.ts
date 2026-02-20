@@ -38,7 +38,7 @@ async function drawSegmentedText(
   segments: Segment[],
   startX: number,
   startY: number,
-  baseFontSize: number
+  baseFontSize: number,
 ) {
   let currentX = startX;
 
@@ -89,7 +89,7 @@ async function drawSegmentedText(
               // Fallback: If image fails to load, draw the emoji as text
               ctx.font = `${emojiSize}px League Spartan`;
               ctx.fillText(content, drawX, drawY);
-            })
+            }),
         );
 
         currentX += emojiSize;
@@ -143,7 +143,7 @@ function segmentStringForCanvas(inputString: string) {
 
 async function randomBackground(
   ctx: CanvasRenderingContext2D,
-  roleColor: string
+  roleColor: string,
 ) {
   const backgrounds = [
     { name: "grid", path: "./assets/images/grid.png" },
@@ -187,14 +187,14 @@ export async function createRankCard(member: GuildMember, xp: number) {
   const barWidth = 675;
   const barHeight = 35;
   const percent = (xp - currentLevelXp) / (nextLevelXp - currentLevelXp);
-  // const percent = 0.9;
 
-  const roleColor = `#${member.displayColor.toString(16)}`;
+  const roleColor =
+    member.displayColor === 0
+      ? "#E45655"
+      : `#${member.displayColor.toString(16)}`;
   let barGradient = null;
   // Check if they have a gradient role:
   const memberHighestRole = member.roles.highest;
-  // Check if they have a gradient role:
-  // Using explicit cast or check if your custom property exists. Assuming extensions are not on standard type.
   const roleColors = (
     memberHighestRole as unknown as {
       colors?: { primaryColor: string; secondaryColor: string };
@@ -241,7 +241,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     ctx.fillText(
       `${Math.round(percent * 100)}%`,
       barX + barWidth * percent - 5,
-      barY + 8
+      barY + 8,
     );
   } else {
     ctx.textAlign = "left";
@@ -249,7 +249,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     ctx.fillText(
       `${Math.round(percent * 100)}%`,
       barX + barWidth * percent + 5,
-      barY + 8
+      barY + 8,
     );
   }
   // 1. Username
@@ -261,7 +261,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     segmentStringForCanvas(ellipsise(member.displayName, 15)),
     265 - 3,
     60 - 3,
-    60
+    60,
   );
 
   ctx.font = "21px League Spartan";
@@ -293,13 +293,13 @@ export async function createRankCard(member: GuildMember, xp: number) {
 
   // Calculate width to place the current XP next to it
   const totalXpWidth = ctx.measureText(
-    ` / ${nextLevelXp - currentLevelXp} XP`
+    ` / ${nextLevelXp - currentLevelXp} XP`,
   ).width;
   ctx.fillStyle = "#000000";
   ctx.fillText(
     (xp - currentLevelXp).toString(),
     width - 60 - totalXpWidth,
-    175 - 1
+    175 - 1,
   );
 
   // 5. Messages left
@@ -316,7 +316,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
       ? `${minMessages} messages to go!`
       : `${minMessages} - ${maxMessages} messages to go!`,
     265,
-    230 - 1
+    230 - 1,
   );
 
   // 6. Total XP
@@ -331,7 +331,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     const avatarY = 60;
 
     const avatarImage = await loadImage(
-      member.displayAvatarURL({ extension: "png" })
+      member.displayAvatarURL({ extension: "png" }),
     );
 
     ctx.save();
@@ -342,7 +342,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
       avatarSize / 2,
       0,
       Math.PI * 2,
-      true
+      true,
     );
     ctx.closePath();
     ctx.clip();

@@ -49,7 +49,7 @@ export default (sequelize: Sequelize) => {
       displayname: { type: DataTypes.STRING },
       nickname: { type: DataTypes.STRING },
       avatar: { type: DataTypes.STRING },
-      color: { type: DataTypes.INTEGER, defaultValue: parseInt("0x50545a") },
+      color: { type: DataTypes.INTEGER },
       xp: { type: DataTypes.INTEGER, defaultValue: 0 },
       inServer: { type: DataTypes.BOOLEAN, defaultValue: true },
       javaId: { type: DataTypes.STRING },
