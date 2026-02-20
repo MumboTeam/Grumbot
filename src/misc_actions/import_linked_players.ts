@@ -70,7 +70,7 @@ async function run(): Promise<void> {
 
     // Load and Sort Data
     const rawFile = fs.readFileSync(
-      path.join(process.cwd(), "import data/linked players - truncated.json"),
+      path.join(process.cwd(), "import data/linked players.json"),
       "utf8",
     );
     const processedFile = rawFile
