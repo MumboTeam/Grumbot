@@ -1,8 +1,8 @@
 "use client";
 
 import useSWR from "swr";
-import { MemberInfo } from "../../../../../src/api/routes/members";
-import { CaseInstance } from "../../../../../src/models/case";
+import type { MemberInfo } from "../../../../../src/api/routes/members";
+import type { CaseInstance } from "../../../../../src/models/case";
 import { use, useEffect, useState } from "react";
 import BackButton from "@/app/components/BackButton";
 import useUser from "@/app/hooks/useUser";
@@ -13,6 +13,29 @@ import MinecraftHead from "@/app/components/MinecraftHead";
 
 function toHexColor(color: number) {
   return `#${color.toString(16).padStart(6, "0")}`;
+}
+
+function fromMillis(millis: number): string {
+  if (millis <= 0) {
+    return "0 seconds";
+  }
+
+  const days = Math.floor(millis / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((millis % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((millis % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((millis % (1000 * 60)) / 1000);
+
+  const parts: string[] = [];
+
+  if (days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+  if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
+  if (minutes > 0)
+    parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+  if (seconds > 0 || parts.length === 0) {
+    parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
+  }
+
+  return parts.join(" ");
 }
 
 function roleStyle(colors: RoleColors) {
@@ -106,8 +129,17 @@ const Modlogs = ({
                   </span>
                 </div>
                 <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
-                  <span className="text-sm">
-                    {infraction.reason ? infraction.reason : "No reason given."}
+                  <span>
+                    {infraction.length && (
+                      <span className="text-sm font-bold capitalize opacity-70">
+                        {fromMillis(infraction.length) + " - "}
+                      </span>
+                    )}
+                    <span className="text-sm">
+                      {infraction.reason
+                        ? infraction.reason
+                        : "No reason given."}
+                    </span>
                   </span>
                   {infraction.moderator && (
                     <Link
