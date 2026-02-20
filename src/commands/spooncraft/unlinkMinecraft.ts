@@ -35,7 +35,7 @@ export default {
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction: ChatInputCommandInteraction) {
-    const targetUser = interaction.options.getMember("user") as GuildMember;
+    const targetUser = interaction.options.getUser("user", true);
     const type = interaction.options.getString("type") as "bedrock" | "java";
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -55,7 +55,7 @@ export default {
       if (!member.bedrockId) {
         return await interaction.followUp(
           CUSTOM_ISSUE(
-            `${targetUser.user.username} doesn't have a linked bedrock account`,
+            `${targetUser.username} doesn't have a linked bedrock account`,
           ),
         );
       }
@@ -65,7 +65,7 @@ export default {
       if (!member.javaId) {
         return await interaction.followUp(
           CUSTOM_ISSUE(
-            `${targetUser.user.username} doesn't have a linked java account`,
+            `${targetUser.username} doesn't have a linked java account`,
           ),
         );
       }
@@ -77,7 +77,7 @@ export default {
       embeds: [
         new EmbedBuilder()
           .setDescription(
-            ` <:succeed:1420296192302121001> Unlinked ${type} account from ${targetUser.user.username}`,
+            ` <:succeed:1420296192302121001> Unlinked ${type} account from ${targetUser.username}`,
           )
           .setColor(parseInt(config.colors.success)),
       ],
