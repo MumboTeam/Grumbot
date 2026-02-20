@@ -1,35 +1,80 @@
+import fs from "node:fs";
+import path from "node:path";
 import db from "../models/index.js";
-import fs from "fs";
-import path from "path";
 
 const { sequelize, Member, Case } = db;
 
-let logs = [];
-try {
-  const raw = fs.readFileSync(
-    path.join(process.cwd(), "import data/modlogs.json"),
-    "utf8",
-  );
-  logs = JSON.parse(raw).logs;
+interface ModlogUser {
+  id: string;
+  username: string;
+  avatarURL: string | null;
+}
 
-  (async () => {
+interface ModlogEntry {
+  user: ModlogUser;
+  mod: ModlogUser;
+  caseNum: number;
+  type: "Verbal" | "Warn" | "Mute" | "Unmute" | "Kick" | "Ban" | "Unban";
+  limit: number | null;
+  reason: string;
+  createdAt: string;
+}
+
+interface ModlogData {
+  logs: ModlogEntry[];
+}
+
+// Helpers
+const memberCache = new Set<string>();
+
+async function resolveMember(user: ModlogUser): Promise<void> {
+  if (!user || !user.id) return;
+  if (memberCache.has(user.id)) return;
+
+  const member = await Member.findByPk(user.id, { attributes: ["id"] });
+  if (!member) {
+    await Member.create({
+      id: user.id,
+      username: user.username,
+      avatar: user.avatarURL,
+    });
+  }
+
+  memberCache.add(user.id);
+}
+
+async function run() {
+  console.log("Starting Import...");
+
+  try {
     await sequelize.authenticate();
-    await sequelize.sync({ force: true });
+    await sequelize.sync();
+
+    const jsonPath = path.resolve(process.cwd(), "import data/modlogs.json");
+    if (!fs.existsSync(jsonPath)) {
+      console.log(`modlogs.json not found at ${jsonPath}, skipping.`);
+      return;
+    }
+
+    console.log(`Reading file: ${jsonPath}`);
+    const rawData = fs.readFileSync(jsonPath, "utf-8");
+    const data: ModlogData = JSON.parse(rawData);
+
+    const logs = data.logs || [];
+    console.log(`Found ${logs.length} cases to process.`);
+
+    let addedCount = 0;
+    let skippedDuplicateCount = 0;
 
     for (const log of logs) {
-      if (!(await Member.findByPk(log.user.id))) {
-        await Member.create({
-          id: log.user.id,
-          username: log.user.username,
-          avatar: log.user.avatarURL,
-        });
-      }
-      if (!(await Member.findByPk(log.mod.id))) {
-        await Member.create({
-          id: log.mod.id,
-          username: log.mod.username,
-          avatar: log.mod.avatarURL,
-        });
+      await resolveMember(log.user);
+      await resolveMember(log.mod);
+
+      // Duplicate Check
+      const existing = await Case.findByPk(log.caseNum);
+      if (existing) {
+        skippedDuplicateCount++;
+        continue;
       }
 
       await Case.create({
@@ -37,17 +82,24 @@ try {
         memberId: log.user.id,
         moderatorId: log.mod.id,
         action: log.type,
-        length: log.limit ? log.limit * 60000 : undefined, //Convert minutes to millis
+        length: log.limit ? log.limit * 60000 : undefined, // Convert minutes to millis
         reason: log.reason,
         context: "Discord",
         createdAt: new Date(log.createdAt + " GMT+0100"),
       });
+
+      addedCount++;
+      process.stdout.write(`\rProcessed: ${addedCount}`);
     }
-    process.exit(0);
-  })().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
-} catch (e) {
-  console.log("modlogs.json not found, skipping.", e);
+
+    console.log("\nImport Finished.");
+    console.log(`Added: ${addedCount}`);
+    console.log(`Skipped (Duplicate): ${skippedDuplicateCount}`);
+  } catch (error) {
+    console.error("Error:", error);
+  } finally {
+    await sequelize.close();
+  }
 }
+
+run();
