@@ -1,7 +1,4 @@
-import {
-  Events,
-  Message,
-} from "discord.js";
+import { Events, Message } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 import * as xp from "../xp/index.js";

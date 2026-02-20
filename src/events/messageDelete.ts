@@ -1,9 +1,4 @@
-import {
-  Events,
-  EmbedBuilder,
-  Message,
-  PartialMessage,
-} from "discord.js";
+import { Events, EmbedBuilder, Message, PartialMessage } from "discord.js";
 import config from "../config.js";
 
 export default {
@@ -29,17 +24,45 @@ export default {
 
     if (!author) return;
 
+    let description = `**Message sent by <@${author.id}> deleted in** <#${message.channelId}>\n${message.content}`;
+
     const log = new EmbedBuilder()
       .setColor(parseInt(config.colors.alert))
       .setAuthor({
         name: author.user.username,
         iconURL: author.avatarURL() ?? author.user.avatarURL() ?? undefined,
-      })
-      .setDescription(
-        `**Message sent by <@${author.id}> deleted in** <#${message.channelId}>\n${message.content}`
+      });
+
+    const embeds: EmbedBuilder[] = [log];
+
+    if (message.attachments.size > 0) {
+      const images = Array.from(
+        message.attachments
+          .filter((a) => a.contentType?.startsWith("image/"))
+          .values(),
       );
 
+      if (images.length > 0) {
+        log.setImage(images[0].proxyURL);
+
+        for (let i = 1; i < images.length && i < 10; i++) {
+          embeds.push(
+            new EmbedBuilder()
+              .setColor(parseInt(config.colors.alert))
+              .setImage(images[i].proxyURL),
+          );
+        }
+      }
+
+      const attachmentUrls = message.attachments
+        .map((a) => a.proxyURL)
+        .join("\n");
+      description += `\n\n**Attachments:**\n${attachmentUrls}`;
+    }
+
+    log.setDescription(description);
+
     const channel = client.channels.cache.get(config.logChannelId);
-    if (channel && channel.isSendable()) await channel.send({ embeds: [log] });
+    if (channel && channel.isSendable()) await channel.send({ embeds });
   },
 };
