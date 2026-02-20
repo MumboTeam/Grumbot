@@ -28,7 +28,7 @@ interface ModlogData {
 const memberCache = new Set<string>();
 
 async function resolveMember(user: ModlogUser): Promise<void> {
-  if (!user || !user.id) return;
+  if (!user || !user.id || user.id.trim() === "") return;
   if (memberCache.has(user.id)) return;
 
   const member = await Member.findByPk(user.id, { attributes: ["id"] });
@@ -74,22 +74,30 @@ async function run() {
       const existing = await Case.findByPk(log.caseNum);
       if (existing) {
         skippedDuplicateCount++;
-        continue;
+      } else {
+        await Case.create({
+          id: log.caseNum,
+          memberId: log.user.id,
+          moderatorId:
+            log.mod.id && log.mod.id.trim() !== "" ? log.mod.id : null,
+          action: log.type.replace(" [Auto]", "") as
+            | "Verbal"
+            | "Warn"
+            | "Mute"
+            | "Unmute"
+            | "Kick"
+            | "Ban"
+            | "Unban",
+          length: log.limit ? log.limit * 60000 : undefined, // Convert minutes to millis
+          reason: log.reason,
+          context: "Discord",
+          createdAt: new Date(log.createdAt + " GMT+0100"),
+        });
+        addedCount++;
       }
-
-      await Case.create({
-        id: log.caseNum,
-        memberId: log.user.id,
-        moderatorId: log.mod.id,
-        action: log.type,
-        length: log.limit ? log.limit * 60000 : undefined, // Convert minutes to millis
-        reason: log.reason,
-        context: "Discord",
-        createdAt: new Date(log.createdAt + " GMT+0100"),
-      });
-
-      addedCount++;
-      process.stdout.write(`\rProcessed: ${addedCount}`);
+      process.stdout.write(
+        `\rProcessed: ${addedCount + skippedDuplicateCount}`,
+      );
     }
 
     console.log("\nImport Finished.");
