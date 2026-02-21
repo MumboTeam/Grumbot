@@ -74,7 +74,7 @@ export default {
           (field): field is { name: string; value: string } =>
             field.value !== "`null`" &&
             field.value !== "`undefined`" &&
-            field.value !== "",
+            field.value !== "``",
         ),
       )
       .setThumbnail(

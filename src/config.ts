@@ -17,6 +17,7 @@ interface AppConfig {
     SpooncraftPlayerRole: string;
     spooncraftNotificationsRole: string;
     spooncraftEventsRole: string;
+    spooncraftJoinMessageChannel: string;
   };
   colors: {
     primary: string;

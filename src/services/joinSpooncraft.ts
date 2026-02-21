@@ -1,9 +1,43 @@
-import { GuildMember } from "discord.js";
+import { EmbedBuilder, GuildMember } from "discord.js";
 import db from "../models/index.js";
 import { Op } from "sequelize";
 import config from "../config.js";
 
 const { Case, Member } = db;
+
+async function announceSpooncraft(member: GuildMember) {
+  const memberData = await Member.findOne({ where: { id: member.id } });
+  if (!memberData) return;
+
+  const embed = new EmbedBuilder()
+    .setColor(parseInt(config.colors.primary))
+    .setTitle("New Spooncraft Player")
+    .setDescription(`<@${member.id}> just joined Spooncraft!`)
+    .addFields(
+      [
+        {
+          name: "Minecraft: Java Edition IGN:",
+          value: `\`${memberData.javaUsername}\``,
+        },
+        {
+          name: "Minecraft: Bedrock Edition IGN:",
+          value: `\`${memberData.bedrockUsername}\``,
+        },
+      ].filter(
+        (field): field is { name: string; value: string } =>
+          field.value !== "`null`" &&
+          field.value !== "`undefined`" &&
+          field.value !== "``",
+      ),
+    );
+
+  const channel = member.guild.channels.cache.get(
+    config.minecraft.spooncraftJoinMessageChannel,
+  );
+  if (channel && channel.isTextBased()) {
+    await channel.send({ embeds: [embed] });
+  }
+}
 
 export async function grantSpooncraftRole(member: GuildMember) {
   const latestBan = await Case.findOne({
@@ -25,7 +59,7 @@ export async function grantSpooncraftRole(member: GuildMember) {
 
   // Load the member from DB to get current flags
   const memberData = await Member.findOne({ where: { id: member.id } });
-  if (!memberData) return; // I sure hope this already exists... stupid typescript
+  if (!memberData) return; // I sure hope this already exists 💀 stupid typescript
 
   const updates: Record<string, boolean> = {};
 
@@ -46,6 +80,7 @@ export async function grantSpooncraftRole(member: GuildMember) {
         }
       }
       updates[flagName] = true;
+      announceSpooncraft(member);
     } else if (flag === true) {
       if (roleId && !member.roles.cache.has(roleId)) {
         try {

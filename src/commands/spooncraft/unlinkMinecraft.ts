@@ -1,7 +1,6 @@
 import {
   SlashCommandBuilder,
   ChatInputCommandInteraction,
-  GuildMember,
   PermissionFlagsBits,
   EmbedBuilder,
   MessageFlags,

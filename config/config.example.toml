@@ -65,6 +65,8 @@ SpooncraftPlayerRole = "ROLE_ID_FOR_SPOONCRAFT_PLAYER"
 spooncraftNotificationsRole = "ROLE_ID_FOR_NOTIFICATIONS"
 spooncraftEventsRole = "ROLE_ID_FOR_EVENTS"
 
+spooncraftJoinMessageChannel = "CHANNEL_ID_FOR_SPOONCRAFT_JOIN_MESSAGES"
+
 
 ## #############################################
 ## Visual Design
