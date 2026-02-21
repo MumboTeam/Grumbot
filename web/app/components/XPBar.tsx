@@ -30,29 +30,37 @@ export default function XPBar({ member }: Props) {
       </div>
       <div className="flex h-6 w-full items-center overflow-hidden rounded-full bg-gray-600">
         <div
-          className="h-full"
+          className="flex h-full items-center"
           style={{
             width: `${member.progressPercent}%`,
             backgroundColor: member.color || "#333",
+            justifyContent:
+              member.progressPercent >= 15 ? "flex-end" : "flex-start",
           }}
-        ></div>
-        <div
-          className="text-sm font-bold"
-          style={
-            member.progressPercent >= 15
-              ? {
-                  transform: "translate(-100%)",
-                  marginLeft: "-6px",
-                  color: brightnessByColor(member.color) > 80 ? "#000" : "#fff",
-                }
-              : {
-                  marginLeft: "6px",
-                  color: "#ffffffee",
-                }
-          }
         >
-          {`${Math.round(member.progressPercent)}%`}
+          {member.progressPercent >= 15 && (
+            <div
+              className="text-sm font-bold"
+              style={{
+                paddingRight: "6px",
+                color: brightnessByColor(member.color) > 80 ? "#000" : "#fff",
+              }}
+            >
+              {`${Math.floor(member.progressPercent)}%`}
+            </div>
+          )}
         </div>
+        {member.progressPercent < 15 && (
+          <div
+            className="text-sm font-bold"
+            style={{
+              paddingLeft: "6px",
+              color: "#ffffffee",
+            }}
+          >
+            {`${Math.floor(member.progressPercent)}%`}
+          </div>
+        )}
       </div>
     </div>
   );
