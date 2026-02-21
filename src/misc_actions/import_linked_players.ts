@@ -10,6 +10,7 @@ import pLimit from "p-limit";
 import db from "../models/index.js";
 import config from "../config.js";
 import path from "node:path";
+import { MemberAttributes } from "../models/member.js";
 
 const { sequelize, floodgateSequelize } = db;
 
@@ -21,9 +22,9 @@ interface LinkedPlayer {
   UserID: string;
   UUID: string | null;
   XUID: string | null;
-  Notifications: number;
-  EventNotifications: number;
-  Banned: number;
+  Notifications: boolean;
+  EventNotifications: boolean;
+  Banned: boolean;
 }
 
 // Helper to fetch username with simple in-memory cache
@@ -122,7 +123,7 @@ async function run(): Promise<void> {
     console.log(`Gateway lookup complete. Found ${membersFound.size} members.`);
 
     // Okay, now we have a huge memory buffer... let's do something with it
-    const upsertBuffer: any[] = [];
+    const upsertBuffer: MemberAttributes[] = [];
     const restLimit = pLimit(10);
     const fallbackPromises: Promise<void>[] = [];
     let completedRest = 0;
@@ -148,6 +149,8 @@ async function run(): Promise<void> {
             ? await fetchBedrockUsername(player.XUID)
             : null,
           spooncraft: true,
+          spooncraftNotifications: player.Notifications,
+          spooncraftEvents: player.EventNotifications,
         });
       } else {
         totalRest++;
@@ -170,6 +173,8 @@ async function run(): Promise<void> {
                   ? await fetchBedrockUsername(player.XUID)
                   : null,
                 spooncraft: true,
+                spooncraftNotifications: player.Notifications,
+                spooncraftEvents: player.EventNotifications,
               });
             } catch (e) {
               console.warn(`Could not find user ${player.UserID} via REST.`);
@@ -219,6 +224,8 @@ async function run(): Promise<void> {
             "bedrockId",
             "bedrockUsername",
             "spooncraft",
+            "spooncraftNotifications",
+            "spooncraftEvents",
           ],
         });
         console.log(`  - Upserted Members batch ${i / DB_BATCH_SIZE + 1}`);

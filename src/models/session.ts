@@ -15,7 +15,8 @@ export interface SessionAttributes {
 type SessionCreationAttributes = Optional<SessionAttributes, "id">;
 
 export interface SessionInstance
-  extends Model<SessionAttributes, SessionCreationAttributes>,
+  extends
+    Model<SessionAttributes, SessionCreationAttributes>,
     SessionAttributes {
   member?: MemberInstance;
 
@@ -52,6 +53,7 @@ export default (sequelize: Sequelize) => {
     Session.belongsTo(models.Member, {
       foreignKey: "memberId",
       targetKey: "id",
+      onDelete: "CASCADE",
     });
   };
 

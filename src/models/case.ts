@@ -26,8 +26,7 @@ type CaseCreationAttributes = Optional<
 >;
 
 export interface CaseInstance
-  extends Model<CaseAttributes, CaseCreationAttributes>,
-    CaseAttributes {
+  extends Model<CaseAttributes, CaseCreationAttributes>, CaseAttributes {
   member?: MemberInstance;
   moderator?: MemberInstance;
   associate?: (models: DbInterface) => void;
@@ -63,7 +62,7 @@ export default (sequelize: Sequelize) => {
     },
     {
       timestamps: false,
-    }
+    },
   );
 
   (Case as any).associate = (models: DbInterface) => {

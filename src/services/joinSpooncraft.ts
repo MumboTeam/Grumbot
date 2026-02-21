@@ -79,8 +79,13 @@ export async function grantSpooncraftRole(member: GuildMember) {
           );
         }
       }
+
+      // Only announce if the flag being changed is spooncraft bit
+      if (flagName === "spooncraft") {
+        announceSpooncraft(member);
+      }
+
       updates[flagName] = true;
-      announceSpooncraft(member);
     } else if (flag === true) {
       if (roleId && !member.roles.cache.has(roleId)) {
         try {

@@ -1,4 +1,6 @@
 import type { CaseInstance } from "./case.js";
+import type { SessionInstance } from "./session.js";
+import type { ApiKeyInstance } from "./apiKey.js";
 import type { DbInterface } from "./index.js";
 import { Sequelize, DataTypes, Model, Optional } from "sequelize";
 
@@ -34,6 +36,8 @@ export interface MemberInstance
   extends Model<MemberAttributes, MemberCreationAttributes>, MemberAttributes {
   cases?: CaseInstance[];
   moderatedCases?: CaseInstance[];
+  sessions?: SessionInstance[];
+  apiKeys?: ApiKeyInstance[];
 
   isLinked: () => boolean;
 
@@ -72,30 +76,27 @@ export default (sequelize: Sequelize) => {
   );
 
   (Member as any).associate = (models: DbInterface) => {
-    Member.hasMany(models.Case, { foreignKey: "memberId", as: "cases" });
+    Member.hasMany(models.Case, {
+      foreignKey: "memberId",
+      as: "cases",
+      onDelete: "CASCADE",
+    });
     Member.hasMany(models.Case, {
       foreignKey: "moderatorId",
       as: "moderatedCases",
+      onDelete: "SET NULL",
+    });
+    Member.hasMany(models.Session, {
+      foreignKey: "memberId",
+      as: "sessions",
+      onDelete: "CASCADE",
+    });
+    Member.hasMany(models.ApiKey, {
+      foreignKey: "memberId",
+      as: "apiKeys",
     });
 
-    Member.addHook("afterCreate", async (instance: MemberInstance) => {
-      if (instance.javaId && instance.bedrockId) {
-        const LinkedPlayer = models.LinkedPlayer;
-        if (!LinkedPlayer) return;
-
-        try {
-          await LinkedPlayer.upsert({
-            bedrockId: Buffer.from(instance.bedrockId.padStart(32, "0"), "hex"),
-            javaUniqueId: Buffer.from(instance.javaId.replace(/-/g, ""), "hex"),
-            javaUsername: instance.javaUsername || "",
-          });
-        } catch (error) {
-          console.error("Failed to create LinkedPlayer:", error);
-        }
-      }
-    });
-
-    Member.addHook("afterUpdate", async (instance: MemberInstance) => {
+    Member.addHook("afterSave", async (instance: MemberInstance) => {
       const LinkedPlayer = models.LinkedPlayer;
       if (!LinkedPlayer) return;
 

@@ -8,33 +8,32 @@ export interface ApiKeyAttributes {
   memberId: string;
 }
 
-type ApiKeyCreationAttributes = Optional<ApiKeyAttributes, "comment">
+type ApiKeyCreationAttributes = Optional<ApiKeyAttributes, "comment">;
 
-export interface ApiKeyInstance extends Model<ApiKeyAttributes, ApiKeyCreationAttributes>, ApiKeyAttributes {
-    member?: MemberInstance;
-    
-    associate?: (models: DbInterface) => void;
+export interface ApiKeyInstance
+  extends Model<ApiKeyAttributes, ApiKeyCreationAttributes>, ApiKeyAttributes {
+  member?: MemberInstance;
+
+  associate?: (models: DbInterface) => void;
 }
 
 export default (sequelize: Sequelize) => {
-  const ApiKey = sequelize.define<ApiKeyInstance>(
-    "ApiKey",
-    {
-      key: {
-        type: DataTypes.STRING,
-        primaryKey: true,
-        allowNull: false,
-      },
-      comment: {
-        type: DataTypes.STRING,
-        allowNull: true,
-      },
-      memberId: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-    }
-  );
+  const ApiKey = sequelize.define<ApiKeyInstance>("ApiKey", {
+    key: {
+      type: DataTypes.STRING,
+      primaryKey: true,
+      allowNull: false,
+    },
+    comment: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    memberId: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      references: { model: "Members", key: "id" },
+    },
+  });
 
   (ApiKey as any).associate = (models: DbInterface) => {
     ApiKey.belongsTo(models.Member, {
