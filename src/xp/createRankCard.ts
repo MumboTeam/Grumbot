@@ -52,14 +52,11 @@ async function drawSegmentedText(
 
     if (type === "text") {
       // 1. Draw Text (Synchronous)
-      ctx.font = `bold ${textFontSize}px League Spartan`;
+      ctx.font = `bold ${textFontSize}px "League Spartan"`;
       ctx.fillText(content, currentX, startY);
       currentX += ctx.measureText(content).width;
     } else if (type === "emoji") {
       // 2. Draw Emoji (Asynchronous - must load image)
-
-      console.log(`--- Attempting to load Twemoji for: "${content}"`);
-
       // Request the Twemoji image URL
       const parsed = twemoji.parse(content, {
         size: "72x72",
@@ -111,8 +108,13 @@ function segmentStringForCanvas(inputString: string) {
   const graphemes = splitter.splitGraphemes(inputString);
 
   // In theory this should work for any emoji
+  // const isEmoji = (grapheme: string) =>
+  //   /\p{Emoji_Presentation}|\p{Emoji_Modifier}|\u200D|\ufe0f/u.test(grapheme);
+
+  // This is a broader filter, but we can rely on twemoji not finding an image
+  // for regular text characters like "#", "*", "1", etc.
   const isEmoji = (grapheme: string) =>
-    /\p{Emoji_Presentation}|\p{Emoji_Modifier}|\u200D|\ufe0f/u.test(grapheme);
+    /\p{Emoji}|\p{Extended_Pictographic}/u.test(grapheme);
 
   const segments: Segment[] = [];
   let currentSegment: Segment | null = null;
