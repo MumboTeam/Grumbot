@@ -193,20 +193,35 @@ export async function createRankCard(member: GuildMember, xp: number) {
   const roleColor =
     member.displayColor === 0
       ? "#E45655"
-      : `#${member.displayColor.toString(16)}`;
+      : `#${member.displayColor.toString(16).padStart(6, "0")}`;
   let barGradient = null;
   // Check if they have a gradient role:
   const memberHighestRole = member.roles.highest;
   const roleColors = (
     memberHighestRole as unknown as {
-      colors?: { primaryColor: string; secondaryColor: string };
+      colors?: {
+        primaryColor: number;
+        secondaryColor?: number;
+        tertiaryColor?: number;
+      };
     }
   ).colors;
 
   if (roleColors?.secondaryColor) {
     barGradient = ctx.createLinearGradient(265, 0, 265 + barWidth * percent, 0);
-    barGradient.addColorStop(0, roleColors.primaryColor);
-    barGradient.addColorStop(1, roleColors.secondaryColor);
+
+    const prim = roleColors.primaryColor ?? 0;
+    const sec = roleColors.secondaryColor ?? 0;
+
+    barGradient.addColorStop(0, `#${prim.toString(16).padStart(6, "0")}`);
+
+    if (roleColors.tertiaryColor) {
+      const tert = roleColors.tertiaryColor ?? 0;
+      barGradient.addColorStop(0.5, `#${sec.toString(16).padStart(6, "0")}`);
+      barGradient.addColorStop(1, `#${tert.toString(16).padStart(6, "0")}`);
+    } else {
+      barGradient.addColorStop(1, `#${sec.toString(16).padStart(6, "0")}`);
+    }
   }
 
   // --- BACKGROUND ---
