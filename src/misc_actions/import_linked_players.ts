@@ -1,11 +1,5 @@
 import fs from "node:fs";
-import {
-  Client,
-  GatewayIntentBits,
-  Collection,
-  GuildMember,
-  User,
-} from "discord.js";
+import { Client, GatewayIntentBits, Collection, GuildMember } from "discord.js";
 import pLimit from "p-limit";
 import db from "../models/index.js";
 import config from "../config.js";
