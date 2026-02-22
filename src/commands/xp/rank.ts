@@ -3,6 +3,7 @@ import {
   AttachmentBuilder,
   ChatInputCommandInteraction,
   GuildMember,
+  InteractionContextType,
 } from "discord.js";
 import { createRankCard } from "../../xp/createRankCard.js";
 import db from "../../models/index.js";
@@ -17,7 +18,8 @@ export default {
       option
         .setName("user")
         .setDescription("The user whose rank to show (Default=self)"),
-    ),
+    )
+    .setContexts(InteractionContextType.Guild),
 
   async execute(interaction: ChatInputCommandInteraction) {
     const targetUser =

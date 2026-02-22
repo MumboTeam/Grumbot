@@ -4,6 +4,7 @@ import {
   GuildMember,
   PermissionFlagsBits,
   EmbedBuilder,
+  InteractionContextType,
 } from "discord.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
@@ -27,6 +28,7 @@ export default {
         .setDescription("The amount of XP to add")
         .setRequired(true),
     )
+    .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction: ChatInputCommandInteraction) {

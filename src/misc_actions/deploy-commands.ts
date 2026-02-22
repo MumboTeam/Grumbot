@@ -38,6 +38,7 @@ const commandFolders = fs.readdirSync(foldersPath);
       const command = commandModule.default || commandModule;
 
       if ("data" in command && "execute" in command) {
+        command.data.setDMPermission(false);
         commands.push(command.data.toJSON());
       } else {
         console.log(
