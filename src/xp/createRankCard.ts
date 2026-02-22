@@ -256,7 +256,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     ctx.textAlign = "right";
     ctx.fillStyle = "#000000";
     ctx.fillText(
-      `${Math.round(percent * 100)}%`,
+      `${Math.floor(percent * 100)}%`,
       barX + barWidth * percent - 5,
       barY + 8,
     );
@@ -264,7 +264,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     ctx.textAlign = "left";
     ctx.fillStyle = "#ffffffee";
     ctx.fillText(
-      `${Math.round(percent * 100)}%`,
+      `${Math.floor(percent * 100)}%`,
       barX + barWidth * percent + 5,
       barY + 8,
     );
@@ -330,7 +330,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
   ctx.font = "21px League Spartan";
   ctx.fillText(
     minMessages == maxMessages
-      ? `${minMessages} messages to go!`
+      ? `${minMessages} ${minMessages === 1 ? "message" : "messages"} to go!`
       : `${minMessages} - ${maxMessages} messages to go!`,
     265,
     230 - 1,
