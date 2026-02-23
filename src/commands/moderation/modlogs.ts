@@ -221,6 +221,8 @@ export default {
           embeds: [newEmbed],
           components: [actionRow],
         });
+
+        collector.resetTimer();
       });
     } catch (error) {
       console.error("Error in modlogs command:", error);

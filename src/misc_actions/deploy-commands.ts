@@ -73,6 +73,19 @@ const commandFolders = fs.readdirSync(foldersPath);
       console.log(`Successfully reloaded ${data.length} global commands.`);
     }
 
+    if (!config.staffGuildId) {
+      console.log(
+        "Staff guild ID not found. Assuming dev environment. Deploying all commands to main guild.",
+      );
+      const existingNames = new Set(mainCommands.map((c) => c.name));
+      for (const cmd of staffCommands) {
+        if (!existingNames.has(cmd.name)) {
+          mainCommands.push(cmd);
+        }
+      }
+      staffCommands.length = 0;
+    }
+
     if (mainCommands.length > 0) {
       const data = (await rest.put(
         Routes.applicationGuildCommands(
