@@ -11,9 +11,10 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
+const globalCommands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
+const mainCommands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
+const staffCommands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
 
-// ../commands relative to misc_actions/
 const foldersPath = path.join(__dirname, "../commands");
 const commandFolders = fs.readdirSync(foldersPath);
 
@@ -37,12 +38,23 @@ const commandFolders = fs.readdirSync(foldersPath);
       const commandModule = await import(`file://${filePath}`);
       const command = commandModule.default || commandModule;
 
-      if ("data" in command && "execute" in command) {
-        command.data.setDMPermission(false);
-        commands.push(command.data.toJSON());
+      if (
+        "data" in command &&
+        "execute" in command &&
+        "deployOptions" in command
+      ) {
+        const options = command.deployOptions;
+        const jsonData = command.data.toJSON();
+
+        if (options.global) {
+          globalCommands.push(jsonData);
+        } else {
+          if (options.main) mainCommands.push(jsonData);
+          if (options.staff) staffCommands.push(jsonData);
+        }
       } else {
         console.log(
-          `[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`,
+          `[WARNING] The command at ${filePath} is missing a required "data" or "execute" or "deployOptions" property.`,
         );
       }
     }
@@ -53,12 +65,36 @@ const commandFolders = fs.readdirSync(foldersPath);
   try {
     console.log("Started refreshing application commands.");
 
-    const data = (await rest.put(
-      Routes.applicationGuildCommands(config.secrets.clientId, config.guildId),
-      { body: commands },
-    )) as unknown[];
+    if (globalCommands.length > 0) {
+      const data = (await rest.put(
+        Routes.applicationCommands(config.secrets.clientId),
+        { body: globalCommands },
+      )) as unknown[];
+      console.log(`Successfully reloaded ${data.length} global commands.`);
+    }
 
-    console.log(`Successfully reloaded ${data.length} commands.`);
+    if (mainCommands.length > 0) {
+      const data = (await rest.put(
+        Routes.applicationGuildCommands(
+          config.secrets.clientId,
+          config.guildId,
+        ),
+        { body: mainCommands },
+      )) as unknown[];
+      console.log(`Successfully reloaded ${data.length} main guild commands.`);
+    }
+
+    if (staffCommands.length > 0 && config.staffGuildId) {
+      const data = (await rest.put(
+        Routes.applicationGuildCommands(
+          config.secrets.clientId,
+          config.staffGuildId,
+        ),
+        { body: staffCommands },
+      )) as unknown[];
+      console.log(`Successfully reloaded ${data.length} staff guild commands.`);
+    }
+
     process.exit(0);
   } catch (error) {
     console.error(error);

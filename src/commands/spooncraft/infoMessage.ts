@@ -10,7 +10,6 @@ import {
   ButtonBuilder,
   AttachmentBuilder,
 } from "discord.js";
-import db from "../../models/index.js";
 import config from "../../config.js";
 
 import fs from "fs";
@@ -18,6 +17,7 @@ import path from "path";
 import { validatePermissions } from "../../services/accessControl.js";
 
 export default {
+  deployOptions: { main: true },
   data: new SlashCommandBuilder()
     .setName("infomessage")
     .setDescription("Post the spooncraft info message")

@@ -100,6 +100,7 @@ async function fetchLogsAndBuildEmbed(
 }
 
 export default {
+  deployOptions: { main: true },
   data: new SlashCommandBuilder()
     .setName("modlogs")
     .setDescription("View a user's moderation logs")

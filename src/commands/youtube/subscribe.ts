@@ -15,6 +15,7 @@ import db from "../../models/index.js";
 const { Subscription } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("yt-subscribe")
     .setDescription("Subscribe to YouTube uploads for a channel")

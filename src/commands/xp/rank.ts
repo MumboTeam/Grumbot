@@ -11,6 +11,7 @@ import db from "../../models/index.js";
 const { Member } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("rank")
     .setDescription("View your current rank!")

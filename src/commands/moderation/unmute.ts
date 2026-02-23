@@ -14,6 +14,7 @@ import { GENERIC_ISSUE } from "../../templates/errors.js";
 const { Case } = db;
 
 export default {
+  deployOptions: { main: true },
   data: new SlashCommandBuilder()
     .setName("unmute")
     .setDescription("Unmute a user")

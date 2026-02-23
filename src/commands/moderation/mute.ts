@@ -16,6 +16,7 @@ import { INVALID_DURRATION, GENERIC_ISSUE } from "../../templates/errors.js";
 const { Case, Member } = db;
 
 export default {
+  deployOptions: { main: true },
   data: new SlashCommandBuilder()
     .setName("mute")
     .setDescription("Mute a user")

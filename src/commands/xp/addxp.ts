@@ -13,6 +13,7 @@ import { validatePermissions } from "../../services/accessControl.js";
 const { Member } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("addxp")
     .setDescription("Add XP to a user")

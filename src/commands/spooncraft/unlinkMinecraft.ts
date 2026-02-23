@@ -13,6 +13,7 @@ import { CUSTOM_ISSUE } from "../../templates/errors.js";
 const { Member } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("unlinkminecraft")
     .setDescription("Unlink minecraft accounts from a user")

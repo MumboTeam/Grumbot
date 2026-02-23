@@ -7,6 +7,9 @@
 # The main Discord server the bot is tied to.
 guildId = "892054451731451924"
 
+# The staff Discord server
+staffGuildId = "PLACEHOLDER_STAFF_GUILD_ID"
+
 # Channel where the bot sends logs (message tracking, joins, etc.).
 logChannelId = "1420995700182745138"
 

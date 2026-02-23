@@ -15,6 +15,7 @@ import { validatePermissions } from "../../services/accessControl.js";
 const { Subscription } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("yt-unsubscribe")
     .setDescription("Unsubscribe to YouTube uploads for a channel")

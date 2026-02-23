@@ -12,6 +12,7 @@ import { validatePermissions } from "../../services/accessControl.js";
 const { ApiKey, Member } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("generateapikey")
     .setDescription("Generate an API key for the MC route")

@@ -5,6 +5,7 @@ import { Dialect } from "sequelize";
 
 interface AppConfig {
   guildId: string;
+  staffGuildId: string;
   logChannelId: string;
   notebookChannelId: string;
   mcNotebookChannelId: string;

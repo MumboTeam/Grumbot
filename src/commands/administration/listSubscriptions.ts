@@ -14,6 +14,7 @@ import { CUSTOM_ISSUE, GENERIC_ISSUE } from "../../templates/errors.js";
 const { Subscription } = db;
 
 export default {
+  deployOptions: { staff: true, main: true },
   data: new SlashCommandBuilder()
     .setName("listsubscriptions")
     .setDescription("List all YouTube subscriptions")

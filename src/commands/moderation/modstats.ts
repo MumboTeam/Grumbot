@@ -15,6 +15,7 @@ import { validatePermissions } from "../../services/accessControl.js";
 const { Case } = db;
 
 export default {
+  deployOptions: { main: true },
   data: new SlashCommandBuilder()
     .setName("modstats")
     .setDescription("View a moderator's stats")

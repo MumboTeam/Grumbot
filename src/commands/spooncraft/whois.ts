@@ -11,6 +11,7 @@ import config from "../../config.js";
 const { Member } = db;
 
 export default {
+  deployOptions: { global: true },
   data: new SlashCommandBuilder()
     .setName("whois")
     .setDescription("Show information about a player")
