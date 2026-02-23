@@ -5,6 +5,7 @@ import { scheduleSubscription } from "../services/youtube.js";
 import type { MemberInstance } from "../models/member.js";
 import api from "../api/index.js";
 import { scheduleCleanup } from "../utils/cleanup.js";
+import { initScheduler } from "../services/reminderScheduler.js";
 
 const { sequelize, floodgateSequelize, Subscription, Member } = db;
 
@@ -161,6 +162,9 @@ export default {
 
     // Start Session Cleanup Loop
     scheduleCleanup();
+
+    // Start Reminder Scheduler
+    initScheduler(client);
 
     console.log(`Logged in as ${client.user!.tag}!`);
   },

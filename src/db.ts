@@ -11,7 +11,7 @@ const sequelize = new Sequelize(
     logging: false,
     define: {
       charset: "utf8mb4",
-      collate: "utf8mb4_unicode_ci",
+      collate: "utf8mb4_uca1400_ai_ci",
     },
   },
 );

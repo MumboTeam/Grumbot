@@ -1,11 +1,6 @@
 import fs from "fs";
 import path from "path";
-import {
-  Client,
-  Collection,
-  GatewayIntentBits,
-  Partials,
-} from "discord.js";
+import { Client, Collection, GatewayIntentBits, Partials } from "discord.js";
 import config from "./config.js";
 import { fileURLToPath } from "url";
 import { Command } from "./types/command.js";
@@ -32,9 +27,6 @@ const foldersPath = path.join(__dirname, "commands");
 const commandFolders = fs.readdirSync(foldersPath);
 
 for (const folder of commandFolders) {
-  // Check if folder is a directory and not test (if needed)
-  if (folder === "test") continue;
-
   const commandsPath = path.join(foldersPath, folder);
   if (!fs.statSync(commandsPath).isDirectory()) continue;
 
@@ -43,7 +35,7 @@ for (const folder of commandFolders) {
     .filter(
       (file) =>
         file.endsWith(".js") ||
-        (file.endsWith(".ts") && !file.endsWith(".d.ts"))
+        (file.endsWith(".ts") && !file.endsWith(".d.ts")),
     );
 
   for (const file of commandFiles) {
@@ -56,7 +48,7 @@ for (const folder of commandFolders) {
       client.commands.set(command.data.name, command);
     } else {
       console.log(
-        `[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`
+        `[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`,
       );
     }
   }
@@ -69,7 +61,7 @@ const eventFiles = fs
   .readdirSync(eventsPath)
   .filter(
     (file) =>
-      file.endsWith(".js") || (file.endsWith(".ts") && !file.endsWith(".d.ts"))
+      file.endsWith(".js") || (file.endsWith(".ts") && !file.endsWith(".d.ts")),
   );
 
 for (const file of eventFiles) {

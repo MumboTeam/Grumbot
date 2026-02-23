@@ -9,6 +9,7 @@ import MemberDef, { MemberInstance } from "./member.js";
 import SessionDef, { SessionInstance } from "./session.js";
 import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
 import XpMultiplierDef, { XpMultiplierInstance } from "./xpMultiplier.js";
+import ReminderDef, { ReminderInstance } from "./reminder.js";
 
 export interface DbInterface {
   sequelize: Sequelize;
@@ -22,6 +23,7 @@ export interface DbInterface {
   Session: ModelStatic<SessionInstance>;
   Subscription: ModelStatic<SubscriptionInstance>;
   XpMultiplier: ModelStatic<XpMultiplierInstance>;
+  Reminder: ModelStatic<ReminderInstance>;
 }
 
 const db = {} as DbInterface;
@@ -34,6 +36,7 @@ const models = [
   SessionDef,
   SubscriptionDef,
   XpMultiplierDef,
+  ReminderDef,
 ];
 
 models.forEach((modelDef) => {
