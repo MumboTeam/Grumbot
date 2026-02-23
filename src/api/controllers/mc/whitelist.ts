@@ -116,7 +116,30 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         });
       }
 
-      res.status(200).json({ allowed: true, kickMessage: null });
+      // Check for active Mute
+      const mute = await Case.findOne({
+        where: {
+          memberId: member.id,
+          action: "Mute",
+          context: "Minecraft",
+        },
+        order: [["createdAt", "DESC"]],
+      });
+
+      let muteExpiry: number | null = null;
+      if (mute) {
+        if (mute.length) {
+          const expiryTime = new Date(mute.createdAt).getTime() + mute.length;
+          if (Date.now() < expiryTime) {
+            muteExpiry = expiryTime;
+          }
+        } else {
+          // Permanent Mute
+          muteExpiry = -1;
+        }
+      }
+
+      res.status(200).json({ allowed: true, kickMessage: null, muteExpiry });
     } else {
       // Link Flow
       let codeEntry = await McCode.findOne({
