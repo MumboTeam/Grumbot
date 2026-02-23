@@ -1,4 +1,4 @@
-import { Events, EmbedBuilder, GuildMember } from "discord.js";
+import { Events, EmbedBuilder, GuildMember, escapeMarkdown } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 import { getTimeSince } from "../utils/time.js";
@@ -25,7 +25,7 @@ export default {
         name: "Member Joined",
         iconURL: member.avatarURL() ?? member.user.avatarURL() ?? undefined,
       })
-      .setDescription(`<@${member.id}> ${member.user.username}`)
+      .setDescription(`<@${member.id}> ${escapeMarkdown(member.user.username)}`)
       .addFields({
         name: "Account Age",
         value: `${age.years} years, ${age.months} months, ${age.days} days`,

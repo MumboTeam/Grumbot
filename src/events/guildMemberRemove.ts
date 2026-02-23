@@ -1,4 +1,4 @@
-import { Events, EmbedBuilder, GuildMember } from "discord.js";
+import { Events, EmbedBuilder, GuildMember, escapeMarkdown } from "discord.js";
 import db from "../models/index.js";
 import config from "../config.js";
 
@@ -17,7 +17,9 @@ export default {
         name: "Member Left",
         iconURL: member.avatarURL() ?? member.user.avatarURL() ?? undefined,
       })
-      .setDescription(`<@${member.id}> ${member.user.username}`);
+      .setDescription(
+        `<@${member.id}> ${escapeMarkdown(member.user.username)}`,
+      );
 
     const channel = client.channels.cache.get(config.logChannelId);
     await Promise.all([
