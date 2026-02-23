@@ -10,6 +10,7 @@ interface AppConfig {
   notebookChannelId: string;
   mcNotebookChannelId: string;
   videoAlertChannelId: string;
+  rankCheckChannelId: string;
   ignoredChannels: string[];
   minecraft: {
     FgPrefix: string;

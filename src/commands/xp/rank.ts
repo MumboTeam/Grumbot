@@ -4,9 +4,11 @@ import {
   ChatInputCommandInteraction,
   GuildMember,
   InteractionContextType,
+  MessageFlags,
 } from "discord.js";
 import { createRankCard } from "../../xp/createRankCard.js";
 import db from "../../models/index.js";
+import config from "../../config.js";
 
 const { Member } = db;
 
@@ -26,7 +28,13 @@ export default {
     const targetUser =
       (interaction.options.getMember("user") as GuildMember) ??
       (interaction.member as GuildMember);
-    await interaction.deferReply();
+
+    if (interaction.channelId !== config.rankCheckChannelId) {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    } else {
+      await interaction.deferReply();
+    }
+
     const [member] = await Member.findOrCreate({
       where: { id: targetUser.id },
     });

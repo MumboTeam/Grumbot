@@ -22,6 +22,9 @@ mcNotebookChannelId = "1428075117455478865"
 # Channel where YouTube upload alerts will be sent.
 videoAlertChannelId = "892054451731451927"
 
+# Rank Check Channel
+rankCheckChannelId = "rankCheckChannelId"
+
 
 ## #############################################
 ## Ignored Channels
