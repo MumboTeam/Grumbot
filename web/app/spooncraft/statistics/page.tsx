@@ -14,7 +14,12 @@ const fetcher = (url: string) => fetch(url).then((r) => r.json());
 export default function Statistics() {
   const { data: uuidmap } = useSWR("/api/members/uuidmap", fetcher);
   const uuidToMemberMap: Record<string, MemberInstance> = uuidmap;
-  const worlds = ["Spooncraft Season 5"];
+  const worlds = [
+    "Spooncraft Season 1",
+    "Spooncraft Season 2",
+    "Spooncraft Season 3",
+    "Spooncraft Season 4",
+  ];
 
   const [selectedWorld, setSelectedWorld] = useState(worlds[0]);
   const { data: statistics } = useSWR<AggregatedStats | null>(
@@ -56,89 +61,93 @@ export default function Statistics() {
       <h1 className="text-5xl font-bold tracking-wide text-white uppercase text-shadow-black text-shadow-header md:text-7xl">
         Statistics
       </h1>
-      <div className="w-full overflow-hidden rounded-3xl bg-background p-8 text-foreground shadow-xl/30">
-        <div className="flex flex-col gap-8">
-          <div className="flex gap-5 *:grow">
-            <label className="font-bold">
-              World
-              <SelectMenu
-                value={selectedWorld}
-                onChange={(e) => setSelectedWorld(e.target.value)}
-              >
-                {worlds.map((w) => (
-                  <option key={w} value={w}>
-                    {w}
-                  </option>
-                ))}
-              </SelectMenu>
-            </label>
+      <div className="flex w-full flex-col gap-8 overflow-hidden">
+        <div className="flex flex-col gap-5 rounded-3xl bg-background p-8 text-foreground shadow-xl/30 *:grow md:flex-row">
+          <label className="font-bold">
+            World
+            <SelectMenu
+              value={selectedWorld}
+              onChange={(e) => setSelectedWorld(e.target.value)}
+            >
+              {worlds.map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                </option>
+              ))}
+            </SelectMenu>
+          </label>
 
-            <label className="font-bold">
-              Category
-              <SelectMenu
-                disabled={isLoading}
-                value={selectedCategory}
-                onChange={(e) =>
-                  setSelectedCategory(e.target.value as keyof AggregatedStats)
-                }
-              >
-                {isLoading
-                  ? null
-                  : (Object.keys(statistics) as (keyof AggregatedStats)[]).map(
-                      (c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ),
-                    )}
-              </SelectMenu>
-            </label>
+          <label className="font-bold">
+            Category
+            <SelectMenu
+              disabled={isLoading}
+              value={selectedCategory}
+              onChange={(e) =>
+                setSelectedCategory(e.target.value as keyof AggregatedStats)
+              }
+            >
+              {isLoading
+                ? null
+                : (Object.keys(statistics) as (keyof AggregatedStats)[]).map(
+                    (c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ),
+                  )}
+            </SelectMenu>
+          </label>
 
-            <label className="font-bold">
-              Statistic
-              <SelectMenu
-                disabled={isLoading}
-                key={selectedCategory}
-                value={selectedStat || statKeys[0] || ""}
-                onChange={(e) => setSelectedStat(e.target.value)}
-              >
-                {statKeys.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </SelectMenu>
-            </label>
-          </div>
+          <label className="font-bold">
+            Statistic
+            <SelectMenu
+              disabled={isLoading}
+              key={selectedCategory}
+              value={selectedStat || statKeys[0] || ""}
+              onChange={(e) => setSelectedStat(e.target.value)}
+            >
+              {statKeys.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </SelectMenu>
+          </label>
+        </div>
 
-          <div className="flex flex-col gap-5">
-            {isLoading
-              ? Array.from({ length: 12 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex animate-pulse items-center justify-between rounded-2xl bg-foreground/10 p-4"
-                  >
-                    <div className="flex items-center gap-3 overflow-hidden">
-                      <div className="ml-7 h-5 w-6 rounded bg-foreground/20" />
-                      <div className="size-8 rounded bg-foreground/20" />
-                      <div className="flex h-12 flex-col justify-center gap-1 overflow-hidden">
-                        <div className="h-5 w-32 rounded bg-foreground/20" />
-                        <div className="h-4 w-48 rounded bg-foreground/10" />
-                      </div>
+        <div className="flex flex-col overflow-hidden rounded-3xl bg-background text-foreground shadow-xl/30">
+          {isLoading
+            ? Array.from({ length: 12 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex animate-pulse items-center justify-between p-4 odd:bg-stripe-1 even:bg-stripe-2"
+                >
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <div className="ml-7 h-5 w-6 rounded bg-foreground/20" />
+                    <div className="size-8 rounded bg-foreground/20" />
+                    <div className="flex h-12 flex-col justify-center gap-1 overflow-hidden">
+                      <div className="h-5 w-32 rounded bg-foreground/20" />
+                      <div className="h-4 w-48 rounded bg-foreground/10" />
                     </div>
-                    <div className="mr-7 h-4 w-12 rounded bg-foreground/20" />
                   </div>
-                ))
-              : leaderboard.map((row, index) => {
-                  const discordMember =
-                    uuidToMemberMap[row.player.replaceAll("-", "")];
+                  <div className="mr-7 h-4 w-12 rounded bg-foreground/20" />
+                </div>
+              ))
+            : leaderboard.map((row, index) => {
+                const discordMember =
+                  uuidToMemberMap[row.player.replaceAll("-", "")];
 
-                  return (
-                    <Link
-                      key={row.player}
-                      className="flex items-center justify-between rounded-2xl bg-foreground/10 p-4 transition-opacity hover:opacity-80 active:opacity-50"
-                      href={`/discord/members/${discordMember?.id}`}
-                    >
+                return (
+                  <Link
+                    key={row.player}
+                    className="odd:bg-stripe-1 even:bg-stripe-2"
+                    href={
+                      discordMember
+                        ? `/discord/members/${discordMember?.id}`
+                        : ""
+                    }
+                  >
+                    <div className="flex items-center justify-between p-4 transition-opacity hover:opacity-80 active:opacity-50">
                       <div className="flex items-center gap-3 overflow-hidden">
                         <span className="mt-1 min-w-14 text-right text-3xl font-bold">
                           {index + 1}.
@@ -146,10 +155,12 @@ export default function Statistics() {
                         <MinecraftHead uuid={row.player} className="size-8" />
                         <div className="flex flex-col overflow-hidden">
                           <span className="overflow-hidden font-mono text-xl font-bold text-nowrap text-ellipsis">
-                            {row.player.replaceAll("-", "") ===
-                            discordMember?.javaId
-                              ? discordMember?.javaUsername
-                              : discordMember?.bedrockUsername}
+                            {discordMember
+                              ? row.player.replaceAll("-", "") ===
+                                discordMember?.javaId
+                                ? discordMember?.javaUsername
+                                : discordMember?.bedrockUsername
+                              : "Unknown member"}
                           </span>
                           <span className="overflow-hidden font-mono text-sm text-nowrap text-ellipsis opacity-70">
                             {row.player}
@@ -159,10 +170,10 @@ export default function Statistics() {
                       <span className="pr-7 text-lg font-medium">
                         {row.formatted}
                       </span>
-                    </Link>
-                  );
-                })}
-          </div>
+                    </div>
+                  </Link>
+                );
+              })}
         </div>
       </div>
     </div>

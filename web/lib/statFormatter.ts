@@ -51,7 +51,7 @@ export function getFormatterForStat(statKey: string): StatFormatter {
     return DISTANCE;
   }
 
-  if (statKey.includes("time")) {
+  if (statKey.includes("time") || statKey.includes("one_minute")) {
     return TIME;
   }
 
