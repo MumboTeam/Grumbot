@@ -152,7 +152,7 @@ export default {
       if (!hasData) {
         return await interaction.followUp({
           embeds: [embed],
-          ephemeral: ephemeral,
+          flags: ephemeral ? MessageFlags.Ephemeral : undefined,
         });
       }
 
@@ -166,6 +166,9 @@ export default {
         .setEmoji("1422678671034023936")
         .setStyle(ButtonStyle.Primary);
 
+      previousPage.setDisabled(currentPage === 1);
+      nextPage.setDisabled(currentPage === totalPages);
+
       const actionRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
         previousPage,
         nextPage,
@@ -175,7 +178,7 @@ export default {
       const response = await interaction.followUp({
         embeds: [embed],
         components: [actionRow],
-        ephemeral: ephemeral,
+        flags: ephemeral ? MessageFlags.Ephemeral : undefined,
         withResponse: true,
       });
 
@@ -183,7 +186,7 @@ export default {
 
       // Collector to handle button clicks for pagination
       const collector = response.createMessageComponentCollector({
-        time: 120000, // Collector stays active for 2 minutes
+        time: 2 * 60 * 1000,
       });
 
       collector.on("collect", async (button: ButtonInteraction) => {
@@ -192,32 +195,31 @@ export default {
         // Ensure only moderators can use the pagination buttons
         if (!member.permissions.has(PermissionFlagsBits.KickMembers)) {
           await button.reply({
-            content:
-              "You need the `Kick, Approve, and Reject Members` permission to use these buttons.",
-            ephemeral: true,
+            content: "You do not have permission to use these buttons.",
+            flags: MessageFlags.Ephemeral,
           });
           return;
         }
 
         if (button.customId == "previousPageLogs") {
-          // Go to previous page, clamping at 1
           currentPageState = Math.max(1, currentPageState - 1);
-          const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
-            targetUser.id,
-            targetUser.username,
-            currentPageState,
-          );
-          await button.update({ embeds: [newEmbed] });
         } else if (button.customId == "nextPageLogs") {
-          // Go to next page, clamping at totalPages
           currentPageState = Math.min(totalPages, currentPageState + 1);
-          const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
-            targetUser.id,
-            targetUser.username,
-            currentPageState,
-          );
-          await button.update({ embeds: [newEmbed] });
         }
+
+        const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
+          targetUser.id,
+          targetUser.username,
+          currentPageState,
+        );
+
+        previousPage.setDisabled(currentPageState === 1);
+        nextPage.setDisabled(currentPageState === totalPages);
+
+        await button.update({
+          embeds: [newEmbed],
+          components: [actionRow],
+        });
       });
     } catch (error) {
       console.error("Error in modlogs command:", error);
