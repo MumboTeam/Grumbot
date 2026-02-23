@@ -54,7 +54,7 @@ export default (sequelize: Sequelize) => {
           isIn: [["Verbal", "Warn", "Mute", "Unmute", "Kick", "Ban", "Unban"]],
         },
       },
-      length: { type: DataTypes.INTEGER },
+      length: { type: DataTypes.BIGINT },
       reason: { type: DataTypes.TEXT },
       notebookMsgId: { type: DataTypes.STRING },
       context: { type: DataTypes.STRING, defaultValue: "Discord" },
