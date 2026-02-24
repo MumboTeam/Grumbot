@@ -9,7 +9,7 @@ import {
 import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
 import config from "../../config.js";
-import notebook from "../../notebooks/dcNotebook.js";
+import logNotebook from "../../notebooks/dcNotebook.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 
 const { Case, Member } = db;
@@ -62,7 +62,7 @@ export default {
         }),
       ]);
 
-      const notebookMsg = await notebook(
+      const notebookMsg = await logNotebook(
         interaction.client,
         targetUser.username,
         targetUser.id,

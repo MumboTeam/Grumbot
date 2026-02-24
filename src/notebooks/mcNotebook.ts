@@ -1,7 +1,68 @@
-import { Client, TextChannel } from "discord.js";
+import { Client, Message, TextChannel } from "discord.js";
 import config from "../config.js";
+import db from "../models/index.js";
 
-export default async function notebook(
+const { Case } = db;
+
+function getBase(content: string) {
+  const lines = content.split("\n");
+  if (lines.length < 3) return content;
+
+  // The first two lines should be preserved
+  const firstTwoLines = lines.slice(0, 2).join("\n");
+  // The rest make up the action and reason
+  const thirdLine = lines.slice(2).join("\n");
+
+  const parts = [];
+  let remaining = thirdLine;
+  let index;
+
+  // Extract first segment (action)
+  index = remaining.indexOf(" - ");
+  if (index === -1) return content;
+  parts.push(remaining.slice(0, index));
+  remaining = remaining.slice(index + 3);
+
+  // Try for a second segment (for length)
+  index = remaining.indexOf(" - ");
+  if (index !== -1) {
+    const maybeLength = remaining.slice(0, index);
+    const rest = remaining.slice(index + 3);
+    // Detect if that 2nd part looks like a duration (1 hour, 3 days, etc.)
+    if (
+      /^\s*\d+\s*(day|days|hour|hours|minute|minutes|second|seconds)\s*$/i.test(
+        maybeLength.trim(),
+      )
+    ) {
+      parts.push(maybeLength);
+    }
+  }
+
+  // Combine back the first two lines, and the parsed parts of the third line.
+  return firstTwoLines + "\n" + parts.join(" - ") + " - ";
+}
+
+export async function editReason(message: Message) {
+  if (!message.reference) return;
+
+  const replied = await message.channel.messages.fetch(
+    message.reference.messageId!,
+  );
+  if (replied.author.id != message.client.user.id) return;
+
+  await message.delete();
+  const reason = message.content;
+
+  const caseInfo = await Case.findOne({
+    where: { notebookMsgId: replied.id },
+  });
+
+  if (!caseInfo) return;
+  await caseInfo.update({ reason: reason });
+  replied.edit(getBase(replied.content) + reason);
+}
+
+export default async function logNotebook(
   client: Client,
   username: string,
   id: string,
@@ -10,10 +71,10 @@ export default async function notebook(
   mcId: string,
   action: string,
   length: string | null = null,
-  reason: string
+  reason: string,
 ) {
   const notebook = client.channels.cache.get(
-    config.mcNotebookChannelId
+    config.mcNotebookChannelId,
   ) as TextChannel;
 
   const content = `Discord - ${username} - ${id}\n${accountType} - ${mcName} - ${mcId}\n${action}${

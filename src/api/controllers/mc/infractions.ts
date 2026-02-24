@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { Op } from "sequelize";
 import { Client } from "discord.js";
 import db from "../../../models/index.js";
-import notebook from "../../../notebooks/mcNotebook.js";
+import logNotebook from "../../../notebooks/mcNotebook.js";
 import { fromMillis } from "../../../utils/time.js";
 import config from "../../../config.js";
 
@@ -39,7 +39,7 @@ export const createInfraction = (client: Client) => {
         return res.status(400).json({ error: "Moderator not found" });
       }
 
-      const notebookMsg = await notebook(
+      const notebookMsg = await logNotebook(
         client,
         member.username,
         member.id,
