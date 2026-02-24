@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import * as readline from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
 import db from "../models/index.js";
 import { Op } from "sequelize";
 
@@ -16,6 +18,7 @@ interface McCase {
   duration: number;
   playerUUID: string;
   adminUUID: string;
+  adminDisplayName?: any;
   reason: string;
   playerName: string;
 }
@@ -80,8 +83,41 @@ function mapAction(
   }
 }
 
+function getSource(displayName: any, uuid: string): string {
+  if (
+    !uuid ||
+    uuid === "00000000-0000-0000-0000-000000000000" ||
+    uuid === "console"
+  ) {
+    return "Server";
+  }
+  if (typeof displayName === "string") {
+    let clean = displayName
+      .replace(/§[0-9a-fk-or]/gi, "")
+      .replace(/[0-9a-fk-or]/gi, "");
+    clean = clean.replace(/\[.*?\]\s*/g, "").trim();
+    return clean || uuid;
+  }
+  if (displayName && Array.isArray(displayName.extra)) {
+    for (let i = displayName.extra.length - 1; i >= 0; i--) {
+      if (displayName.extra[i].insertion) return displayName.extra[i].insertion;
+    }
+  }
+  return uuid;
+}
+
+function dateToString(date: Date): string {
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  const off = date.getTimezoneOffset();
+  const sign = off > 0 ? "-" : "+";
+  const absOff = Math.abs(off);
+  const tzFormat = `${sign}${pad(Math.floor(absOff / 60))}${pad(absOff % 60)}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${tzFormat}`;
+}
+
 async function run() {
   console.log(`Starting Import...`);
+  const rl = readline.createInterface({ input, output });
 
   try {
     await sequelize.authenticate();
@@ -93,29 +129,72 @@ async function run() {
     const data: McModLogs = JSON.parse(rawData);
 
     const cases = [...data.history];
+    const activeCases = data.active || [];
     console.log(`Found ${cases.length} cases to process.`);
 
     let addedCount = 0;
     let skippedDuplicateCount = 0;
     let skippedNoMemberCount = 0;
+    const unlinkedBans: any[] = [];
 
     for (const item of cases) {
       const memberId = await resolveMember(item.playerUUID);
-      if (!memberId) {
-        console.warn(
-          `Skipping case: Member not found for UUID ${item.playerUUID} (${item.playerName})`,
-        );
-        skippedNoMemberCount++;
-        continue;
-      }
-
-      // Moderator is technically nullable
-      const moderatorId = await resolveMember(item.adminUUID);
-
       const action = mapAction(item.type);
       const length = item.duration === -1 ? undefined : item.duration * 1000;
       const createdAt = new Date(item.time * 1000);
       const reason = item.reason;
+
+      if (!memberId) {
+        skippedNoMemberCount++;
+        if (action === "Ban") {
+          const expiresStr =
+            item.duration === -1
+              ? "forever"
+              : dateToString(new Date(item.time * 1000 + item.duration * 1000));
+          unlinkedBans.push({
+            uuid: item.playerUUID,
+            name: item.playerName || item.playerUUID,
+            created: dateToString(createdAt),
+            source: getSource(item.adminDisplayName, item.adminUUID),
+            expires: expiresStr,
+            reason: item.reason,
+          });
+        }
+        continue;
+      }
+
+      const moderatorId = await resolveMember(item.adminUUID);
+
+      let shouldImport = true;
+      if (action === "Ban") {
+        if (length === undefined) {
+          const isActive = activeCases.some(
+            (c) =>
+              c.playerUUID === item.playerUUID &&
+              c.type === item.type &&
+              c.time === item.time,
+          );
+          if (!isActive) {
+            process.stdout.write("\n");
+            console.log(`\n--- Pending Ban Import ---`);
+            console.log(`UUID: ${item.playerUUID}`);
+            console.log(`Name: ${item.playerName}`);
+            console.log(`Moderator: ${item.adminUUID}`);
+            console.log(`Date: ${dateToString(createdAt)}`);
+            console.log(`Reason: ${item.reason}`);
+            const answer = await rl.question(
+              "Do you want to import this ban? (y/N): ",
+            );
+            if (answer.toLowerCase() !== "y") {
+              shouldImport = false;
+            }
+          }
+        }
+      }
+
+      if (!shouldImport) {
+        continue;
+      }
 
       // Duplicate Check
       const timeWindow = 5000;
@@ -149,7 +228,21 @@ async function run() {
         context: "Minecraft",
       });
       addedCount++;
-      process.stdout.write(`\rProcessed: ${addedCount}`);
+      process.stdout.write(
+        `\rProcessed: ${addedCount + skippedDuplicateCount + skippedNoMemberCount}`,
+      );
+    }
+
+    if (unlinkedBans.length > 0) {
+      const unlinkedPath = path.resolve(
+        process.cwd(),
+        "import data/unlinked_bans.json",
+      );
+      fs.writeFileSync(unlinkedPath, JSON.stringify(unlinkedBans, null, 2));
+      process.stdout.write("\n");
+      console.log(
+        `Wrote ${unlinkedBans.length} unlinked bans to ${unlinkedPath}`,
+      );
     }
 
     console.log("\nImport Finished.");
@@ -159,6 +252,7 @@ async function run() {
   } catch (error) {
     console.error("Error:", error);
   } finally {
+    rl.close();
     await sequelize.close();
   }
 }
