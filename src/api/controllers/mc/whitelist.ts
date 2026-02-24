@@ -54,7 +54,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       const ban = await Case.findOne({
         where: {
           memberId: member.id,
-          action: "Ban",
+          action: { [Op.or]: ["Ban", "Unban"] },
           context: "Minecraft",
         },
         attributes: {
@@ -70,7 +70,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         ],
       });
 
-      if (ban) {
+      if (ban && ban.action === "Ban") {
         let active = true;
         let expiryStr = "";
 
@@ -120,14 +120,14 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       const mute = await Case.findOne({
         where: {
           memberId: member.id,
-          action: "Mute",
+          action: { [Op.or]: ["Mute", "Unmute"] },
           context: "Minecraft",
         },
         order: [["createdAt", "DESC"]],
       });
 
       let muteExpiry: number | null = null;
-      if (mute) {
+      if (mute && mute.action === "Mute") {
         if (mute.length) {
           const expiryTime = new Date(mute.createdAt).getTime() + mute.length;
           if (Date.now() < expiryTime) {
