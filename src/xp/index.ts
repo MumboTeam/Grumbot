@@ -45,7 +45,7 @@ export function levelForXp(xp: number): number {
 
 export async function getRank(xp: number): Promise<number> {
   const higherRankedCount = await Member.count({
-    where: { xp: { [Op.gt]: xp } },
+    where: { xp: { [Op.gt]: xp }, inServer: true },
   });
 
   return higherRankedCount + 1;
