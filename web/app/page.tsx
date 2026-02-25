@@ -1,3 +1,5 @@
+import SignInButton from "./components/SignInButton";
+
 export default function Home() {
   return (
     <div className="flex h-dvh flex-col items-center justify-center gap-5 max-md:-mt-16">
@@ -12,6 +14,7 @@ export default function Home() {
           The multi-purpose bot for the Mumbo Jumbo Discord.
         </h2>
       </div>
+      <SignInButton />
     </div>
   );
 }
