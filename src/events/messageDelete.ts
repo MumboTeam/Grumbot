@@ -1,4 +1,10 @@
-import { Events, EmbedBuilder, Message, PartialMessage } from "discord.js";
+import {
+  Events,
+  EmbedBuilder,
+  Message,
+  PartialMessage,
+  escapeMarkdown,
+} from "discord.js";
 import config from "../config.js";
 
 export default {
@@ -29,7 +35,7 @@ export default {
     const log = new EmbedBuilder()
       .setColor(parseInt(config.colors.alert))
       .setAuthor({
-        name: author.user.username,
+        name: escapeMarkdown(author.user.username),
         iconURL: author.avatarURL() ?? author.user.avatarURL() ?? undefined,
       });
 

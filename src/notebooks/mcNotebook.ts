@@ -1,4 +1,4 @@
-import { Client, Message, TextChannel } from "discord.js";
+import { Client, escapeMarkdown, Message, TextChannel } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 
@@ -77,7 +77,7 @@ export default async function logNotebook(
     config.mcNotebookChannelId,
   ) as TextChannel;
 
-  const content = `Discord - ${username} - ${id}\n${accountType} - ${mcName} - ${mcId}\n${action}${
+  const content = `Discord - ${escapeMarkdown(username)} - ${id}\n${accountType} - ${escapeMarkdown(mcName)} - ${mcId}\n${action}${
     length ? ` - ${length}` : ""
   } - ${reason}`;
 
