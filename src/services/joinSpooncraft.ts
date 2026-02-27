@@ -43,7 +43,7 @@ export async function grantSpooncraftRole(member: GuildMember) {
   const latestBan = await Case.findOne({
     where: {
       memberId: member.id,
-      context: "Minecraft",
+      context: "Spooncraft",
       action: { [Op.in]: ["Ban", "Unban"] },
     },
     order: [

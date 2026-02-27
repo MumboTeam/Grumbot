@@ -20,7 +20,9 @@
     "dev": "tsx watch src/index.ts",
     "dev:all": "concurrently \"tsx watch src/index.ts\" \"cd web && npm run dev\"",
     "deploy-commands": "node dist/misc_actions/deploy-commands.js",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "tsx src/misc_actions/migrate.ts db:migrate",
+    "db:migrate:undo": "tsx src/misc_actions/migrate.ts db:migrate:undo"
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
@@ -44,6 +46,7 @@
     "@types/ws": "^8.18.1",
     "@types/xml2js": "^0.4.14",
     "eslint": "^9.39.2",
+    "sequelize-cli": "^6.6.5",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.51.0"

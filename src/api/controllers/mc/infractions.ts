@@ -59,7 +59,7 @@ export const createInfraction = (client: Client) => {
         length,
         reason,
         notebookMsgId: notebookMsg.id,
-        context: "Minecraft",
+        context: "Spooncraft",
       });
 
       // If we are perma-banning somebody, then they shouldn't be able to see the spooncraft channels

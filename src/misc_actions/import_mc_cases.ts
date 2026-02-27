@@ -209,7 +209,7 @@ async function run() {
               new Date(createdAt.getTime() + timeWindow),
             ],
           },
-          context: "Minecraft",
+          context: "Spooncraft",
         },
       });
 
@@ -225,7 +225,7 @@ async function run() {
         length,
         reason,
         createdAt,
-        context: "Minecraft",
+        context: "Spooncraft",
       });
       addedCount++;
       process.stdout.write(

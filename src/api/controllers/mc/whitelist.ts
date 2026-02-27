@@ -55,7 +55,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         where: {
           memberId: member.id,
           action: { [Op.or]: ["Ban", "Unban"] },
-          context: "Minecraft",
+          context: "Spooncraft",
         },
         attributes: {
           exclude: ["id", "memberId", "moderatorId", "notebookMsgId"],
@@ -121,7 +121,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         where: {
           memberId: member.id,
           action: { [Op.or]: ["Mute", "Unmute"] },
-          context: "Minecraft",
+          context: "Spooncraft",
         },
         order: [["createdAt", "DESC"]],
       });

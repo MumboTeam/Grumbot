@@ -5,7 +5,7 @@ export interface ReminderAttributes {
   id: number;
   message: string;
   timestamp: Date;
-  repeat_type: "none" | "daily" | "weekly" | "monthly";
+  repeat_type: "none" | "daily" | "weekly" | "monthly" | "yearly";
   memberId: string;
   channelId?: string | null;
   targetUsers?: string | null;
@@ -43,7 +43,7 @@ export default (sequelize: Sequelize) => {
         allowNull: false,
         defaultValue: "none",
         validate: {
-          isIn: [["none", "daily", "weekly", "monthly"]],
+          isIn: [["none", "daily", "weekly", "monthly", "yearly"]],
         },
       },
       memberId: {

@@ -261,7 +261,7 @@ export default (client: Client) => {
                 ...whereClause,
                 [Op.or]: [
                   { action: { [Op.ne]: "Verbal" } },
-                  { context: "Minecraft" },
+                  { context: "Spooncraft" },
                 ],
               };
             } else {
@@ -274,7 +274,7 @@ export default (client: Client) => {
             whereClause.context = "Discord";
           } else if (isSpooncraft) {
             // Spooncraft sees Spooncraft Only
-            whereClause.context = "Minecraft";
+            whereClause.context = "Spooncraft";
           } else {
             // Everyone else sees nothing
             whereClause = null;

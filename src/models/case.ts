@@ -10,7 +10,7 @@ export interface CaseAttributes {
   length?: number;
   reason?: string;
   notebookMsgId?: string;
-  context: "Discord" | "Minecraft";
+  context: "Discord" | "Spooncraft" | "Events";
   createdAt: Date;
 }
 
