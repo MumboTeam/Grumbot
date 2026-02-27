@@ -13,7 +13,10 @@ import {
 } from "../templates/errors.js";
 import { getMemberPermissions } from "../utils/permissions.js";
 
-type CheckRolesSuccessWithMember = { ok: true; targetMember: GuildMember };
+type CheckRolesSuccessWithMember = {
+  ok: true;
+  targetMember: GuildMember | null;
+};
 type CheckRolesSuccess = { ok: true };
 type CheckRolesFailure = { ok: false; reply: InteractionReplyOptions };
 
@@ -84,31 +87,43 @@ export async function validatePermissions(
       };
     }
 
-    const targetMember = await interaction.guild!.members.fetch(targetUser.id);
-    const executorMember = interaction.member as GuildMember;
-
-    const targetHighestRole = targetMember.roles.highest;
-    const executorHighestRole = executorMember.roles.highest;
-
-    if (targetHighestRole.position >= executorHighestRole.position) {
-      return {
-        ok: false,
-        reply: ROLE_ISSUE(action, targetUser.username),
-      };
+    let targetMember: GuildMember | null = null;
+    try {
+      targetMember = await interaction.guild!.members.fetch(targetUser.id);
+    } catch {
+      // User is not in the guild
     }
 
-    const botMember = await interaction.guild!.members.fetch(
-      interaction.client.user.id,
-    );
+    if (targetMember) {
+      const executorMember = await interaction
+        .guild!.members.fetch(interaction.user.id)
+        .catch(() => interaction.member as GuildMember);
 
-    if (targetHighestRole.position >= botMember.roles.highest.position) {
-      return {
-        ok: false,
-        reply: BOT_ROLE_ISSUE(action, targetUser.username),
-      };
+      const targetHighestRole = targetMember.roles.highest;
+      const executorHighestRole = executorMember.roles.highest;
+
+      if (targetHighestRole.position >= executorHighestRole.position) {
+        return {
+          ok: false,
+          reply: ROLE_ISSUE(action, targetUser.username),
+        };
+      }
+
+      const botMember = await interaction.guild!.members.fetch(
+        interaction.client.user.id,
+      );
+
+      if (targetHighestRole.position >= botMember.roles.highest.position) {
+        return {
+          ok: false,
+          reply: BOT_ROLE_ISSUE(action, targetUser.username),
+        };
+      }
+
+      return { ok: true, targetMember };
     }
 
-    return { ok: true, targetMember };
+    return { ok: true, targetMember: null };
   }
 
   return { ok: true };

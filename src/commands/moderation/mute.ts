@@ -118,7 +118,7 @@ export default {
       }
 
       // Mute them
-      await result.targetMember.timeout(duration, reason);
+      await result.targetMember?.timeout(duration, reason);
 
       // Send the feedback
       if (interaction.channel?.isSendable()) {

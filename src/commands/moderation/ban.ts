@@ -99,7 +99,7 @@ export default {
         console.log(error);
       }
 
-      await result.targetMember.ban({ reason: reason });
+      await interaction.guild!.members.ban(targetUser.id, { reason: reason });
 
       if (interaction.channel?.isSendable()) {
         await interaction.channel.send({ embeds: [reply] });

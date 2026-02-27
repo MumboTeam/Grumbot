@@ -57,7 +57,7 @@ export default {
         context: "Discord",
       });
 
-      await result.targetMember.timeout(null, reason);
+      await result.targetMember?.timeout(null, reason);
 
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
