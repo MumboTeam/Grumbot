@@ -49,6 +49,10 @@ export default {
       "utf-8",
     );
     const rulesText = fs.readFileSync(path.join(baseDir, "rules.md"), "utf-8");
+    const whitelistText = fs.readFileSync(
+      path.join(baseDir, "whitelist.md"),
+      "utf-8",
+    );
     const ipsText = fs.readFileSync(path.join(baseDir, "ips.md"), "utf-8");
     const linksText = fs.readFileSync(path.join(baseDir, "links.md"), "utf-8");
     const settingsText = fs.readFileSync(
@@ -65,6 +69,10 @@ export default {
       .setColor(parseInt(config.colors.primary))
       .setDescription(rulesText);
 
+    const whitelist = new EmbedBuilder()
+      .setColor(parseInt(config.colors.primary))
+      .setDescription(whitelistText);
+
     const ips = new EmbedBuilder()
       .setColor(parseInt(config.colors.primary))
       .setDescription(ipsText);
@@ -79,6 +87,7 @@ export default {
 
     info.push(welcome);
     info.push(rules);
+    info.push(whitelist);
     info.push(ips);
     info.push(links);
     info.push(settings);
