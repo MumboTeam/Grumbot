@@ -83,6 +83,10 @@ export async function awardXp(guildMember: GuildMember, amount: number) {
 }
 
 export async function onMessage(message: Message) {
+  if (config.ignoredChannels.includes(message.channelId)) {
+    return;
+  }
+
   if (cooldown.onCooldown(message.author.id)) {
     return;
   }
