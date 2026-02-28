@@ -56,11 +56,15 @@ export async function editReason(message: Message) {
 
   if (!caseInfo) return;
   await caseInfo.update({ reason: reason });
-  replied.edit(getBase(replied.content) + reason);
+  replied.edit({
+    content: getBase(replied.content) + reason,
+    allowedMentions: { parse: [] },
+  });
 }
 
 export default async function logNotebook(
   client: Client,
+  moderator: string,
   username: string,
   id: string,
   action: string,
@@ -71,13 +75,18 @@ export default async function logNotebook(
     config.notebookChannelId,
   ) as TextChannel;
 
-  const content = `${escapeMarkdown(username)} - ${id} - ${action}${
+  const content = `**<@${moderator}>:** ${escapeMarkdown(username)} - ${id} - ${action}${
     length ? ` - ${length}` : ""
   } - ${reason}`;
 
-  const message = await notebook.send(content).then((message) => {
-    return message;
-  });
+  const message = await notebook
+    .send({
+      content: content,
+      allowedMentions: { parse: [] },
+    })
+    .then((message) => {
+      return message;
+    });
 
   return message;
 }

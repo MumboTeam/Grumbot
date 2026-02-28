@@ -6,15 +6,15 @@ const { Case } = db;
 
 function getBase(content: string) {
   const lines = content.split("\n");
-  if (lines.length < 3) return content;
+  if (lines.length < 4) return content;
 
-  // The first two lines should be preserved
-  const firstTwoLines = lines.slice(0, 2).join("\n");
+  // The first three lines should be preserved
+  const firstThreeLines = lines.slice(0, 3).join("\n");
   // The rest make up the action and reason
-  const thirdLine = lines.slice(2).join("\n");
+  const fourthLine = lines.slice(3).join("\n");
 
   const parts = [];
-  let remaining = thirdLine;
+  let remaining = fourthLine;
   let index;
 
   // Extract first segment (action)
@@ -38,8 +38,8 @@ function getBase(content: string) {
     }
   }
 
-  // Combine back the first two lines, and the parsed parts of the third line.
-  return firstTwoLines + "\n" + parts.join(" - ") + " - ";
+  // Combine back the first three lines, and the parsed parts of the fourth line.
+  return firstThreeLines + "\n" + parts.join(" - ") + " - ";
 }
 
 export async function editReason(message: Message) {
@@ -59,11 +59,15 @@ export async function editReason(message: Message) {
 
   if (!caseInfo) return;
   await caseInfo.update({ reason: reason });
-  replied.edit(getBase(replied.content) + reason);
+  replied.edit({
+    content: getBase(replied.content) + reason,
+    allowedMentions: { parse: [] },
+  });
 }
 
 export default async function logNotebook(
   client: Client,
+  moderator: string,
   username: string,
   id: string,
   accountType: string,
@@ -77,13 +81,18 @@ export default async function logNotebook(
     config.mcNotebookChannelId,
   ) as TextChannel;
 
-  const content = `Discord - ${escapeMarkdown(username)} - ${id}\n${accountType} - ${escapeMarkdown(mcName)} - ${mcId}\n${action}${
+  const content = `**<@${moderator}>:**\nDiscord - ${escapeMarkdown(username)} - ${id}\n${accountType} - ${escapeMarkdown(mcName)} - ${mcId}\n${action}${
     length ? ` - ${length}` : ""
   } - ${reason}`;
 
-  const message = await notebook.send(content).then((message) => {
-    return message;
-  });
+  const message = await notebook
+    .send({
+      content: content,
+      allowedMentions: { parse: [] },
+    })
+    .then((message) => {
+      return message;
+    });
 
   return message;
 }

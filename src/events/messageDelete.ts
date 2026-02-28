@@ -10,18 +10,56 @@ import config from "../config.js";
 export default {
   name: Events.MessageDelete,
   async execute(message: Message | PartialMessage) {
+    if (
+      message.channelId === config.notebookChannelId ||
+      message.channelId === config.mcNotebookChannelId
+    ) {
+      const db = (await import("../models/index.js")).default;
+      const { Case } = db;
+
+      const caseInfo = await Case.findOne({
+        where: { notebookMsgId: message.id },
+      });
+
+      if (caseInfo) {
+        const log = new EmbedBuilder()
+          .setColor(parseInt(config.colors.alert))
+          .setTitle("Modlog Deleted")
+          .setDescription(
+            `**Case ${caseInfo.id} was deleted**\nThe case has been removed from the database.`,
+          )
+          .addFields([
+            {
+              name: "Member",
+              value: `<@${caseInfo.memberId}>`,
+            },
+            {
+              name: caseInfo.action,
+              value: caseInfo.reason ?? "No reason provided",
+            },
+          ]);
+
+        const channel = message.client.channels.cache.get(config.logChannelId);
+        if (channel && channel.isSendable())
+          await channel.send({ embeds: [log] });
+
+        await caseInfo.destroy();
+      }
+
+      return;
+    }
+
+    if (message.partial) {
+      // Can't log what we don't know
+      return;
+    }
+
     if (config.ignoredChannels.includes(message.channelId)) {
       return;
     }
 
     //Check that we are paying attention to the right server
     if (message.guildId != config.guildId) {
-      return;
-    }
-
-    // Partial messages might not have content or author
-    if (message.partial) {
-      // Can't log what we don't know
       return;
     }
 

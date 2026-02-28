@@ -76,6 +76,7 @@ export default {
 
       const notebookMsg = await logNotebook(
         interaction.client,
+        interaction.user.id,
         targetUser.username,
         targetUser.id,
         "Mute",

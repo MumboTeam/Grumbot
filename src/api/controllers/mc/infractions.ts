@@ -41,6 +41,7 @@ export const createInfraction = (client: Client) => {
 
       const notebookMsg = await logNotebook(
         client,
+        moderator.id,
         member.username,
         member.id,
         // If the legth is 16, it's a bedrock Xuid
