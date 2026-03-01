@@ -64,6 +64,12 @@ interface Secrets {
   floodgate_db_user: string;
   floodgate_db_password: string;
   floodgate_db_database: string;
+  redisHost: string;
+  redisPort: number;
+  redisUser: string;
+  redisPassword: string;
+  redisTls: boolean;
+  redisServername: string;
   youtubeCallbackUrl: string;
   discordApiUrl: string;
   discordRedirectUrl: string;
