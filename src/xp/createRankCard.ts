@@ -19,10 +19,6 @@ registerFont("./assets/fonts/LeagueSpartan-Bold.ttf", {
   family: "League Spartan",
   weight: "bold",
 });
-registerFont("./assets/fonts/NotoSans-Bold.ttf", {
-  family: "Noto Sans",
-  weight: "bold",
-});
 
 function ellipsise(text: string, maxLength: number) {
   const graphemes = splitter.splitGraphemes(text);
@@ -56,7 +52,7 @@ async function drawSegmentedText(
 
     if (type === "text") {
       // 1. Draw Text (Synchronous)
-      ctx.font = `bold ${textFontSize}px "League Spartan", "Noto Sans"`;
+      ctx.font = `bold ${textFontSize}px "League Spartan"`;
 
       // default "top" baseline shifts the entire text downwards based on the max ascent,
       // which has issues with wierd unicode characters
