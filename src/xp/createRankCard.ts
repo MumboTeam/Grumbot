@@ -19,6 +19,10 @@ registerFont("./assets/fonts/LeagueSpartan-Bold.ttf", {
   family: "League Spartan",
   weight: "bold",
 });
+registerFont("./assets/fonts/NotoSans-Bold.ttf", {
+  family: "Noto Sans",
+  weight: "bold",
+});
 
 function ellipsise(text: string, maxLength: number) {
   const graphemes = splitter.splitGraphemes(text);
@@ -52,8 +56,18 @@ async function drawSegmentedText(
 
     if (type === "text") {
       // 1. Draw Text (Synchronous)
-      ctx.font = `bold ${textFontSize}px "League Spartan"`;
-      ctx.fillText(content, currentX, startY);
+      ctx.font = `bold ${textFontSize}px "League Spartan", "Noto Sans"`;
+
+      // default "top" baseline shifts the entire text downwards based on the max ascent,
+      // which has issues with wierd unicode characters
+      // switch to alphabetic and manually add the baseline offset (0.76em)
+      // Thanks so so much for making me do this all you wacky name havers 💀
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(content, currentX, startY + textFontSize * 0.76);
+
+      // Restore to top for everything else
+      ctx.textBaseline = "top";
+
       currentX += ctx.measureText(content).width;
     } else if (type === "emoji") {
       // 2. Draw Emoji (Asynchronous - must load image)
@@ -271,7 +285,6 @@ export async function createRankCard(member: GuildMember, xp: number) {
   }
   // 1. Username
   ctx.textAlign = "left";
-  ctx.textDrawingMode = "glyph";
   ctx.fillStyle = "#000000";
   await drawSegmentedText(
     ctx,
