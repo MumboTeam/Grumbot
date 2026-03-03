@@ -9,6 +9,7 @@ import {
 } from "discord.js";
 import db from "../models/index.js";
 import config from "../config.js";
+import { CUSTOM_ISSUE } from "../templates/errors.js";
 
 const { Member } = db;
 
@@ -20,6 +21,15 @@ export default async function spooncraftSettings(
   });
 
   if (!settings) return;
+
+  if (settings.spooncraft == null) {
+    await interaction.reply(
+      CUSTOM_ISSUE(
+        "You must be a member of Spooncraft to adjust these settings.",
+      ),
+    );
+    return;
+  }
 
   let notifications = settings.spooncraftNotifications;
   let events = settings.spooncraftEvents;
