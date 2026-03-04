@@ -19,6 +19,9 @@ notebookChannelId = "1422605598804934656"
 # Channel used for Minecraft moderation logs.
 mcNotebookChannelId = "1428075117455478865"
 
+# Channel used for Event moderation logs.
+eventsNotebookChannelId = "1478203590110875722"
+
 # Channel where YouTube upload alerts will be sent.
 videoAlertChannelId = "892054451731451927"
 
@@ -37,6 +40,7 @@ ignoredChannels = [
   "1420995700182745138",  # log channel
   "1422605598804934656",  # discord notebook
   "1428075117455478865",  # mc notebook
+  "1478203590110875722",  # events notebook
 ]
 
 
@@ -47,10 +51,7 @@ spooncraftAdmin = "ROLE_ID_FOR_SPOONCRAFT_ADMIN"
 spooncraft = "ROLE_ID_FOR_SC"
 events = "ROLE_ID_FOR_EVENTS"
 
-devIds = [
-  "643866552793432086",
-  "220584716804423680"
-]
+devIds = []
 
 
 ## #############################################
@@ -64,7 +65,10 @@ devIds = [
 FgPrefix = "."
 
 # The level at which *new* players can join spooncraft
-spooncraftLevel = 10
+spooncraftLevel = 15
+
+# Spooncraft infraction roles
+spooncraftMutedRoleId = "ROLE_ID_FOR_SPOONCRAFT_MUTED"
 
 # The role given to players who have reached the spooncraft level *and* linked an account
 SpooncraftPlayerRole = "ROLE_ID_FOR_SPOONCRAFT_PLAYER"
@@ -72,6 +76,13 @@ spooncraftNotificationsRole = "ROLE_ID_FOR_NOTIFICATIONS"
 spooncraftEventsRole = "ROLE_ID_FOR_EVENTS"
 
 spooncraftJoinMessageChannel = "CHANNEL_ID_FOR_SPOONCRAFT_JOIN_MESSAGES"
+
+# The level which you must *currently* be to join events
+eventsLevel = 5
+
+# Events infraction roles
+eventsBannedRoleId = "ROLE_ID_FOR_EVENTS_BANNED"
+eventsMutedRoleId = "ROLE_ID_FOR_EVENTS_MUTED"
 
 
 ## #############################################

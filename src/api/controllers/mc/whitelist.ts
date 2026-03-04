@@ -15,7 +15,7 @@ const { Case, Member, McCode } = db;
 
 export const checkWhitelist = async (req: Request, res: Response) => {
   try {
-    const { uuid, name, spooncraft, level } = req.body;
+    const { uuid, name, spooncraft, level, type } = req.body;
 
     if (!uuid) {
       return res.status(400).json({ error: "uuid is required" });
@@ -50,12 +50,22 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         }
       }
 
+      const capitalizedType = type
+        ? String(type).charAt(0).toUpperCase() + String(type).slice(1)
+        : "Spooncraft";
+
+      if (!["Spooncraft", "Events"].includes(capitalizedType)) {
+        return res
+          .status(400)
+          .json({ error: "Invalid type. Must be 'spooncraft' or 'events'." });
+      }
+
       // Check for Bans
       const ban = await Case.findOne({
         where: {
           memberId: member.id,
           action: { [Op.or]: ["Ban", "Unban"] },
-          context: "Spooncraft",
+          context: capitalizedType,
         },
         attributes: {
           exclude: ["id", "memberId", "moderatorId", "notebookMsgId"],
@@ -100,20 +110,41 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         }
       }
 
-      // Spooncraft Check
-      if (spooncraft && !member.spooncraft) {
-        return res.status(200).json({
-          allowed: false,
-          kickMessage: getLevelMessage(),
-        });
-      }
+      if (type) {
+        const typeStr = String(type).toLowerCase();
 
-      // Level Check
-      if (level && levelForXp(member.xp || 0) < level) {
-        return res.status(200).json({
-          allowed: false,
-          kickMessage: getLevelMessage(),
-        });
+        if (typeStr === "events") {
+          const requiredLevel = config.minecraft.eventsLevel;
+          if (levelForXp(member.xp || 0) < requiredLevel) {
+            return res.status(200).json({
+              allowed: false,
+              kickMessage: getLevelMessage(),
+            });
+          }
+        } else if (typeStr === "spooncraft") {
+          if (!member.spooncraft) {
+            return res.status(200).json({
+              allowed: false,
+              kickMessage: getLevelMessage(),
+            });
+          }
+        }
+      } else {
+        // Spooncraft Check
+        if (spooncraft && !member.spooncraft) {
+          return res.status(200).json({
+            allowed: false,
+            kickMessage: getLevelMessage(),
+          });
+        }
+
+        // Level Check
+        if (level && levelForXp(member.xp || 0) < level) {
+          return res.status(200).json({
+            allowed: false,
+            kickMessage: getLevelMessage(),
+          });
+        }
       }
 
       // Check for active Mute
@@ -121,7 +152,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         where: {
           memberId: member.id,
           action: { [Op.or]: ["Mute", "Unmute"] },
-          context: "Spooncraft",
+          context: capitalizedType,
         },
         order: [["createdAt", "DESC"]],
       });

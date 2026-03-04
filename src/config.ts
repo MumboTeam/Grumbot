@@ -9,17 +9,23 @@ interface AppConfig {
   logChannelId: string;
   notebookChannelId: string;
   mcNotebookChannelId: string;
+  eventsNotebookChannelId: string;
   videoAlertChannelId: string;
   rankCheckChannelId: string;
   ignoredChannels: string[];
   minecraft: {
     FgPrefix: string;
-    mcBannedRoleId: string;
     spooncraftLevel: number;
+    spooncraftBannedRoleId: string;
+    spooncraftMutedRoleId: string;
     SpooncraftPlayerRole: string;
     spooncraftNotificationsRole: string;
     spooncraftEventsRole: string;
     spooncraftJoinMessageChannel: string;
+
+    eventsLevel: number;
+    eventsBannedRoleId: string;
+    eventsMutedRoleId: string;
   };
   colors: {
     primary: string;
