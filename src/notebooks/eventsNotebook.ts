@@ -2,7 +2,7 @@ import { Client, escapeMarkdown, Message, TextChannel } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 
-const { Case, Member } = db;
+const { Case } = db;
 
 function getBase(content: string) {
   // And this one is the jankiest of them all 🎉
@@ -74,9 +74,9 @@ export default async function logNotebook(
   moderator: string,
   username: string,
   id: string,
-  accountType: string | null | undefined,
-  mcName: string | null | undefined,
-  mcId: string | null | undefined,
+  accountType: string | null,
+  mcName: string | null,
+  mcId: string | null,
   action: string,
   length: string | null = null,
   reason: string,
@@ -85,28 +85,9 @@ export default async function logNotebook(
     config.eventsNotebookChannelId,
   ) as TextChannel;
 
-  let finalAccountType = accountType;
-  let finalMcName = mcName;
-  let finalMcId = mcId;
-
-  if (!finalAccountType || !finalMcName || !finalMcId) {
-    const member = await Member.findByPk(id);
-    if (member) {
-      if (member.javaId) {
-        finalAccountType = "Java";
-        finalMcName = member.javaUsername || "Unknown";
-        finalMcId = member.javaId;
-      } else if (member.bedrockId) {
-        finalAccountType = "Bedrock";
-        finalMcName = member.bedrockUsername || "Unknown";
-        finalMcId = member.bedrockId;
-      }
-    }
-  }
-
   const mcLine =
-    finalAccountType && finalMcName && finalMcId
-      ? `\n${finalAccountType} - ${escapeMarkdown(finalMcName)} - ${finalMcId}`
+    accountType && mcName && mcId
+      ? `\n${accountType} - ${escapeMarkdown(mcName)} - ${mcId}`
       : "";
 
   const content = `**<@${moderator}>:**\nDiscord - ${escapeMarkdown(username)} - ${id}${mcLine}\n${action}${

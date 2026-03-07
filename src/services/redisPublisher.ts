@@ -22,9 +22,10 @@ publisher.connect().catch((err) => {
 });
 
 export interface InfractionPayload {
-  userId: string;
-  moderatorId: string;
-  type: "warn" | "mute" | "unmute" | "ban" | "unban";
+  targetUuid: string;
+  targetName: string;
+  moderatorName: string;
+  action: "warn" | "mute" | "unmute" | "ban" | "unban";
   reason: string;
   duration?: number;
   timestamp: number;

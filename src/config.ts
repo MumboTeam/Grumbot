@@ -16,7 +16,6 @@ interface AppConfig {
   minecraft: {
     FgPrefix: string;
     spooncraftLevel: number;
-    spooncraftBannedRoleId: string;
     spooncraftMutedRoleId: string;
     SpooncraftPlayerRole: string;
     spooncraftNotificationsRole: string;

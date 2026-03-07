@@ -40,6 +40,11 @@ export interface MemberInstance
   apiKeys?: ApiKeyInstance[];
 
   isLinked: () => boolean;
+  getPrimaryMinecraftAccount: () => {
+    accountType: string | null;
+    mcName: string | null;
+    mcId: string | null;
+  };
 
   associate?: (models: DbInterface) => void;
 }
@@ -157,6 +162,26 @@ export default (sequelize: Sequelize) => {
 
   (Member as any).prototype.isLinked = function (this: MemberInstance) {
     return !!(this.javaId || this.bedrockId);
+  };
+
+  (Member as any).prototype.getPrimaryMinecraftAccount = function (
+    this: MemberInstance,
+  ) {
+    let accountType: string | null = null;
+    let mcName: string | null = null;
+    let mcId: string | null = null;
+
+    if (this.javaId) {
+      accountType = "Java";
+      mcName = this.javaUsername || "Unknown";
+      mcId = this.javaId;
+    } else if (this.bedrockId) {
+      accountType = "Bedrock";
+      mcName = this.bedrockUsername || "Unknown";
+      mcId = this.bedrockId;
+    }
+
+    return { accountType, mcName, mcId };
   };
 
   return Member;
