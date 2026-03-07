@@ -19,6 +19,7 @@ import {
   CUSTOM_ISSUE,
 } from "../../templates/errors.js";
 import { publishInfraction } from "../../services/redisPublisher.js";
+import { scheduleMuteTimer } from "../../services/muteScheduler.js";
 
 const { Case, Member } = db;
 
@@ -176,7 +177,7 @@ export default {
             ? "Events"
             : "Discord";
 
-      await Case.create({
+      const createdCase = await Case.create({
         memberId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Mute",
@@ -187,6 +188,8 @@ export default {
       });
 
       if (type === "spooncraft" || type === "events") {
+        scheduleMuteTimer(interaction.client, createdCase);
+
         await publishInfraction(`${type}:infractions`, {
           targetUuid: targetMcAccount.mcId!,
           targetName: targetMcAccount.mcName || "Unknown",

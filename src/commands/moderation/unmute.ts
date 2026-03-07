@@ -11,6 +11,7 @@ import db from "../../models/index.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
 import { publishInfraction } from "../../services/redisPublisher.js";
+import { cancelMuteTimer } from "../../services/muteScheduler.js";
 
 const { Case, Member } = db;
 
@@ -116,6 +117,18 @@ export default {
       });
 
       if (type === "spooncraft" || type === "events") {
+        const activeMutes = await Case.findAll({
+          where: {
+            memberId: targetUser.id,
+            action: "Mute",
+            context: context,
+          },
+        });
+
+        for (const mute of activeMutes) {
+          cancelMuteTimer(mute.id);
+        }
+
         await publishInfraction(`${type}:infractions`, {
           targetUuid: targetMcAccount.mcId!,
           targetName: targetMcAccount.mcName || "Unknown",

@@ -6,6 +6,7 @@ import type { MemberInstance } from "../models/member.js";
 import api from "../api/index.js";
 import { scheduleCleanup } from "../utils/cleanup.js";
 import { initScheduler } from "../services/reminderScheduler.js";
+import { initMuteScheduler } from "../services/muteScheduler.js";
 
 const { sequelize, floodgateSequelize, Subscription, Member } = db;
 
@@ -165,6 +166,9 @@ export default {
 
     // Start Reminder Scheduler
     initScheduler(client);
+
+    // Start Mute Scheduler
+    initMuteScheduler(client);
 
     console.log(`Logged in as ${client.user!.tag}!`);
   },
