@@ -195,7 +195,10 @@ async function run(): Promise<void> {
       for (const member of upsertBuffer) {
         if (member.javaId && member.bedrockId) {
           linkedPlayerBuffer.push({
-            bedrockId: Buffer.from(member.bedrockId.padStart(32, "0"), "hex"),
+            bedrockId: Buffer.from(
+              BigInt(member.bedrockId).toString(16).padStart(32, "0"),
+              "hex",
+            ),
             javaUniqueId: Buffer.from(member.javaId.replace(/-/g, ""), "hex"),
             javaUsername: member.javaUsername || "",
           });

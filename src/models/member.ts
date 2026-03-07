@@ -119,7 +119,10 @@ export default (sequelize: Sequelize) => {
             if (oldBedrockId) {
               await LinkedPlayer.destroy({
                 where: {
-                  bedrockId: Buffer.from(oldBedrockId.padStart(32, "0"), "hex"),
+                  bedrockId: Buffer.from(
+                    BigInt(oldBedrockId).toString(16).padStart(32, "0"),
+                    "hex",
+                  ),
                 },
               });
             }
@@ -127,7 +130,7 @@ export default (sequelize: Sequelize) => {
 
           await LinkedPlayer.upsert({
             bedrockId: Buffer.from(
-              instance.bedrockId!.padStart(32, "0"),
+              BigInt(instance.bedrockId!).toString(16).padStart(32, "0"),
               "hex",
             ),
             javaUniqueId: Buffer.from(
@@ -149,7 +152,10 @@ export default (sequelize: Sequelize) => {
           if (oldBedrockId && oldJavaId) {
             await LinkedPlayer.destroy({
               where: {
-                bedrockId: Buffer.from(oldBedrockId.padStart(32, "0"), "hex"),
+                bedrockId: Buffer.from(
+                  BigInt(oldBedrockId).toString(16).padStart(32, "0"),
+                  "hex",
+                ),
               },
             });
           }
