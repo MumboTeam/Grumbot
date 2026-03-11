@@ -2,110 +2,79 @@ import { Client } from "discord.js";
 import db from "../models/index.js";
 import { Op } from "sequelize";
 import config from "../config.js";
+import { CaseInstance } from "../models/case.js";
+import { PollingScheduler } from "../utils/scheduler.js";
 
-const { Case, sequelize } = db;
+const { Case } = db;
 
-const activeMuteTimers = new Set<number>();
+// 24 hours
+const POLL_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
+const MUTE_RECOVERY_WINDOW = 48 * 60 * 60 * 1000; // 48 hours
+const MAX_REALISTIC_MUTE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 year
+
+let muteScheduler: PollingScheduler<CaseInstance>;
 
 export const initMuteScheduler = (client: Client) => {
-  scheduleMutes(client);
+  muteScheduler = new PollingScheduler(
+    POLL_INTERVAL,
+    async () => {
+      const now = Date.now();
+      console.log("Checking active spooncraft/events mutes...");
+      const cases = await Case.findAll({
+        where: {
+          action: {
+            [Op.in]: ["Mute", "Unmute"],
+          },
+          context: {
+            [Op.in]: ["Spooncraft", "Events"],
+          },
+          createdAt: {
+            [Op.gt]: new Date(
+              now - MAX_REALISTIC_MUTE_DURATION - MUTE_RECOVERY_WINDOW,
+            ),
+          },
+        },
+        order: [["createdAt", "DESC"]],
+      });
 
-  // Run the scheduler daily
-  setInterval(
-    () => {
-      scheduleMutes(client);
+      const latestCases = new Map<string, CaseInstance>();
+      for (const c of cases) {
+        const key = `${c.memberId}-${c.context}`;
+        if (!latestCases.has(key)) {
+          latestCases.set(key, c);
+        }
+      }
+
+      const validMutes: CaseInstance[] = [];
+      for (const c of latestCases.values()) {
+        if (c.action === "Mute" && c.length != null) {
+          validMutes.push(c);
+        }
+      }
+
+      console.log(validMutes);
+
+      return validMutes;
     },
-    24 * 60 * 60 * 1000,
+    (mute) => `${mute.memberId}-${mute.context}`,
+    (mute) => new Date(mute.createdAt.getTime() + Number(mute.length)),
+    async (mute) => await handleMuteExpiration(client, mute),
   );
+
+  muteScheduler.init();
 };
 
-async function scheduleMutes(client: Client) {
-  console.log("Checking active spooncraft/events mutes...");
-
-  try {
-    const now = Date.now();
-    const MUTE_RECOVERY_WINDOW = 48 * 60 * 60 * 1000; // 48 hours
-    const MAX_REALISTIC_MUTE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 year fallback maximum?? we don't need more than 24h, buttt
-
-    const mutes = await Case.findAll({
-      where: {
-        action: "Mute",
-        context: {
-          [Op.in]: ["Spooncraft", "Events"],
-        },
-        length: {
-          [Op.ne]: null as any,
-        },
-        createdAt: {
-          [Op.gt]: new Date(
-            now - MAX_REALISTIC_MUTE_DURATION - MUTE_RECOVERY_WINDOW,
-          ),
-        },
-      },
-    });
-
-    let scheduledCount = 0;
-    let expiredCount = 0;
-
-    for (const mute of mutes) {
-      scheduleMuteTimer(client, mute);
-      if (
-        mute.length &&
-        mute.createdAt &&
-        mute.createdAt.getTime() + Number(mute.length) <= now
-      ) {
-        expiredCount++;
-      } else {
-        scheduledCount++;
-      }
-    }
-
-    console.log(
-      `Mute scheduler initialized. Recovered/removed ${expiredCount} expired mutes and scheduled ${scheduledCount} future expirations.`,
-    );
-  } catch (error) {
-    console.error("Error scheduling mutes:", error);
-  }
+export function scheduleMuteTimer(mute: any) {
+  if (!muteScheduler || !mute.length || !mute.createdAt) return;
+  muteScheduler.schedule(mute);
 }
 
-export function scheduleMuteTimer(client: Client, mute: any) {
-  if (!mute.length || !mute.createdAt) return;
-
-  const now = Date.now();
-  const MUTE_RECOVERY_WINDOW = 48 * 60 * 60 * 1000; // 48 hours
-  const expirationTime = mute.createdAt.getTime() + Number(mute.length);
-
-  // already tracking
-  if (activeMuteTimers.has(mute.id)) {
-    return;
-  }
-
-  if (expirationTime <= now) {
-    // expired in the last 48 hours
-    if (expirationTime >= now - MUTE_RECOVERY_WINDOW) {
-      handleMuteExpiration(client, mute);
-    }
-  } else {
-    // expires in the future
-    const delay = expirationTime - now;
-
-    // expires within 24 hours
-    if (delay <= 24 * 60 * 60 * 1000) {
-      activeMuteTimers.add(mute.id);
-      setTimeout(() => {
-        handleMuteExpiration(client, mute);
-      }, delay);
-    }
-  }
-}
-
-export function cancelMuteTimer(muteId: number) {
-  activeMuteTimers.delete(muteId);
+export function cancelMuteTimer(memberId: string, context: string) {
+  if (!muteScheduler) return;
+  muteScheduler.cancel(`${memberId}-${context}`);
 }
 
 async function handleMuteExpiration(client: Client, mute: any) {
-  activeMuteTimers.delete(mute.id);
-
   try {
     const guild = client.guilds.cache.get(config.guildId);
     if (!guild) return;

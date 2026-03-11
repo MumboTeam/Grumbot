@@ -164,7 +164,7 @@ export default {
         targetRoles: targetRoles,
       });
 
-      scheduleReminder(interaction.client, reminder);
+      scheduleReminder(reminder);
 
       await submitted.reply({
         content: `Reminder set for <t:${timestamp}:F> with repeat: ${repeatType}`,

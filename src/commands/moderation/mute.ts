@@ -188,7 +188,7 @@ export default {
       });
 
       if (type === "spooncraft" || type === "events") {
-        scheduleMuteTimer(interaction.client, createdCase);
+        scheduleMuteTimer(createdCase);
 
         await publishInfraction(`${type}:infractions`, {
           targetUuid: targetMcAccount.mcId!,

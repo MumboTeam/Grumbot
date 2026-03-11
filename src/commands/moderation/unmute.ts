@@ -117,17 +117,7 @@ export default {
       });
 
       if (type === "spooncraft" || type === "events") {
-        const activeMutes = await Case.findAll({
-          where: {
-            memberId: targetUser.id,
-            action: "Mute",
-            context: context,
-          },
-        });
-
-        for (const mute of activeMutes) {
-          cancelMuteTimer(mute.id);
-        }
+        cancelMuteTimer(targetUser.id, context);
 
         await publishInfraction(`${type}:infractions`, {
           targetUuid: targetMcAccount.mcId!,

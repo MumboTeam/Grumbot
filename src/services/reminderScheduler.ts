@@ -2,71 +2,48 @@ import { Client, TextChannel } from "discord.js";
 import db from "../models/index.js";
 import { Op } from "sequelize";
 import { ReminderInstance } from "../models/reminder.js";
+import { PollingScheduler } from "../utils/scheduler.js";
 
-const activeReminderTimers = new Set<number>();
+const POLL_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
+let reminderScheduler: PollingScheduler<ReminderInstance>;
 
 export const initScheduler = (client: Client) => {
-  scheduleReminders(client);
-
-  setInterval(
-    () => {
-      scheduleReminders(client);
+  reminderScheduler = new PollingScheduler<ReminderInstance>(
+    POLL_INTERVAL,
+    async () => {
+      console.log("Scheduling reminders for the next 24 hours...");
+      const reminders = await db.Reminder.findAll({
+        where: {
+          timestamp: {
+            [Op.lte]: new Date(Date.now() + POLL_INTERVAL),
+          },
+        },
+      });
+      console.log(`Found ${reminders.length} reminders to check.`);
+      return reminders;
     },
-    24 * 60 * 60 * 1000,
+    (reminder) => reminder.id,
+    (reminder) => reminder.timestamp,
+    async (reminderItem) => await handleReminder(client, reminderItem.id),
   );
+
+  reminderScheduler.init();
 };
 
-async function scheduleReminders(client: Client) {
-  console.log("Scheduling reminders for the next 24 hours...");
-  const now = new Date();
-  const next24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-
-  try {
-    const reminders = await db.Reminder.findAll({
-      where: {
-        timestamp: {
-          [Op.lte]: next24h,
-        },
-      },
-    });
-
-    console.log(`Found ${reminders.length} reminders to check.`);
-
-    for (const reminder of reminders) {
-      scheduleReminder(client, reminder);
-    }
-  } catch (error) {
-    console.error("Error scheduling reminders:", error);
-  }
-}
-
-export function scheduleReminder(client: Client, reminder: ReminderInstance) {
-  if (activeReminderTimers.has(reminder.id)) return;
-
-  const delay = Math.max(0, reminder.timestamp.getTime() - Date.now());
-
-  if (delay <= 24 * 60 * 60 * 1000) {
-    activeReminderTimers.add(reminder.id);
-
-    if (delay <= 0) {
-      handleReminder(client, reminder.id);
-    } else {
-      setTimeout(() => {
-        handleReminder(client, reminder.id);
-      }, delay);
-    }
-  }
+export function scheduleReminder(reminder: ReminderInstance) {
+  if (!reminderScheduler) return;
+  reminderScheduler.schedule(reminder);
 }
 
 export function cancelReminder(reminderId: number) {
-  activeReminderTimers.delete(reminderId);
+  if (!reminderScheduler) return;
+  reminderScheduler.cancel(reminderId);
 }
 
 async function handleReminder(client: Client, reminderId: number) {
-  // Clean from active timers
-  activeReminderTimers.delete(reminderId);
-
-  const reminder = await db.Reminder.findByPk(reminderId);
+  const reminder = (await db.Reminder.findByPk(
+    reminderId,
+  )) as ReminderInstance | null;
   if (!reminder) return;
 
   try {
@@ -109,6 +86,7 @@ async function handleReminder(client: Client, reminderId: number) {
     }
   } catch (e) {
     console.error(`Failed to send reminder ${reminder.id}:`, e);
+    throw e;
   }
 
   // Handle Repeat
@@ -128,11 +106,14 @@ async function handleReminder(client: Client, reminderId: number) {
         case "monthly":
           nextTime.setMonth(nextTime.getMonth() + 1);
           break;
+        case "yearly":
+          nextTime.setFullYear(nextTime.getFullYear() + 1);
+          break;
       }
     }
 
     reminder.timestamp = nextTime;
     await reminder.save();
-    scheduleReminder(client, reminder);
+    scheduleReminder(reminder);
   }
 }

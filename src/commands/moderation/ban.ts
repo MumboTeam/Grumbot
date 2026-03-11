@@ -15,6 +15,7 @@ import logEventsNotebook from "../../notebooks/eventsNotebook.js";
 import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
 import { publishInfraction } from "../../services/redisPublisher.js";
 import { fromMillis, toMillis } from "../../utils/time.js";
+import { scheduleBanTimer } from "../../services/banScheduler.js";
 
 const { Case, Member } = db;
 
@@ -167,7 +168,7 @@ export default {
             ? "Events"
             : "Discord";
 
-      await Case.create({
+      const createdCase = await Case.create({
         memberId: targetUser.id,
         moderatorId: interaction.user.id,
         action: "Ban",
@@ -213,15 +214,20 @@ export default {
       }
 
       if (type === "spooncraft" || type === "events") {
-        if (!durationStr) {
-          if (type === "spooncraft") {
+        if (type === "spooncraft") {
+          if (!durationStr) {
             await result.targetMember?.roles.remove(
               config.minecraft.SpooncraftPlayerRole,
             );
-          } else {
-            await result.targetMember?.roles.add(
-              config.minecraft.eventsBannedRoleId,
-            );
+          }
+        } else {
+          // type === "events"
+          await result.targetMember?.roles.add(
+            config.minecraft.eventsBannedRoleId,
+          );
+
+          if (durationStr) {
+            scheduleBanTimer(createdCase);
           }
         }
       } else {

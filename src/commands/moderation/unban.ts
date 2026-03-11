@@ -13,6 +13,7 @@ import logDcNotebook from "../../notebooks/dcNotebook.js";
 import logMcNotebook from "../../notebooks/mcNotebook.js";
 import logEventsNotebook from "../../notebooks/eventsNotebook.js";
 import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
+import { cancelBanTimer } from "../../services/banScheduler.js";
 
 const { Case, Member } = db;
 
@@ -165,6 +166,10 @@ export default {
         notebookMsgId: notebookMsg.id,
         context: context,
       });
+
+      if (type === "spooncraft" || type === "events") {
+        cancelBanTimer(targetUser.id, context);
+      }
 
       // there's no need to publish an infraction to Redis for an unban
 

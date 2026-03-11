@@ -6,6 +6,7 @@ import * as xp from "../xp/index.js";
 import * as AccountLink from "../services/accountLink.js";
 import { editReason as editDcReason } from "../notebooks/dcNotebook.js";
 import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
+import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
 
 const { Case } = db;
 
@@ -26,6 +27,11 @@ export default {
 
     if (message.channelId == config.mcNotebookChannelId) {
       editMcReason(message).catch(console.error);
+      return;
+    }
+
+    if (message.channelId == config.eventsNotebookChannelId) {
+      editEventsReason(message).catch(console.error);
       return;
     }
 

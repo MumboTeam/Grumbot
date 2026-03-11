@@ -1,12 +1,13 @@
 import { Events, ChannelType, Client, Guild, TextChannel } from "discord.js";
 import db from "../models/index.js";
 import config from "../config.js";
-import { scheduleSubscription } from "../services/youtube.js";
+import { initYoutubeScheduler } from "../services/youtube.js";
 import type { MemberInstance } from "../models/member.js";
 import api from "../api/index.js";
 import { scheduleCleanup } from "../utils/cleanup.js";
 import { initScheduler } from "../services/reminderScheduler.js";
 import { initMuteScheduler } from "../services/muteScheduler.js";
+import { initBanScheduler } from "../services/banScheduler.js";
 
 const { sequelize, floodgateSequelize, Subscription, Member } = db;
 
@@ -156,10 +157,7 @@ export default {
     }
 
     // Schedule Youtube subscriptions
-    const subscriptions = await Subscription.findAll();
-    subscriptions.forEach((subscription) => {
-      scheduleSubscription(subscription.channelId, subscription.expiresAt);
-    });
+    initYoutubeScheduler();
 
     // Start Session Cleanup Loop
     scheduleCleanup();
@@ -169,6 +167,9 @@ export default {
 
     // Start Mute Scheduler
     initMuteScheduler(client);
+
+    // Start Ban Scheduler
+    initBanScheduler(client);
 
     console.log(`Logged in as ${client.user!.tag}!`);
   },

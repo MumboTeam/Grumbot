@@ -1,4 +1,28 @@
 import config from "../config.js";
+import db from "../models/index.js";
+import { SubscriptionAttributes } from "../models/subscription.js";
+import { PollingScheduler } from "../utils/scheduler.js";
+
+const POLL_INTERVAL = 24 * 60 * 60 * 1000;
+let youtubeScheduler: PollingScheduler<SubscriptionAttributes>;
+
+export function initYoutubeScheduler() {
+  youtubeScheduler = new PollingScheduler<SubscriptionAttributes>(
+    POLL_INTERVAL,
+    async () => await db.Subscription.findAll(),
+    (sub) => sub.channelId,
+    (sub) => new Date(sub.expiresAt.getTime() - 3600 * 1000), // 1 hour early
+    async (sub) => {
+      await subscribe("subscribe", sub.channelId).catch((e) =>
+        console.error(
+          `Failed to renew subscription for channel ${sub.channelId}:`,
+          e,
+        ),
+      );
+    },
+  );
+  youtubeScheduler.init();
+}
 
 /**
  * Sends a subscription or unsubscription request to the PubSubHubbub hub for a specific YouTube channel.
@@ -9,7 +33,7 @@ import config from "../config.js";
  */
 export async function subscribe(
   mode: "subscribe" | "unsubscribe",
-  channelId: string
+  channelId: string,
 ) {
   const params = new URLSearchParams({
     "hub.mode": mode,
@@ -36,26 +60,23 @@ export async function subscribe(
 
 /**
  * Schedules a subscription renewal for a YouTube channel to occur before the current lease expires.
- * The renewal is scheduled 1 hour before the lease expiry time. If the time is already past or within 1 hour, it runs immediately (0 delay).
+ * The renewal is scheduled 1 hour before the lease expiry time.
  *
  * @param channelId - The YouTube channel ID to renew the subscription for.
  * @param leaseExpiry - The date when the current subscription lease expires.
  */
 export async function scheduleSubscription(
   channelId: string,
-  leaseExpiry: Date
+  leaseExpiry: Date,
 ) {
+  if (!youtubeScheduler) return;
+  youtubeScheduler.schedule({ channelId, expiresAt: leaseExpiry });
+
   let delay = leaseExpiry.getTime() - Date.now() - 3600 * 1000;
   if (delay < 0) delay = 0;
-  setTimeout(async () => {
-    await subscribe("subscribe", channelId).catch((e) =>
-      console.error(`Failed to renew subscription for channel ${channelId}:`, e)
-    );
-  }, delay);
-
   console.log(
-    `Scheduled subscription for channel ID ${channelId} at ${new Date(
-      Date.now() + delay
-    )}`
+    `Received subscription update for channel ID ${channelId} expiring at ${new Date(
+      Date.now() + delay,
+    )}`,
   );
 }
