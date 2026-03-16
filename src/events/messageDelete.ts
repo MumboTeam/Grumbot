@@ -12,7 +12,8 @@ export default {
   async execute(message: Message | PartialMessage) {
     if (
       message.channelId === config.notebookChannelId ||
-      message.channelId === config.mcNotebookChannelId
+      message.channelId === config.mcNotebookChannelId ||
+      message.channelId === config.eventsNotebookChannelId
     ) {
       const db = (await import("../models/index.js")).default;
       const { Case } = db;
