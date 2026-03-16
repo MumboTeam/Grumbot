@@ -15,6 +15,8 @@ import db from "../../../models/index.js";
 import { scheduleReminder } from "../../../services/reminderScheduler.js";
 import { CUSTOM_ISSUE } from "../../../templates/errors.js";
 
+const submitControllers = new Map<string, AbortController>();
+
 export default {
   async execute(interaction: ChatInputCommandInteraction) {
     const modal = new ModalBuilder()
@@ -92,15 +94,31 @@ export default {
 
     await interaction.showModal(modal);
 
+    const existingController = submitControllers.get(interaction.user.id);
+    if (existingController) {
+      existingController.abort();
+    }
+    const controller = new AbortController();
+    submitControllers.set(interaction.user.id, controller);
+
     // Wait for submission
     const filter = (i: ModalSubmitInteraction) =>
       i.customId === "remindModal" && i.user.id === interaction.user.id;
 
     try {
-      const submitted = await interaction.awaitModalSubmit({
-        time: 5 * 60 * 1000,
-        filter,
+      const abortPromise = new Promise<never>((_, reject) => {
+        controller.signal.addEventListener("abort", () => {
+          reject(new Error("AbortError"));
+        });
       });
+
+      const submitted = (await Promise.race([
+        interaction.awaitModalSubmit({
+          time: 5 * 60 * 1000,
+          filter,
+        }),
+        abortPromise,
+      ])) as ModalSubmitInteraction;
 
       const message = submitted.fields.getTextInputValue("messageInput");
       const timestampStr = submitted.fields.getTextInputValue("timeInput");
@@ -171,10 +189,18 @@ export default {
         flags: MessageFlags.Ephemeral,
       });
     } catch (err) {
-      if ((err as any).code === "InteractionCollectorError") {
+      if ((err as Error).message === "AbortError") {
+        console.log("Aborted");
+        // Command was run a second time
+      } else if ((err as any).code === "InteractionCollectorError") {
+        console.log("Timeout");
         // Timeout
       } else {
         console.error(err);
+      }
+    } finally {
+      if (submitControllers.get(interaction.user.id) === controller) {
+        submitControllers.delete(interaction.user.id);
       }
     }
   },

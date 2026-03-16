@@ -6,7 +6,9 @@ import {
   ButtonStyle,
   ButtonInteraction,
   MessageFlags,
+  GuildMemberRoleManager,
 } from "discord.js";
+import { Op } from "sequelize";
 import db from "../../../models/index.js";
 import type { ReminderInstance } from "../../../models/reminder.js";
 import config from "../../../config.js";
@@ -39,11 +41,32 @@ function formatReminderRow(reminder: ReminderInstance) {
   };
 }
 
-async function fetchRemindersAndBuildEmbed(memberId: string, page: number = 1) {
+async function fetchRemindersAndBuildEmbed(
+  interaction: ChatInputCommandInteraction,
+  page: number = 1,
+) {
   const offset = (page - 1) * PAGE_SIZE;
 
+  const userId = interaction.user.id;
+  const memberRoles =
+    (interaction.member?.roles as GuildMemberRoleManager)?.cache.map(
+      (r) => r.id,
+    ) || [];
+
+  const roleConditions = memberRoles.map((roleId) => ({
+    targetRoles: {
+      [Op.like]: `%${roleId}%`,
+    },
+  }));
+
   const { count, rows } = await db.Reminder.findAndCountAll({
-    where: { memberId },
+    where: {
+      [Op.or]: [
+        { memberId: userId },
+        { targetUsers: { [Op.like]: `%${userId}%` } },
+        ...roleConditions,
+      ],
+    },
     order: [["timestamp", "ASC"]],
     limit: PAGE_SIZE,
     offset,
@@ -82,7 +105,7 @@ async function fetchRemindersAndBuildEmbed(memberId: string, page: number = 1) {
 export default {
   async execute(interaction: ChatInputCommandInteraction) {
     const page = 1;
-    const ephemeral = interaction.options.getBoolean("ephemeral") ?? false;
+    const ephemeral = interaction.options.getBoolean("hidden") ?? true;
 
     await interaction.deferReply({
       flags: ephemeral ? MessageFlags.Ephemeral : undefined,
@@ -90,7 +113,7 @@ export default {
 
     try {
       const { embed, totalPages, currentPage, hasData } =
-        await fetchRemindersAndBuildEmbed(interaction.user.id, page);
+        await fetchRemindersAndBuildEmbed(interaction, page);
 
       if (!hasData) {
         return await interaction.followUp({
@@ -137,7 +160,7 @@ export default {
         }
 
         const { embed: newEmbed } = await fetchRemindersAndBuildEmbed(
-          interaction.user.id,
+          interaction,
           currentPageState,
         );
 

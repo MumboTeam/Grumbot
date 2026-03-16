@@ -3,6 +3,7 @@ import db from "../models/index.js";
 import { Op } from "sequelize";
 import { ReminderInstance } from "../models/reminder.js";
 import { PollingScheduler } from "../utils/scheduler.js";
+import { DiscordAPIError } from "discord.js";
 
 const POLL_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 let reminderScheduler: PollingScheduler<ReminderInstance>;
@@ -46,25 +47,25 @@ async function handleReminder(client: Client, reminderId: number) {
   )) as ReminderInstance | null;
   if (!reminder) return;
 
+  const mentionParts: string[] = [];
+  if (reminder.targetUsers) {
+    mentionParts.push(
+      ...reminder.targetUsers.split(",").map((id: string) => `<@${id}>`),
+    );
+  }
+  if (reminder.targetRoles) {
+    mentionParts.push(
+      ...reminder.targetRoles.split(",").map((id: string) => `<@&${id}>`),
+    );
+  }
+
+  const mentions = mentionParts.join(" ");
+  const messageContent =
+    mentions.length > 0
+      ? `🔔 **Reminder:** ${mentions} ${reminder.message}`
+      : `🔔 **Reminder:** ${reminder.message}`;
+
   try {
-    const mentionParts: string[] = [];
-    if (reminder.targetUsers) {
-      mentionParts.push(
-        ...reminder.targetUsers.split(",").map((id: string) => `<@${id}>`),
-      );
-    }
-    if (reminder.targetRoles) {
-      mentionParts.push(
-        ...reminder.targetRoles.split(",").map((id: string) => `<@&${id}>`),
-      );
-    }
-
-    const mentions = mentionParts.join(" ");
-    const messageContent =
-      mentions.length > 0
-        ? `🔔 **Reminder:** ${mentions} ${reminder.message}`
-        : `🔔 **Reminder:** ${reminder.message}`;
-
     if (reminder.channelId) {
       const channel = (await client.channels.fetch(
         reminder.channelId,
@@ -85,8 +86,19 @@ async function handleReminder(client: Client, reminderId: number) {
       }
     }
   } catch (e) {
-    console.error(`Failed to send reminder ${reminder.id}:`, e);
-    throw e;
+    if (e instanceof DiscordAPIError && e.code === 50001) {
+      // Cannot send messages in channel. DM instead.
+      const member = await client.users.fetch(reminder.memberId);
+      if (member) {
+        await member.send(
+          messageContent +
+            `\n\n-# This reminder was intended for <#${reminder.channelId}>. Am I missing permissions?`,
+        );
+      }
+    } else {
+      console.error(`Failed to send reminder ${reminder.id}:`, e);
+      throw e;
+    }
   }
 
   // Handle Repeat

@@ -7,6 +7,7 @@ import {
 import setCommand from "./remind/set.js";
 import listCommand from "./remind/list.js";
 import deleteCommand from "./remind/delete.js";
+import editCommand from "./remind/edit.js";
 
 export default {
   deployOptions: { staff: true },
@@ -23,8 +24,8 @@ export default {
         .setDescription("View active reminders")
         .addBooleanOption((option) =>
           option
-            .setName("ephemeral")
-            .setDescription("Whether the response should be ephemeral")
+            .setName("hidden")
+            .setDescription("Default: true")
             .setRequired(false),
         ),
     )
@@ -36,6 +37,17 @@ export default {
           option
             .setName("id")
             .setDescription("The ID of the reminder to delete")
+            .setRequired(true),
+        ),
+    )
+    .addSubcommand((subcommand) =>
+      subcommand
+        .setName("edit")
+        .setDescription("Edit an active reminder")
+        .addIntegerOption((option) =>
+          option
+            .setName("id")
+            .setDescription("The ID of the reminder to edit")
             .setRequired(true),
         ),
     ),
@@ -52,6 +64,9 @@ export default {
         break;
       case "delete":
         await deleteCommand.execute(interaction);
+        break;
+      case "edit":
+        await editCommand.execute(interaction);
         break;
       default:
         await interaction.reply({
