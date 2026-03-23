@@ -1,7 +1,7 @@
 import {
   REST,
   Routes,
-  RESTPostAPIChatInputApplicationCommandsJSONBody,
+  RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
 import config from "../config.js";
 import fs from "fs";
@@ -11,9 +11,9 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const globalCommands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
-const mainCommands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
-const staffCommands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
+const globalCommands: RESTPostAPIApplicationCommandsJSONBody[] = [];
+const mainCommands: RESTPostAPIApplicationCommandsJSONBody[] = [];
+const staffCommands: RESTPostAPIApplicationCommandsJSONBody[] = [];
 
 const foldersPath = path.join(__dirname, "../commands");
 const commandFolders = fs.readdirSync(foldersPath);

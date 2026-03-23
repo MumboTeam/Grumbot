@@ -1,14 +1,10 @@
 import {
   SlashCommandBuilder,
   ChatInputCommandInteraction,
-  EmbedBuilder,
   MessageFlags,
 } from "discord.js";
-import db from "../../models/index.js";
-import { Op } from "sequelize";
-import config from "../../config.js";
-
-const { Member } = db;
+import { getWhoisEmbed } from "../../services/commands/whoisService.js";
+import { CUSTOM_ISSUE } from "../../templates/errors.js";
 
 export default {
   deployOptions: { global: true },
@@ -29,58 +25,20 @@ export default {
     const minecraft = interaction.options.getString("minecraft");
 
     if (!user && !minecraft) {
-      return interaction.reply({
-        ephemeral: true,
-        content: "Please provide a user or Minecraft username.",
-      });
+      return interaction.reply(
+        CUSTOM_ISSUE(
+          "Please provide a Discord user or Minecraft username to search for",
+        ),
+      );
     }
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const conditions = [];
+    const embed = await getWhoisEmbed(user, minecraft);
 
-    if (user) conditions.push({ id: user.id });
-    if (minecraft) {
-      conditions.push(
-        { javaId: minecraft },
-        { javaUsername: minecraft },
-        { bedrockId: minecraft },
-        { bedrockUsername: minecraft },
-      );
+    if (!embed) {
+      return interaction.followUp(CUSTOM_ISSUE("User not found."));
     }
-
-    const member = await Member.findOne({
-      where: {
-        [Op.or]: conditions,
-      },
-    });
-
-    if (!member) {
-      return interaction.followUp({
-        content: "User not found.",
-      });
-    }
-
-    const embed = new EmbedBuilder()
-      .setColor(parseInt(config.colors.primary))
-      .setTitle(" <:mumbospoon:1470890286229094400> User Info")
-      .addFields(
-        [
-          { name: "Discord", value: `<@${member.id}>` },
-          { name: "Java Username", value: `\`${member.javaUsername}\`` },
-          { name: "Java UUID", value: `\`${member.javaId}\`` },
-          { name: "Bedrock Username", value: `\`${member.bedrockUsername}\`` },
-          { name: "Bedrock XUID", value: `\`${member.bedrockId}\`` },
-        ].filter(
-          (field): field is { name: string; value: string } =>
-            field.value !== "`null`" &&
-            field.value !== "`undefined`" &&
-            field.value !== "``",
-        ),
-      )
-      .setThumbnail(
-        member.avatar ?? "https://cdn.discordapp.com/embed/avatars/0.png",
-      );
 
     await interaction.followUp({ embeds: [embed] });
   },
