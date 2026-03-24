@@ -7,6 +7,7 @@ import * as AccountLink from "../services/accountLink.js";
 import { editReason as editDcReason } from "../notebooks/dcNotebook.js";
 import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
 import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
+import { logger } from "../utils/logger.js";
 
 const { Case } = db;
 
@@ -16,27 +17,27 @@ export default {
     if (message.author.bot) return;
 
     if (!message.inGuild()) {
-      AccountLink.handleLinkMessage(message).catch(console.error);
+      AccountLink.handleLinkMessage(message).catch(logger.error);
       return;
     }
 
     if (message.channelId == config.notebookChannelId) {
-      editDcReason(message).catch(console.error);
+      editDcReason(message).catch(logger.error);
       return;
     }
 
     if (message.channelId == config.mcNotebookChannelId) {
-      editMcReason(message).catch(console.error);
+      editMcReason(message).catch(logger.error);
       return;
     }
 
     if (message.channelId == config.eventsNotebookChannelId) {
-      editEventsReason(message).catch(console.error);
+      editEventsReason(message).catch(logger.error);
       return;
     }
 
     if (message.guildId == config.guildId) {
-      xp.onMessage(message).catch(console.error);
+      xp.onMessage(message).catch(logger.error);
     }
   },
 };

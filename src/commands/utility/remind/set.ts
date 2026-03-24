@@ -10,10 +10,12 @@ import {
   MentionableSelectMenuBuilder,
   ChannelSelectMenuBuilder,
   MessageFlags,
+  DiscordAPIError,
 } from "discord.js";
 import db from "../../../models/index.js";
 import { scheduleReminder } from "../../../services/reminderScheduler.js";
 import { CUSTOM_ISSUE } from "../../../templates/errors.js";
+import { logger } from "../../../utils/logger.js";
 
 const submitControllers = new Map<string, AbortController>();
 
@@ -152,12 +154,26 @@ export default {
       // Validate timestamp
       const timestamp = parseInt(timestampStr);
       if (isNaN(timestamp)) {
+        logger.warn(
+          `/${interaction.commandName} - Invalid timestamp format ("${timestampStr}")`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         await submitted.reply(CUSTOM_ISSUE("Invalid timestamp format."));
         return;
       }
 
       const date = new Date(timestamp * 1000);
       if (date.getTime() < Date.now()) {
+        logger.warn(
+          `/${interaction.commandName} - Time must be in the future ("${timestampStr}")`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         await submitted.reply(CUSTOM_ISSUE("Time must be in the future."));
         return;
       }
@@ -166,6 +182,13 @@ export default {
       if (channel) {
         const channelObj = await interaction.guild?.channels.fetch(channel);
         if (!channelObj || !channelObj.isTextBased()) {
+          logger.warn(
+            `/${interaction.commandName} - ${channel} is not a text channel`,
+            {
+              user: `${interaction.user.username} (${interaction.user.id})`,
+              guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+            },
+          );
           await submitted.reply(CUSTOM_ISSUE("Please choose a text channel."));
           return;
         }
@@ -190,13 +213,11 @@ export default {
       });
     } catch (err) {
       if ((err as Error).message === "AbortError") {
-        console.log("Aborted");
         // Command was run a second time
-      } else if ((err as any).code === "InteractionCollectorError") {
-        console.log("Timeout");
+      } else if ((err as DiscordAPIError).code === 10016) {
         // Timeout
       } else {
-        console.error(err);
+        logger.error(`/${interaction.commandName} - Error:`, { err });
       }
     } finally {
       if (submitControllers.get(interaction.user.id) === controller) {

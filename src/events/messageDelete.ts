@@ -6,10 +6,17 @@ import {
   escapeMarkdown,
 } from "discord.js";
 import config from "../config.js";
+import { logger } from "../utils/logger.js";
 
 export default {
   name: Events.MessageDelete,
   async execute(message: Message | PartialMessage) {
+    logger.debug(`Message deleted: ${message.id}`, {
+      user: `${message.author?.username} (${message.author?.id})`,
+      guild: `${message.guild?.name ?? "DM"}${message.guildId ? ` (${message.guildId})` : ""}`,
+      channel: message.channelId,
+    });
+
     if (
       message.channelId === config.notebookChannelId ||
       message.channelId === config.mcNotebookChannelId ||

@@ -2,6 +2,7 @@ import config from "../config.js";
 import db from "../models/index.js";
 import { SubscriptionAttributes } from "../models/subscription.js";
 import { PollingScheduler } from "../utils/scheduler.js";
+import { logger } from "../utils/logger.js";
 
 const POLL_INTERVAL = 24 * 60 * 60 * 1000;
 let youtubeScheduler: PollingScheduler<SubscriptionAttributes>;
@@ -14,9 +15,9 @@ export function initYoutubeScheduler() {
     (sub) => new Date(sub.expiresAt.getTime() - 3600 * 1000), // 1 hour early
     async (sub) => {
       await subscribe("subscribe", sub.channelId).catch((e) =>
-        console.error(
+        logger.error(
           `Failed to renew subscription for channel ${sub.channelId}:`,
-          e,
+          { e },
         ),
       );
     },
@@ -52,10 +53,12 @@ export async function subscribe(
 
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(`Subscription failed: ${response.status} ${text}`);
+    const errorMessage = `Failed to ${mode} to channel ${channelId}: ${response.status} ${text}`;
+    logger.error(errorMessage);
+    throw new Error(errorMessage);
   }
 
-  console.log(`${mode}d to channel ID ${channelId}`);
+  logger.info(`${mode}d to channel ID ${channelId}`);
 }
 
 /**
@@ -74,8 +77,8 @@ export async function scheduleSubscription(
 
   let delay = leaseExpiry.getTime() - Date.now() - 3600 * 1000;
   if (delay < 0) delay = 0;
-  console.log(
-    `Received subscription update for channel ID ${channelId} expiring at ${new Date(
+  logger.info(
+    `Received subscription update for channel ID ${channelId}. Now expiring at ${new Date(
       Date.now() + delay,
     )}`,
   );

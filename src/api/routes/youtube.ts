@@ -5,6 +5,7 @@ import config from "../../config.js";
 import db from "../../models/index.js";
 import { scheduleSubscription } from "../../services/youtube.js";
 import formatPlaceholders from "../../utils/formatPlaceholders.js";
+import { logger } from "../../utils/logger.js";
 
 const { Subscription } = db;
 const router = express.Router();
@@ -18,7 +19,7 @@ async function saveSubscription(channelId: string, leaseSeconds: number) {
   } else {
     await Subscription.create({ channelId, expiresAt });
   }
-  console.log(`Saved subscription for ${channelId}, expires at ${expiresAt}`);
+  logger.info(`Saved subscription for ${channelId}, expires at ${expiresAt}`);
 
   scheduleSubscription(channelId, expiresAt);
 }
@@ -43,7 +44,7 @@ export default (client: Client) => {
     }
 
     if (challenge) {
-      console.log("YouTube verification challenge received.");
+      logger.info("YouTube verification challenge received.");
       return res.status(200).send(challenge);
     }
     res.status(200);
@@ -61,7 +62,7 @@ export default (client: Client) => {
       const channelName = entry?.author?.name;
 
       if (!link) {
-        console.log("Skipping non-upload event");
+        logger.info("Skipping non-upload event");
         return res.sendStatus(204);
       }
 
@@ -75,7 +76,7 @@ export default (client: Client) => {
       const isNewUpload = timeDiff < 5 * 60 * 1000;
 
       if (!isNewUpload) {
-        console.log(
+        logger.info(
           `Skipping metadata update for ${entry.title} (updated ${Math.round(
             timeDiff / 1000,
           )}s later)`,
@@ -99,7 +100,7 @@ export default (client: Client) => {
 
       res.sendStatus(200);
     } catch (err) {
-      console.error("Error parsing XML:", err);
+      logger.error("Error parsing XML:", err);
       res.sendStatus(500);
     }
   });

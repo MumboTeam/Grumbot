@@ -5,6 +5,7 @@ import db from "../../models/index.js";
 import { XpMultiplierInstance } from "../../models/xpMultiplier.js";
 import { getMemberPermissions } from "../../utils/permissions.js";
 import xpService from "../../services/xpService.js";
+import { logger } from "../../utils/logger.js";
 
 const { XpMultiplier, sequelize } = db;
 const router = express.Router();
@@ -32,7 +33,7 @@ export default (client: Client) => {
 
       res.json(payload);
     } catch (error) {
-      console.error("Error fetching XP multipliers:", error);
+      logger.error("Error fetching XP multipliers:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
@@ -91,7 +92,7 @@ export default (client: Client) => {
 
         res.status(200).json({ message: "Settings saved" });
       } catch (error) {
-        console.error("Error saving XP multipliers:", error);
+        logger.error("Error saving XP multipliers:", error);
         res.status(500).json({ error: "Internal Server Error" });
       }
     }

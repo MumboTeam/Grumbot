@@ -1,5 +1,6 @@
 import { Client } from "discord.js";
 import config from "../config.js";
+import { logger } from "./logger.js";
 
 export const getMemberPermissions = (
   client: Client,
@@ -40,7 +41,7 @@ export const getMemberPermissions = (
       }
     }
   } catch (e) {
-    console.error("Error fetching permissions for user", e);
+    logger.error("Error fetching permissions for user", { e });
   }
 
   return [];

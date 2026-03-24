@@ -8,11 +8,12 @@ import { scheduleCleanup } from "../utils/cleanup.js";
 import { initScheduler } from "../services/reminderScheduler.js";
 import { initMuteScheduler } from "../services/muteScheduler.js";
 import { initBanScheduler } from "../services/banScheduler.js";
+import { logger } from "../utils/logger.js";
 
 const { sequelize, floodgateSequelize, Subscription, Member } = db;
 
 async function runBackgroundSync(guild: Guild) {
-  console.log("Starting background member sync...");
+  logger.info("Starting background member sync...");
   const dbMembers = await Member.findAll({
     attributes: ["id", "inServer"],
   });
@@ -33,7 +34,7 @@ async function runBackgroundSync(guild: Guild) {
   }
 
   if (departedIds.length > 0) {
-    console.log(`Marking ${departedIds.length} members as departed...`);
+    logger.info(`Marking ${departedIds.length} members as departed...`);
     await Member.update({ inServer: false }, { where: { id: departedIds } });
   }
 
@@ -64,19 +65,19 @@ async function runBackgroundSync(guild: Guild) {
 
   // 3. Bulk Execute Changes
   if (toCreate.length > 0) {
-    console.log(`Creating ${toCreate.length} new members...`);
+    logger.info(`Creating ${toCreate.length} new members...`);
     await Member.bulkCreate(toCreate);
   }
 
   if (toSetReturningIds.length > 0) {
-    console.log(`Marking ${toSetReturningIds.length} members as returning...`);
+    logger.info(`Marking ${toSetReturningIds.length} members as returning...`);
     await Member.update(
       { inServer: true },
       { where: { id: toSetReturningIds } },
     );
   }
 
-  console.log("Background member sync complete.");
+  logger.info("Background member sync complete.");
 }
 
 export default {
@@ -91,7 +92,7 @@ export default {
       await floodgateSequelize.authenticate();
       await floodgateSequelize.sync();
 
-      console.log("Database connected");
+      logger.info("Database connected");
     })();
 
     // 2. Caching Promise (Discord Data)
@@ -102,19 +103,19 @@ export default {
         const memberCachePromises = client.guilds.cache.map(async (guild) => {
           try {
             const cached = await guild.members.fetch();
-            console.log(
+            logger.debug(
               `Cached ${cached.size} members for guild ${guild.name}`,
             );
           } catch (err) {
-            console.error(
-              `Failed to cache members for guild ${guild.name}:\n`,
-              err,
+            logger.error(
+              `Failed to cache members for guild ${guild.name}:`,
+              { error: err },
             );
           }
         });
 
         // Cache recent messages
-        console.log(`Caching recent messages for ${mainGuild.name}...`);
+        logger.debug(`Caching recent messages for ${mainGuild.name}...`);
         const messageCachePromises = mainGuild.channels.cache.map(
           async (channel) => {
             if (
@@ -128,13 +129,13 @@ export default {
                 const messages = await (channel as TextChannel).messages.fetch({
                   limit: 100,
                 });
-                console.log(
+                logger.debug(
                   `Cached ${messages.size} messages from #${channel.name}`,
                 );
               } catch (error) {
-                console.warn(
+                logger.warn(
                   `Could not cache messages for #${channel.name}. Missing permissions?`,
-                  error,
+                  { error },
                 );
               }
             }
@@ -153,7 +154,7 @@ export default {
     // Run sync in background (requires DB + Cache)
     const mainGuild = client.guilds.cache.get(config.guildId);
     if (mainGuild) {
-      runBackgroundSync(mainGuild).catch(console.error);
+      runBackgroundSync(mainGuild).catch((err) => logger.error("Background sync failed", { error: err }));
     }
 
     // Schedule Youtube subscriptions
@@ -171,6 +172,6 @@ export default {
     // Start Ban Scheduler
     initBanScheduler(client);
 
-    console.log(`Logged in as ${client.user!.tag}!`);
+    logger.info(`Logged in as ${client.user!.tag}!`);
   },
 };

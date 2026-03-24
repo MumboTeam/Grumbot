@@ -12,6 +12,7 @@ import * as xp from "../xp/index.js";
 import { McCodeInstance } from "../models/mcCode.js";
 import { MemberInstance } from "../models/member.js";
 import { grantSpooncraftRole } from "./joinSpooncraft.js";
+import { logger } from "../utils/logger.js";
 
 const { Member, McCode } = db;
 const LINK_CONFIRM_TIME = 60 * 1000;
@@ -23,7 +24,10 @@ export async function handleLinkMessage(message: Message) {
   // Fetch Data
   const codeEntry = await McCode.findOne({ where: { code: message.content } });
   if (!codeEntry) {
-    return message.reply(CUSTOM_ISSUE("Invalid code"));
+    // Because we cannot use ephemeral messages in reply to a regular message
+    // This hacky workaround strips the embed out of the custom issue template
+    // and sends it as a normal message. There's almost certainly a better way to do this
+    return message.reply({ embeds: CUSTOM_ISSUE("Invalid code").embeds });
   }
 
   const member = await Member.findOne({ where: { id: message.author.id } });
@@ -35,11 +39,11 @@ export async function handleLinkMessage(message: Message) {
 
   // Check for Existing Links on THIS platform
   if (hasExistingLink(member, codeEntry)) {
-    return message.reply(
-      CUSTOM_ISSUE(
+    return message.reply({
+      embeds: CUSTOM_ISSUE(
         "You already have an account linked for this platform! If you believe this is an error, please contact an admin.",
-      ),
-    );
+      ).embeds,
+    });
   }
 
   // Route to specific handler
@@ -180,7 +184,7 @@ async function postLink(member: MemberInstance, message: Message) {
         grantSpooncraftRole(guildMember);
       }
     } catch (e) {
-      console.error("[AccountLink] Failed to add reward role:", e);
+      logger.error("[AccountLink] Failed to add reward role:", { e });
     }
   }
 }

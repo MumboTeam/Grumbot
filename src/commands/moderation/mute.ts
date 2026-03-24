@@ -20,6 +20,7 @@ import {
 } from "../../templates/errors.js";
 import { publishInfraction } from "../../services/redisPublisher.js";
 import { scheduleMuteTimer } from "../../services/muteScheduler.js";
+import { logger } from "../../utils/logger.js";
 
 const { Case, Member } = db;
 
@@ -87,6 +88,13 @@ export default {
       }
 
       if (duration === null) {
+        logger.warn(
+          `/${interaction.commandName} - Invalid duration specified ("${durationStr}")`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(INVALID_DURRATION());
       }
 
@@ -103,6 +111,13 @@ export default {
       const targetMcAccount = targetMember.getPrimaryMinecraftAccount();
 
       if (type === "spooncraft" && !targetMember.spooncraft) {
+        logger.warn(
+          `/${interaction.commandName} - Target user is not a part of spooncraft`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             "You can only mute members that are already a part of spooncraft",
@@ -114,6 +129,13 @@ export default {
         type === "spooncraft" &&
         (!targetMcAccount.mcId || !targetMcAccount.accountType)
       ) {
+        logger.warn(
+          `/${interaction.commandName} - Target user does not have a Minecraft account linked`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             "The target user does not have a Minecraft account linked",
@@ -207,7 +229,7 @@ export default {
         .setDescription(
           `<:succeed:1420296192302121001> ***${
             targetUser.username
-          } was muted*** | ${reason ?? "No reason provided"}`,
+          } was muted ${context !== "Discord" ? ` (${context})` : ""}*** | ${reason ?? "No reason provided"}`,
         );
 
       const dm = new EmbedBuilder()
@@ -222,7 +244,7 @@ export default {
       try {
         await interaction.client.users.send(targetUser.id, { embeds: [dm] });
       } catch (error) {
-        console.log(error);
+        logger.error("Error DMing user:", error);
       }
 
       // Mute them
@@ -241,8 +263,16 @@ export default {
         await interaction.channel.send({ embeds: [reply] });
       }
       await interaction.followUp(`Success`);
+
+      logger.info(
+        `/${interaction.commandName} - ${targetUser.username} was muted on ${context} | ${fromMillis(duration)} | ${reason}`,
+        {
+          user: `${interaction.user.username} (${interaction.user.id})`,
+          guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+        },
+      );
     } catch (error) {
-      console.error("Error in mute command:", error);
+      logger.error("Error in mute command:", error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

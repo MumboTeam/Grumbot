@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import db from "../../models/index.js";
 import discordUser from "../../services/discordUser.js";
 import { decrypt, encrypt } from "../../utils/crypto.js";
+import { logger } from "../../utils/logger.js";
 
 const { ApiKey } = db;
 
@@ -27,7 +28,7 @@ export const requireApiKey = async (
 
     next();
   } catch (error) {
-    console.error("Auth Error:", error);
+    logger.error("Auth Error:", error);
     return res.status(500).json({ error: "Internal Server Error" });
   }
 };
@@ -80,7 +81,7 @@ export const loadSession = async (
             }
           }
         } catch (error) {
-          console.error("Failed to refresh token:", error);
+          logger.error("Failed to refresh token:", error);
           // If refresh fails, fall through to delete session
           await session.destroy();
           res.clearCookie("session_id");

@@ -9,6 +9,7 @@ import { levelForXp, xpForLevel, getRank } from "./index.js";
 import config from "../config.js";
 import twemoji from "twemoji";
 import { GuildMember } from "discord.js";
+import { logger } from "../utils/logger.js";
 
 const splitter = new GraphemeSplitter();
 
@@ -92,7 +93,7 @@ async function drawSegmentedText(
               ctx.drawImage(image, drawX, drawY, emojiSize, emojiSize);
             })
             .catch((err) => {
-              console.error(`Error loading Twemoji for ${content}:`, err);
+              logger.warn(`Error loading Twemoji for ${content}:`, { err });
               // Fallback: If image fails to load, draw the emoji as text
               ctx.font = `${emojiSize}px League Spartan`;
               ctx.fillText(content, drawX, drawY);
@@ -121,6 +122,7 @@ function segmentStringForCanvas(inputString: string) {
   // const isEmoji = (grapheme: string) =>
   //   /\p{Emoji_Presentation}|\p{Emoji_Modifier}|\u200D|\ufe0f/u.test(grapheme);
 
+  // It did not...
   // This is a broader filter, but we can rely on twemoji not finding an image
   // for regular text characters like "#", "*", "1", etc.
   const isEmoji = (grapheme: string) =>
@@ -375,7 +377,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     ctx.drawImage(avatarImage, avatarX, avatarY, avatarSize, avatarSize);
     ctx.restore();
   } catch (error) {
-    console.log("Error loading avatar:", error);
+    logger.warn("Error loading avatar:", { error });
   }
 
   // --- SAVE TO FILE ---

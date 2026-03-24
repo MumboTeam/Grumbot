@@ -6,6 +6,7 @@ import logMcNotebook from "../../../notebooks/mcNotebook.js";
 import logEventsNotebook from "../../../notebooks/eventsNotebook.js";
 import { fromMillis } from "../../../utils/time.js";
 import config from "../../../config.js";
+import { logger } from "../../../utils/logger.js";
 
 const { Case, Member } = db;
 
@@ -128,7 +129,7 @@ export const createInfraction = (client: Client) => {
           }
         }
       } catch (error) {
-        console.error(
+        logger.error(
           `Failed to handle discord roles for ${capitalizedType} ${action}:`,
           error,
         );
@@ -136,7 +137,7 @@ export const createInfraction = (client: Client) => {
 
       res.status(201).json(newCase);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   };

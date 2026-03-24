@@ -1,19 +1,34 @@
 import { Events, Interaction } from "discord.js";
 import { GENERIC_ISSUE } from "../templates/errors.js";
+import { logger } from "../utils/logger.js";
 import spooncraftSettings from "../utils/spooncraftSettings.js";
 
 export default {
   name: Events.InteractionCreate,
   async execute(interaction: Interaction) {
-    if (interaction.isChatInputCommand() || interaction.isContextMenuCommand()) {
+    if (
+      interaction.isChatInputCommand() ||
+      interaction.isContextMenuCommand()
+    ) {
       const command = interaction.client.commands.get(interaction.commandName);
 
       if (!command) return;
 
+      logger.debug(`Command execution: /${interaction.commandName}`, {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+        channel: interaction.channel?.id ?? "DM",
+      });
+
       try {
         await command.execute(interaction);
       } catch (error) {
-        console.error(error);
+        logger.error(`Command failed: /${interaction.commandName}`, {
+          error,
+          user: `${interaction.user.username} (${interaction.user.id})`,
+          guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          channel: interaction.channel?.id ?? "DM",
+        });
         const payload = GENERIC_ISSUE();
         if (interaction.deferred || interaction.replied) {
           await interaction.followUp(payload);

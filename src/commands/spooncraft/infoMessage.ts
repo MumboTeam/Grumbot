@@ -11,6 +11,7 @@ import {
   AttachmentBuilder,
 } from "discord.js";
 import config from "../../config.js";
+import { logger } from "../../utils/logger.js";
 
 import fs from "fs";
 import path from "path";
@@ -108,5 +109,12 @@ export default {
     }
 
     await interaction.followUp("Info message posted.");
+    logger.info(
+      `/${interaction.commandName} - Spooncraft info message posted`,
+      {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+      },
+    );
   },
 };

@@ -10,6 +10,7 @@ import authRouter from "./routes/auth.js";
 import serverRouter from "./routes/server.js";
 import settingsRouter from "./routes/settings.js";
 import cookieParser from "cookie-parser";
+import { logger } from "../utils/logger.js";
 
 const app = express();
 const port = 8000;
@@ -56,7 +57,7 @@ export default (client: Client) => {
 
   const serverPromise = new Promise<void>((resolve) => {
     app.listen(port, () => {
-      console.log(`Webserver listening on port ${port}`);
+      logger.info(`Webserver listening on port ${port}`);
       resolve();
     });
   });

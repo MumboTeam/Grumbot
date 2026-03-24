@@ -17,6 +17,7 @@ import type { CaseInstance } from "../../models/case.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { validatePermissions } from "../../services/accessControl.js";
+import { logger } from "../../utils/logger.js";
 
 const { Case } = db;
 
@@ -225,7 +226,7 @@ export default {
         collector.resetTimer();
       });
     } catch (error) {
-      console.error("Error in modlogs command:", error);
+      logger.error("Error in modlogs command:", error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

@@ -13,6 +13,7 @@ import db from "../../../models/index.js";
 import type { ReminderInstance } from "../../../models/reminder.js";
 import config from "../../../config.js";
 import { CUSTOM_ISSUE } from "../../../templates/errors.js";
+import { logger } from "../../../utils/logger.js";
 
 const PAGE_SIZE = 5;
 
@@ -173,7 +174,7 @@ export default {
         });
       });
     } catch (error) {
-      console.error("Error in remind list command:", error);
+      logger.error("Error in remind list command:", error);
       await interaction.followUp(
         CUSTOM_ISSUE("An error occurred while fetching reminders."),
       );

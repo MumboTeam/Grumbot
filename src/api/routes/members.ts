@@ -8,6 +8,7 @@ import { Op, WhereOptions } from "sequelize";
 import config from "../../config.js";
 import { levelForXp, xpForLevel } from "../../xp/index.js";
 import { CaseAttributes, CaseInstance } from "../../models/case.js";
+import { logger } from "../../utils/logger.js";
 
 const { Member, Case } = db;
 const router = express.Router();
@@ -115,7 +116,7 @@ export default (client: Client) => {
 
       res.json(data);
     } catch (error) {
-      console.error("Error fetching members:", error);
+      logger.error("Error fetching members:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
@@ -191,7 +192,7 @@ export default (client: Client) => {
 
       res.json(data);
     } catch (error) {
-      console.error("Error fetching players:", error);
+      logger.error("Error fetching players:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
@@ -310,7 +311,7 @@ export default (client: Client) => {
             }
           }
         } catch (e) {
-          console.error(`Failed to fetch roles for ${id}`, e);
+          logger.error(`Failed to fetch roles for ${id}`, e);
         }
 
         res.json(data);
@@ -318,7 +319,7 @@ export default (client: Client) => {
         res.status(404).send("Member not found");
       }
     } catch (error) {
-      console.error("Error fetching member:", error);
+      logger.error("Error fetching member:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
@@ -354,7 +355,7 @@ export default (client: Client) => {
 
       res.json(players);
     } catch (error) {
-      console.error("Error fetching statistics:", error);
+      logger.error("Error fetching statistics:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });

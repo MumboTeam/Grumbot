@@ -6,6 +6,7 @@ import CooldownMap from "./cooldownMap.js";
 import formatPlaceholders from "../utils/formatPlaceholders.js";
 import xpService from "../services/xpService.js";
 import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
+import { logger } from "../utils/logger.js";
 
 const { Member } = db;
 
@@ -129,9 +130,9 @@ export async function onMessage(message: Message) {
           const role = message.guild?.roles.cache.get(rewardRoleId);
           if (role) {
             await message.member.roles.add(role).catch((err) => {
-              console.error(
+              logger.error(
                 `Failed to add role ${role.name} to ${message.author.tag}:`,
-                err,
+                { err },
               );
             });
           }
@@ -146,7 +147,7 @@ export async function onMessage(message: Message) {
       }
     }
   } catch (error) {
-    console.error("Error awarding XP:", error);
+    logger.error("Error awarding XP:", { error });
     // Remove cooldown if it failed?
   }
 }

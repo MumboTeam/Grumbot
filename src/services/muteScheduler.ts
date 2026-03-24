@@ -4,6 +4,7 @@ import { Op } from "sequelize";
 import config from "../config.js";
 import { CaseInstance } from "../models/case.js";
 import { PollingScheduler } from "../utils/scheduler.js";
+import { logger } from "../utils/logger.js";
 
 const { Case } = db;
 
@@ -19,7 +20,7 @@ export const initMuteScheduler = (client: Client) => {
     POLL_INTERVAL,
     async () => {
       const now = Date.now();
-      console.log("Checking active spooncraft/events mutes...");
+      logger.info("Checking active spooncraft/events mutes...");
       const cases = await Case.findAll({
         where: {
           action: {
@@ -52,7 +53,7 @@ export const initMuteScheduler = (client: Client) => {
         }
       }
 
-      console.log(validMutes);
+      logger.info(`Found ${validMutes.length} valid mute(s) to check.`);
 
       return validMutes;
     },
@@ -90,10 +91,10 @@ async function handleMuteExpiration(client: Client, mute: any) {
         : config.minecraft.eventsMutedRoleId;
 
     if (member.roles.cache.has(roleId)) {
-      console.log(`${mute.context} mute expired for ${member.user.username}`);
+      logger.info(`${mute.context} mute expired for ${member.user.username}`);
       await member.roles.remove(roleId, "Automatic mute expiration");
     }
   } catch (e) {
-    console.error(`Failed to handle mute expiration for case ${mute.id}:`, e);
+    logger.error(`Failed to handle mute expiration for case ${mute.id}:`, { error: e });
   }
 }

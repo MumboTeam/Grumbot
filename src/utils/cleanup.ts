@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../models/index.js";
 import { scheduleRecurringJob } from "./scheduler.js";
+import { logger } from "./logger.js";
 
 const { Session, McCode } = db;
 
@@ -10,7 +11,7 @@ export function scheduleCleanup() {
 
 async function runCleanup() {
   try {
-    console.log("Running daily cleanup...");
+    logger.info("Running daily cleanup...");
 
     // Clean Sessions
     const deletedSessions = await Session.destroy({
@@ -30,10 +31,10 @@ async function runCleanup() {
       },
     });
 
-    console.log(
-      `Daily cleanup complete. Removed ${deletedSessions} dormant sessions and ${deletedMcCodes} old McCodes.`,
+    logger.info(
+      `Daily cleanup complete. Removed ${deletedSessions} dormant sessions and ${deletedMcCodes} old McCodes`,
     );
   } catch (error) {
-    console.error("Error running daily cleanup:", error);
+    logger.error("Error running daily cleanup", { error });
   }
 }

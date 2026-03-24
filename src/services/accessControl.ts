@@ -12,6 +12,7 @@ import {
   INSUFFICIENT_PERMISSIONS,
 } from "../templates/errors.js";
 import { getMemberPermissions } from "../utils/permissions.js";
+import { logger } from "../utils/logger.js";
 
 type CheckRolesSuccessWithMember = {
   ok: true;
@@ -64,6 +65,13 @@ export async function validatePermissions(
   );
 
   if (!permissions.some((p) => executorPermissions.includes(p))) {
+    logger.warn(
+      `Permission denied: User lacked required permissions for ${action}`,
+      {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        command: interaction.commandName,
+      },
+    );
     return {
       ok: false,
       reply: INSUFFICIENT_PERMISSIONS(action),
@@ -73,6 +81,10 @@ export async function validatePermissions(
   if (targetUser) {
     // Self moderation check
     if (targetUser.id === interaction.user.id) {
+      logger.warn(`Validation failed: User attempted to ${action} themselves`, {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        command: interaction.commandName,
+      });
       return {
         ok: false,
         reply: SELF_MODERATE(action),
@@ -81,6 +93,10 @@ export async function validatePermissions(
 
     // Bot moderation check
     if (targetUser.bot) {
+      logger.warn(`Validation failed: User attempted to ${action} a bot`, {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        command: interaction.commandName,
+      });
       return {
         ok: false,
         reply: BOT_MODERATE(action),
@@ -103,6 +119,14 @@ export async function validatePermissions(
       const executorHighestRole = executorMember.roles.highest;
 
       if (targetHighestRole.position >= executorHighestRole.position) {
+        logger.warn(
+          `Validation failed: User attempted to ${action} someone with an equal or higher role`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            command: interaction.commandName,
+            target: `${targetUser.username} (${targetUser.id})`,
+          },
+        );
         return {
           ok: false,
           reply: ROLE_ISSUE(action, targetUser.username),
@@ -114,6 +138,14 @@ export async function validatePermissions(
       );
 
       if (targetHighestRole.position >= botMember.roles.highest.position) {
+        logger.warn(
+          `Validation failed: Bot lacks role hierarchy to ${action} target user`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            command: interaction.commandName,
+            target: `${targetUser.username} (${targetUser.id})`,
+          },
+        );
         return {
           ok: false,
           reply: BOT_ROLE_ISSUE(action, targetUser.username),

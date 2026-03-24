@@ -4,6 +4,7 @@ import db from "../models/index.js";
 import { getTimeSince } from "../utils/time.js";
 import { levelForXp } from "../xp/index.js";
 import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
+import { logger } from "../utils/logger.js";
 
 const { Member } = db;
 
@@ -65,7 +66,7 @@ export default {
               try {
                 await member.roles.add(roleId);
               } catch (error) {
-                console.error(
+                logger.error(
                   `Failed to restore level role ${roleId} for ${member.user.tag}:`,
                   error,
                 );

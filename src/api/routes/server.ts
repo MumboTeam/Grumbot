@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import { Client, Role, ChannelType } from "discord.js";
 import config from "../../config.js";
+import { logger } from "../../utils/logger.js";
 
 const router = express.Router();
 
@@ -47,7 +48,7 @@ export default (client: Client) => {
 
       res.json(roles);
     } catch (error) {
-      console.error("Error fetching roles:", error);
+      logger.error("Error fetching roles:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
@@ -72,7 +73,7 @@ export default (client: Client) => {
 
       res.json(channels);
     } catch (error) {
-      console.error("Error fetching channels:", error);
+      logger.error("Error fetching channels:", error);
       res.status(500).json({ error: "Internal Server Error" });
     }
   });

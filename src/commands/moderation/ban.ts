@@ -16,6 +16,7 @@ import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
 import { publishInfraction } from "../../services/redisPublisher.js";
 import { fromMillis, toMillis } from "../../utils/time.js";
 import { scheduleBanTimer } from "../../services/banScheduler.js";
+import { logger } from "../../utils/logger.js";
 
 const { Case, Member } = db;
 
@@ -95,6 +96,13 @@ export default {
       const targetMcAccount = targetMember.getPrimaryMinecraftAccount();
 
       if (type === "spooncraft" && !targetMember.spooncraft) {
+        logger.warn(
+          `/${interaction.commandName} - ${targetUser.username} is not a part of spooncraft yet`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             "You can only ban members that are already a part of spooncraft",
@@ -106,6 +114,13 @@ export default {
         type === "spooncraft" &&
         (!targetMcAccount.mcId || !targetMcAccount.accountType)
       ) {
+        logger.warn(
+          `/${interaction.commandName} - ${targetUser.username} doesn't have a linked minecraft account`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             "The target user does not have a Minecraft account linked",
@@ -197,20 +212,20 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was banned${type === "spooncraft" || type === "events" ? `(${type})` : ""}*** | ${reason}`,
+          `<:succeed:1420296192302121001> ***${targetUser.username} was banned${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
         );
 
       const dm = new EmbedBuilder()
         .setColor(parseInt(config.colors.alert))
         .setDescription(
-          `***You were banned from ${interaction.guild!.name}*** | ${reason}`,
+          `***You were banned from ${interaction.guild!.name}${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
         );
 
       // DM the user (if possible)
       try {
         await interaction.client.users.send(targetUser.id, { embeds: [dm] });
       } catch (error) {
-        console.log(error);
+        logger.error("Error DMing user: ", error);
       }
 
       if (type === "spooncraft" || type === "events") {
@@ -239,8 +254,15 @@ export default {
       }
 
       await interaction.followUp(`Success`);
+      logger.info(
+        `/${interaction.commandName} - ${targetUser.username} was banned from ${context}${durationStr && type !== "discord" ? ` for ${durationStr}` : ""} | ${reason}`,
+        {
+          user: `${interaction.user.username} (${interaction.user.id})`,
+          guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+        },
+      );
     } catch (error) {
-      console.error("Error in ban command:", error);
+      logger.error("Error in ban command:", error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

@@ -1,6 +1,7 @@
 import { Events, EmbedBuilder, GuildMember, escapeMarkdown } from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
+import { logger } from "../utils/logger.js";
 
 const { Member } = db;
 
@@ -40,6 +41,10 @@ export default {
             (r) => r.name,
           )}\`**`,
         );
+      
+      logger.debug(`${newMember.user.username} was removed from the ${removedRoles.size > 1 ? "roles" : "role"} ${removedRoles.map(
+        (r) => r.name,
+      )}`)
 
       tasks.push(sendLog(log));
     }
@@ -62,6 +67,9 @@ export default {
           )}\`**`,
         );
 
+      logger.debug(`${newMember.user.username} was given the ${addedRoles.size > 1 ? "roles" : "role"} ${addedRoles.map(
+        (r) => r.name,
+      )}`)
       tasks.push(sendLog(log));
     }
 
@@ -79,6 +87,8 @@ export default {
           { name: "Before", value: oldMember.nickname ?? "`None`" },
           { name: "After", value: newMember.nickname ?? "`None`" },
         );
+
+      logger.debug(`${newMember.user.username} nickname changed from ${oldMember.nickname ?? "None"} to ${newMember.nickname ?? "None"}`)
 
       tasks.push(sendLog(log));
     }

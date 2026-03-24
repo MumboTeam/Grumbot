@@ -14,6 +14,7 @@ import logMcNotebook from "../../notebooks/mcNotebook.js";
 import logEventsNotebook from "../../notebooks/eventsNotebook.js";
 import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
 import { cancelBanTimer } from "../../services/banScheduler.js";
+import { logger } from "../../utils/logger.js";
 
 const { Case, Member } = db;
 
@@ -85,6 +86,13 @@ export default {
       const targetMcAccount = targetMember.getPrimaryMinecraftAccount();
 
       if (type === "spooncraft" && !targetMember.spooncraft) {
+        logger.warn(
+          `/${interaction.commandName} - Target user is not a part of spooncraft`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             "You can only unban members that are already a part of spooncraft",
@@ -96,6 +104,13 @@ export default {
         type === "spooncraft" &&
         (!targetMcAccount.mcId || !targetMcAccount.accountType)
       ) {
+        logger.warn(
+          `/${interaction.commandName} - Target user does not have a Minecraft account linked`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             "The target user does not have a Minecraft account linked",
@@ -177,20 +192,20 @@ export default {
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was unbanned${type === "spooncraft" || type === "events" ? `(${type})` : ""}*** | ${reason}`,
+          `<:succeed:1420296192302121001> ***${targetUser.username} was unbanned${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
         );
 
       const dm = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
         .setDescription(
-          `***You were unbanned from ${interaction.guild!.name}*** | ${reason}`,
+          `***You were unbanned from ${interaction.guild!.name}${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
         );
 
       // DM the user (if possible)
       try {
         await interaction.client.users.send(targetUser.id, { embeds: [dm] });
       } catch (error) {
-        console.log("Could not DM user for unban:", error);
+        logger.error("Could not DM user for unban:", error);
       }
 
       if (type === "spooncraft") {
@@ -210,8 +225,15 @@ export default {
       }
 
       await interaction.followUp(`Success`);
+      logger.info(
+        `/${interaction.commandName} - ${targetUser.username} was unbanned on ${context} | ${reason}`,
+        {
+          user: `${interaction.user.username} (${interaction.user.id})`,
+          guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+        },
+      );
     } catch (error) {
-      console.error("Error in unban command:", error);
+      logger.error("Error in unban command:", error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

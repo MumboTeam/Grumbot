@@ -10,9 +10,11 @@ import {
   MentionableSelectMenuBuilder,
   ChannelSelectMenuBuilder,
   MessageFlags,
+  DiscordAPIError,
 } from "discord.js";
 import db from "../../../models/index.js";
 import { CUSTOM_ISSUE } from "../../../templates/errors.js";
+import { logger } from "../../../utils/logger.js";
 import {
   cancelReminder,
   scheduleReminder,
@@ -25,11 +27,21 @@ export default {
     const reminder = await db.Reminder.findByPk(id);
 
     if (!reminder) {
+      logger.warn(
+        `Command soft-fail: /${interaction.commandName} - Reminder not found.`,
+        { userId: interaction.user.id, guildId: interaction.guildId },
+      );
       return interaction.reply(CUSTOM_ISSUE("Reminder not found."));
     }
 
     if (reminder.memberId !== interaction.user.id) {
-      return interaction.reply(CUSTOM_ISSUE("You can only edit your own reminders."));
+      logger.warn(
+        `Command soft-fail: /${interaction.commandName} - You can only edit your own reminders.`,
+        { userId: interaction.user.id, guildId: interaction.guildId },
+      );
+      return interaction.reply(
+        CUSTOM_ISSUE("You can only edit your own reminders."),
+      );
     }
 
     const modal = new ModalBuilder()
@@ -58,7 +70,10 @@ export default {
           .setLabel("None")
           .setValue("none")
           .setDefault(reminder.repeat_type === "none"),
-        new StringSelectMenuOptionBuilder().setLabel("Daily").setValue("daily").setDefault(reminder.repeat_type === "daily"),
+        new StringSelectMenuOptionBuilder()
+          .setLabel("Daily")
+          .setValue("daily")
+          .setDefault(reminder.repeat_type === "daily"),
         new StringSelectMenuOptionBuilder()
           .setLabel("Weekly")
           .setValue("weekly")
@@ -79,12 +94,16 @@ export default {
       const defaultValues: any[] = [];
       if (reminder.targetUsers) {
         defaultValues.push(
-          ...reminder.targetUsers.split(",").map((id: string) => ({ id, type: "user" }))
+          ...reminder.targetUsers
+            .split(",")
+            .map((id: string) => ({ id, type: "user" })),
         );
       }
       if (reminder.targetRoles) {
         defaultValues.push(
-          ...reminder.targetRoles.split(",").map((id: string) => ({ id, type: "role" }))
+          ...reminder.targetRoles
+            .split(",")
+            .map((id: string) => ({ id, type: "role" })),
         );
       }
       targetSelect.addDefaultValues(...defaultValues);
@@ -170,13 +189,27 @@ export default {
 
       const newTimestamp = parseInt(newTimestampStr);
       if (isNaN(newTimestamp)) {
-        await submitted.reply(CUSTOM_ISSUE("Invalid timestamp format."));
+        logger.warn(
+          `/${interaction.commandName} - Invalid timestamp format ("${newTimestampStr}")`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
+        await submitted.reply(CUSTOM_ISSUE("Invalid timestamp format"));
         return;
       }
 
       const date = new Date(newTimestamp * 1000);
       if (date.getTime() < Date.now()) {
-        await submitted.reply(CUSTOM_ISSUE("Time must be in the future."));
+        logger.warn(
+          `/${interaction.commandName} - Time must be in the future ("${newTimestampStr}")`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
+        await submitted.reply(CUSTOM_ISSUE("Time must be in the future"));
         return;
       }
 
@@ -184,6 +217,13 @@ export default {
       if (channel) {
         const channelObj = await interaction.guild?.channels.fetch(channel);
         if (!channelObj || !channelObj.isTextBased()) {
+          logger.warn(
+            `/${interaction.commandName} - Channel ${channel} is not a text channel`,
+            {
+              user: `${interaction.user.username} (${interaction.user.id})`,
+              guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+            },
+          );
           await submitted.reply(CUSTOM_ISSUE("Please choose a text channel."));
           return;
         }
@@ -206,10 +246,10 @@ export default {
         flags: MessageFlags.Ephemeral,
       });
     } catch (err) {
-      if ((err as any).code === "InteractionCollectorError") {
+      if ((err as DiscordAPIError).code === "InteractionCollectorError") {
         // Timeout
       } else {
-        console.error(err);
+        logger.error(err);
       }
     }
   },

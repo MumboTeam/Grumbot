@@ -4,6 +4,15 @@ import { Client, Collection, GatewayIntentBits, Partials } from "discord.js";
 import config from "./config.js";
 import { fileURLToPath } from "url";
 import { Command } from "./types/command.js";
+import { logger } from "./utils/logger.js";
+
+process.on("uncaughtException", (error) => {
+  logger.error("Uncaught Exception", { error });
+});
+
+process.on("unhandledRejection", (reason) => {
+  logger.error("Unhandled Rejection", { reason });
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,7 +29,7 @@ const client = new Client({
 });
 
 // Setup commands
-console.log("Registering Commands...");
+logger.info("Registering Commands...");
 client.commands = new Collection();
 
 const foldersPath = path.join(__dirname, "commands");
@@ -47,15 +56,15 @@ for (const folder of commandFolders) {
     if ("data" in command && "execute" in command) {
       client.commands.set(command.data.name, command);
     } else {
-      console.log(
-        `[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`,
+      logger.warn(
+        `The command at ${filePath} is missing a required "data" or "execute" property.`,
       );
     }
   }
 }
 
 // Setup events
-console.log("Registering Events...");
+logger.info("Registering Events...");
 const eventsPath = path.join(__dirname, "events");
 const eventFiles = fs
   .readdirSync(eventsPath)

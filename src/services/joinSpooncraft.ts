@@ -2,6 +2,7 @@ import { EmbedBuilder, GuildMember } from "discord.js";
 import db from "../models/index.js";
 import { Op } from "sequelize";
 import config from "../config.js";
+import { logger } from "../utils/logger.js";
 
 const { Case, Member } = db;
 
@@ -73,10 +74,9 @@ export async function grantSpooncraftRole(member: GuildMember) {
         try {
           await member.roles.add(roleId);
         } catch (e) {
-          console.error(
-            `Failed to add ${flagName} role to ${member.user.tag}`,
+          logger.error(`Failed to add ${flagName} role to ${member.user.tag}`, {
             e,
-          );
+          });
         }
       }
 
@@ -91,9 +91,9 @@ export async function grantSpooncraftRole(member: GuildMember) {
         try {
           await member.roles.add(roleId);
         } catch (e) {
-          console.error(
+          logger.error(
             `Failed to restore ${flagName} role to ${member.user.tag}`,
-            e,
+            { e },
           );
         }
       }

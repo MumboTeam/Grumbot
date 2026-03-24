@@ -9,6 +9,7 @@ import {
 import db from "../../models/index.js";
 import config from "../../config.js";
 import { validatePermissions } from "../../services/accessControl.js";
+import { logger } from "../../utils/logger.js";
 
 const { Member } = db;
 
@@ -56,5 +57,12 @@ export default {
           .setColor(parseInt(config.colors.success)),
       ],
     });
+    logger.info(
+      `/${interaction.commandName} - Added ${amount} XP to ${targetUser.user.username}`,
+      {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+      },
+    );
   },
 };

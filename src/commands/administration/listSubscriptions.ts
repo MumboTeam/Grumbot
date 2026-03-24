@@ -10,6 +10,7 @@ import db from "../../models/index.js";
 import config from "../../config.js";
 import { validatePermissions } from "../../services/accessControl.js";
 import { CUSTOM_ISSUE, GENERIC_ISSUE } from "../../templates/errors.js";
+import { logger } from "../../utils/logger.js";
 
 const { Subscription } = db;
 
@@ -38,6 +39,13 @@ export default {
       const subscriptions = await Subscription.findAll();
 
       if (subscriptions.length === 0) {
+        logger.warn(
+          `/${interaction.commandName} - No active subscriptions found`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE("No active subscriptions found."),
         );
@@ -56,7 +64,7 @@ export default {
 
       await interaction.followUp({ embeds: [embed] });
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

@@ -4,6 +4,7 @@ import config from "../../config.js";
 import discordUser from "../../services/discordUser.js";
 import db from "../../models/index.js";
 import { encrypt, decrypt } from "../../utils/crypto.js";
+import { logger } from "../../utils/logger.js";
 
 const router = express.Router();
 
@@ -33,7 +34,7 @@ router.get("/callback", async (req, res) => {
     const storedState = req.cookies.oauth_state;
 
     if (!state || !storedState || state !== storedState) {
-      console.error("State mismatch or missing");
+      logger.error("State mismatch or missing");
       return res.redirect("/");
     }
 
@@ -62,7 +63,7 @@ router.get("/callback", async (req, res) => {
       const tokens = await tokenResponse.json();
 
       if (tokens.error) {
-        console.error("Token Exchange Error:", tokens);
+        logger.error("Token Exchange Error:", tokens);
         return res.redirect("/");
       }
 
@@ -121,7 +122,7 @@ router.get("/callback", async (req, res) => {
 
       return res.redirect("/");
     } catch (error) {
-      console.error("Auth Callback Error:", error);
+      logger.error("Auth Callback Error:", error);
       return res.redirect("/");
     }
   } else {
@@ -149,7 +150,7 @@ router.get("/logout", async (req, res) => {
           }),
         });
       } catch (error) {
-        console.error("Token revocation failed:", error);
+        logger.error("Token revocation failed:", error);
       }
       await session.destroy();
     }

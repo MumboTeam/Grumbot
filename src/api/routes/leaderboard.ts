@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import db from "../../models/index.js";
 import { levelForXp, xpForLevel } from "../../xp/index.js";
 import { MemberInstance } from "../../models/member.js";
+import { logger } from "../../utils/logger.js";
 
 const { Member } = db;
 const router = express.Router();
@@ -80,7 +81,7 @@ router.get("/", async (req: Request, res: Response) => {
 
     res.json(data);
   } catch (error) {
-    console.error("Error fetching leaderboard:", error);
+    logger.error("Error fetching leaderboard:", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });

@@ -4,6 +4,7 @@ import { Op } from "sequelize";
 import { ReminderInstance } from "../models/reminder.js";
 import { PollingScheduler } from "../utils/scheduler.js";
 import { DiscordAPIError } from "discord.js";
+import { logger } from "../utils/logger.js";
 
 const POLL_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 let reminderScheduler: PollingScheduler<ReminderInstance>;
@@ -12,7 +13,7 @@ export const initScheduler = (client: Client) => {
   reminderScheduler = new PollingScheduler<ReminderInstance>(
     POLL_INTERVAL,
     async () => {
-      console.log("Scheduling reminders for the next 24 hours...");
+      logger.info("Scheduling reminders for the next 24 hours...");
       const reminders = await db.Reminder.findAll({
         where: {
           timestamp: {
@@ -20,7 +21,7 @@ export const initScheduler = (client: Client) => {
           },
         },
       });
-      console.log(`Found ${reminders.length} reminders to check.`);
+      logger.info(`Found ${reminders.length} reminders to check.`);
       return reminders;
     },
     (reminder) => reminder.id,
@@ -73,7 +74,7 @@ async function handleReminder(client: Client, reminderId: number) {
       if (channel && channel.isTextBased()) {
         await channel.send(messageContent);
       } else {
-        console.warn(
+        logger.warn(
           `Reminder channel ${reminder.channelId} not found or not text-based. DMing instead.`,
         );
         reminder.channelId = null;
@@ -96,7 +97,7 @@ async function handleReminder(client: Client, reminderId: number) {
         );
       }
     } else {
-      console.error(`Failed to send reminder ${reminder.id}:`, e);
+      logger.error(`Failed to send reminder ${reminder.id}:`, { error: e });
       throw e;
     }
   }

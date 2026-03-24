@@ -4,6 +4,7 @@ import { Op } from "sequelize";
 import config from "../config.js";
 import { CaseInstance } from "../models/case.js";
 import { PollingScheduler } from "../utils/scheduler.js";
+import { logger } from "../utils/logger.js";
 
 const { Case } = db;
 
@@ -19,7 +20,7 @@ export const initBanScheduler = (client: Client) => {
     POLL_INTERVAL,
     async () => {
       const now = Date.now();
-      console.log("Checking active event bans...");
+      logger.info("Checking active event bans...");
       const cases = await Case.findAll({
         where: {
           action: {
@@ -80,13 +81,13 @@ async function handleBanExpiration(client: Client, ban: any) {
     }
 
     if (member.roles.cache.has(config.minecraft.eventsBannedRoleId)) {
-      console.log(`${ban.context} ban expired for ${member.user.username}`);
+      logger.info(`${ban.context} ban expired for ${member.user.username}`);
       await member.roles.remove(
         config.minecraft.eventsBannedRoleId,
         "Automatic ban expiration",
       );
     }
   } catch (e) {
-    console.error(`Failed to handle ban expiration for case ${ban.id}:`, e);
+    logger.error(`Failed to handle ban expiration for case ${ban.id}:`, { error: e });
   }
 }

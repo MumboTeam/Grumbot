@@ -4,3 +4,4 @@ config/secrets.toml
 config/config.toml
 tsconfig.tsbuildinfo
 import data/
+logs/

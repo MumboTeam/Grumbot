@@ -1,6 +1,7 @@
 import { GuildMember } from "discord.js";
 import db from "../models/index.js";
 import { XpMultiplierInstance } from "../models/xpMultiplier.js";
+import { logger } from "../utils/logger.js";
 
 const { XpMultiplier } = db;
 
@@ -33,15 +34,15 @@ class XpService {
       });
 
       this.initialized = true;
-      console.log("XP Multipliers cached refreshed");
+      logger.info("XP Multipliers cached refreshed");
     } catch (error) {
-      console.error("Failed to refresh XP multipliers cache:", error);
+      logger.error("Failed to refresh XP multipliers cache:", { error });
     }
   }
 
   public async getMultiplier(
     member: GuildMember,
-    channelId: string
+    channelId: string,
   ): Promise<number> {
     if (!this.initialized) {
       await this.refreshCache();

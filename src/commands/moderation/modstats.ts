@@ -11,6 +11,7 @@ import db from "../../models/index.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { validatePermissions } from "../../services/accessControl.js";
+import { logger } from "../../utils/logger.js";
 
 const { Case } = db;
 
@@ -83,7 +84,6 @@ export default {
       });
 
       if (!verbals && !warns && !mutes && !bans) {
-        console.log("No mod actions found");
         const embed = new EmbedBuilder()
           .setColor(parseInt(config.colors.primary))
           .setAuthor({
@@ -123,7 +123,7 @@ export default {
         ephemeral: ephemeral,
       });
     } catch (error) {
-      console.error("Error in modstats command:\n", error);
+      logger.error("Error in modstats command:\n", error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

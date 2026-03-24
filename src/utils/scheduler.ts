@@ -1,3 +1,4 @@
+import { logger } from "./logger.js";
 export class PollingScheduler<T> {
   private activeTimers = new Map<
     string | number,
@@ -24,7 +25,7 @@ export class PollingScheduler<T> {
         this.schedule(item);
       }
     } catch (error) {
-      console.error("Error polling items:", error);
+      logger.error("Error polling items:", { error });
     }
   }
 
@@ -71,7 +72,7 @@ export class PollingScheduler<T> {
     try {
       await this.executeItem(item);
     } catch (e) {
-      console.error(`Failed to execute item ${id}:`, e);
+      logger.error(`Failed to execute item ${id}:`, e);
     }
   }
 }
@@ -85,7 +86,7 @@ export function scheduleRecurringJob(
     try {
       await job();
     } catch (error) {
-      console.error(`Error in recurring job '${name}':`, error);
+      logger.error(`Error in recurring job '${name}':`, { error });
     }
   };
 

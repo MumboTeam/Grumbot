@@ -10,6 +10,7 @@ import {
   getNotWhitelistedMessage,
 } from "../../../templates/minecraftMessages.js";
 import { levelForXp } from "../../../xp/index.js";
+import { logger } from "../../../utils/logger.js";
 
 const { Case, Member, McCode } = db;
 
@@ -202,7 +203,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       res.status(200).json({ allowed: false, kickMessage });
     }
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };

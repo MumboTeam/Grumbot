@@ -3,6 +3,7 @@ import type { SessionInstance } from "./session.js";
 import type { ApiKeyInstance } from "./apiKey.js";
 import type { DbInterface } from "./index.js";
 import { Sequelize, DataTypes, Model, Optional } from "sequelize";
+import { logger } from "../utils/logger.js";
 
 export interface MemberAttributes {
   id: string;
@@ -161,7 +162,7 @@ export default (sequelize: Sequelize) => {
           }
         }
       } catch (error) {
-        console.error("Failed to sync LinkedPlayer:", error);
+        logger.error("Failed to sync LinkedPlayer:", error);
       }
     });
   };

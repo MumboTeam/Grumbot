@@ -10,6 +10,7 @@ import db from "../../models/index.js";
 import config from "../../config.js";
 import { validatePermissions } from "../../services/accessControl.js";
 import { CUSTOM_ISSUE } from "../../templates/errors.js";
+import { logger } from "../../utils/logger.js";
 const { Member } = db;
 
 export default {
@@ -55,6 +56,13 @@ export default {
     });
     if (type === "bedrock") {
       if (!member.bedrockId) {
+        logger.warn(
+          `/${interaction.commandName} - ${targetUser.username} doesn't have a linked bedrock account`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             `${targetUser.username} doesn't have a linked bedrock account`,
@@ -65,6 +73,13 @@ export default {
       member.bedrockUsername = null;
     } else {
       if (!member.javaId) {
+        logger.warn(
+          `/${interaction.commandName} - ${targetUser.username} doesn't have a linked java account`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
         return await interaction.followUp(
           CUSTOM_ISSUE(
             `${targetUser.username} doesn't have a linked java account`,
@@ -75,6 +90,13 @@ export default {
       member.javaUsername = null;
     }
     await member.save();
+    logger.info(
+      `/${interaction.commandName} - Unlinked ${type} account from ${targetUser.username}`,
+      {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+      },
+    );
     await interaction.followUp({
       embeds: [
         new EmbedBuilder()

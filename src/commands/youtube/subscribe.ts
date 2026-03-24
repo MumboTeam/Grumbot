@@ -11,6 +11,7 @@ import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { subscribe } from "../../services/youtube.js";
 import { validatePermissions } from "../../services/accessControl.js";
 import db from "../../models/index.js";
+import { logger } from "../../utils/logger.js";
 
 const { Subscription } = db;
 
@@ -69,7 +70,7 @@ export default {
         );
       await interaction.followUp({ embeds: [reply] });
     } catch (error) {
-      console.error(error);
+      logger.error(`/${interaction.commandName} - Error:`, { error });
       await interaction.followUp(GENERIC_ISSUE());
     }
   },
