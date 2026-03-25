@@ -237,9 +237,9 @@ export default (client: Client) => {
         if (req.member) {
           const isSelf = req.member.id === member.id;
           const perms = getMemberPermissions(client, req.member.id);
-          const isAdminOrMod =
-            perms.includes("admin") || perms.includes("moderator");
+          const isMod = perms.includes("moderator");
           const isSpooncraft = perms.includes("spooncraft");
+          const isEvents = perms.includes("events");
 
           let whereClause: WhereOptions<CaseAttributes> | null = {
             memberId: id,
@@ -247,14 +247,15 @@ export default (client: Client) => {
 
           if (isSelf) {
             // Self sees everything, BUT hide verbals if not staff
-            if (isAdminOrMod && isSpooncraft) {
+            if (isMod && isSpooncraft) {
               // See everything
-            } else if (isAdminOrMod) {
+            } else if (isMod) {
               whereClause = {
                 ...whereClause,
                 [Op.or]: [
                   { action: { [Op.ne]: "Verbal" } },
                   { context: "Discord" },
+                  { context: "Events" },
                 ],
               };
             } else if (isSpooncraft) {
@@ -263,19 +264,31 @@ export default (client: Client) => {
                 [Op.or]: [
                   { action: { [Op.ne]: "Verbal" } },
                   { context: "Spooncraft" },
+                  { context: "Events" },
+                ],
+              };
+            } else if (isEvents) {
+              whereClause = {
+                ...whereClause,
+                [Op.or]: [
+                  { action: { [Op.ne]: "Verbal" } },
+                  { context: "Events" },
                 ],
               };
             } else {
               whereClause.action = { [Op.ne]: "Verbal" };
             }
-          } else if (isAdminOrMod && isSpooncraft) {
-            // Admins/Mods who are ALSO spooncraft see everything
-          } else if (isAdminOrMod) {
-            // Admins/Mods see Discord Only
-            whereClause.context = "Discord";
+          } else if (isMod && isSpooncraft) {
+            // Mods who are ALSO spooncraft see everything
+          } else if (isMod) {
+            // Mods see Discord and Events
+            whereClause.context = { [Op.in]: ["Discord", "Events"] };
           } else if (isSpooncraft) {
-            // Spooncraft sees Spooncraft Only
-            whereClause.context = "Spooncraft";
+            // Spooncraft sees Spooncraft and Events
+            whereClause.context = { [Op.in]: ["Spooncraft", "Events"] };
+          } else if (isEvents) {
+            // Events sees Events Only
+            whereClause.context = "Events";
           } else {
             // Everyone else sees nothing
             whereClause = null;

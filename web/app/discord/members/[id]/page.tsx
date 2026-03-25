@@ -78,9 +78,9 @@ const Modlogs = ({
   allowedContexts,
 }: {
   infractions: CaseInstance[];
-  allowedContexts: ("Discord" | "Minecraft")[];
+  allowedContexts: CaseInstance["context"][];
 }) => {
-  const [tab, setTab] = useState<"Discord" | "Minecraft">(allowedContexts[0]);
+  const [tab, setTab] = useState<CaseInstance["context"]>(allowedContexts[0]);
 
   const filteredInfractions = infractions.filter((i) => i.context === tab);
 
