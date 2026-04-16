@@ -8,7 +8,6 @@ import { logger } from "../utils/logger.js";
 
 const { Case } = db;
 
-// 24 hours
 const POLL_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 const MUTE_RECOVERY_WINDOW = 48 * 60 * 60 * 1000; // 48 hours
 const MAX_REALISTIC_MUTE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 year
@@ -24,10 +23,10 @@ export const initMuteScheduler = (client: Client) => {
       const cases = await Case.findAll({
         where: {
           action: {
-            [Op.in]: ["Mute", "Unmute"],
+            [Op.in]: ["mute", "unmute"],
           },
           context: {
-            [Op.in]: ["Spooncraft", "Events"],
+            [Op.in]: ["spooncraft", "events"],
           },
           createdAt: {
             [Op.gt]: new Date(
@@ -48,12 +47,10 @@ export const initMuteScheduler = (client: Client) => {
 
       const validMutes: CaseInstance[] = [];
       for (const c of latestCases.values()) {
-        if (c.action === "Mute" && c.length != null) {
+        if (c.action === "mute" && c.length != null) {
           validMutes.push(c);
         }
       }
-
-      logger.info(`Found ${validMutes.length} valid mute(s) to check.`);
 
       return validMutes;
     },
@@ -65,7 +62,7 @@ export const initMuteScheduler = (client: Client) => {
   muteScheduler.init();
 };
 
-export function scheduleMuteTimer(mute: any) {
+export function scheduleMuteTimer(mute: CaseInstance) {
   if (!muteScheduler || !mute.length || !mute.createdAt) return;
   muteScheduler.schedule(mute);
 }
@@ -75,18 +72,21 @@ export function cancelMuteTimer(memberId: string, context: string) {
   muteScheduler.cancel(`${memberId}-${context}`);
 }
 
-async function handleMuteExpiration(client: Client, mute: any) {
+async function handleMuteExpiration(client: Client, mute: CaseInstance) {
   try {
     const guild = client.guilds.cache.get(config.guildId);
     if (!guild) return;
 
     const member = await guild.members.fetch(mute.memberId).catch(() => null);
     if (!member) {
-      return; // user doesn't exist
+      logger.warn(
+        `Mute expiry: member ${mute.memberId} not in guild, they may have left while muted.`,
+      );
+      return;
     }
 
     const roleId =
-      mute.context === "Spooncraft"
+      mute.context === "spooncraft"
         ? config.minecraft.spooncraftMutedRoleId
         : config.minecraft.eventsMutedRoleId;
 

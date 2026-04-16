@@ -64,22 +64,22 @@ async function resolveMember(uuid: string): Promise<string | null> {
 
 function mapAction(
   type: string,
-): "Verbal" | "Warn" | "Mute" | "Unmute" | "Kick" | "Ban" | "Unban" {
+): "verbal" | "warn" | "mute" | "unmute" | "kick" | "ban" | "unban" {
   switch (type.toLowerCase()) {
     case "warn":
-      return "Warn";
+      return "warn";
     case "mute":
-      return "Mute";
+      return "mute";
     case "ban":
-      return "Ban";
+      return "ban";
     case "kick":
-      return "Kick";
+      return "kick";
     case "unban":
-      return "Unban";
+      return "unban";
     case "unmute":
-      return "Unmute";
+      return "unmute";
     default:
-      return "Verbal";
+      return "verbal";
   }
 }
 
@@ -146,7 +146,7 @@ async function run() {
 
       if (!memberId) {
         skippedNoMemberCount++;
-        if (action === "Ban") {
+        if (action === "ban") {
           const expiresStr =
             item.duration === -1
               ? "forever"
@@ -166,7 +166,7 @@ async function run() {
       const moderatorId = await resolveMember(item.adminUUID);
 
       let shouldImport = true;
-      if (action === "Ban") {
+      if (action === "ban") {
         if (length === undefined) {
           const isActive = activeCases.some(
             (c) =>
@@ -209,7 +209,7 @@ async function run() {
               new Date(createdAt.getTime() + timeWindow),
             ],
           },
-          context: "Spooncraft",
+          context: "spooncraft",
         },
       });
 
@@ -225,7 +225,7 @@ async function run() {
         length,
         reason,
         createdAt,
-        context: "Spooncraft",
+        context: "spooncraft",
       });
       addedCount++;
       process.stdout.write(

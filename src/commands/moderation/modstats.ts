@@ -58,29 +58,29 @@ export default {
       const verbals = await Case.count({
         where: {
           moderatorId: targetMod.id,
-          action: "Verbal",
-          context: "Discord",
+          action: "verbal",
+          context: "discord",
         },
       });
 
       const warns = await Case.count({
         where: {
           moderatorId: targetMod.id,
-          action: "Warn",
-          context: "Discord",
+          action: "warn",
+          context: "discord",
         },
       });
 
       const mutes = await Case.count({
         where: {
           moderatorId: targetMod.id,
-          action: "Mute",
-          context: "Discord",
+          action: "mute",
+          context: "discord",
         },
       });
 
       const bans = await Case.count({
-        where: { moderatorId: targetMod.id, action: "Ban", context: "Discord" },
+        where: { moderatorId: targetMod.id, action: "ban", context: "discord" },
       });
 
       if (!verbals && !warns && !mutes && !bans) {

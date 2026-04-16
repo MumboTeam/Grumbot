@@ -253,42 +253,42 @@ export default (client: Client) => {
               whereClause = {
                 ...whereClause,
                 [Op.or]: [
-                  { action: { [Op.ne]: "Verbal" } },
-                  { context: "Discord" },
-                  { context: "Events" },
+                  { action: { [Op.ne]: "verbal" } },
+                  { context: "discord" },
+                  { context: "events" },
                 ],
               };
             } else if (isSpooncraft) {
               whereClause = {
                 ...whereClause,
                 [Op.or]: [
-                  { action: { [Op.ne]: "Verbal" } },
-                  { context: "Spooncraft" },
-                  { context: "Events" },
+                  { action: { [Op.ne]: "verbal" } },
+                  { context: "spooncraft" },
+                  { context: "events" },
                 ],
               };
             } else if (isEvents) {
               whereClause = {
                 ...whereClause,
                 [Op.or]: [
-                  { action: { [Op.ne]: "Verbal" } },
-                  { context: "Events" },
+                  { action: { [Op.ne]: "verbal" } },
+                  { context: "events" },
                 ],
               };
             } else {
-              whereClause.action = { [Op.ne]: "Verbal" };
+              whereClause.action = { [Op.ne]: "verbal" };
             }
           } else if (isMod && isSpooncraft) {
             // Mods who are ALSO spooncraft see everything
           } else if (isMod) {
             // Mods see Discord and Events
-            whereClause.context = { [Op.in]: ["Discord", "Events"] };
+            whereClause.context = { [Op.in]: ["discord", "events"] };
           } else if (isSpooncraft) {
             // Spooncraft sees Spooncraft and Events
-            whereClause.context = { [Op.in]: ["Spooncraft", "Events"] };
+            whereClause.context = { [Op.in]: ["spooncraft", "events"] };
           } else if (isEvents) {
             // Events sees Events Only
-            whereClause.context = "Events";
+            whereClause.context = "events";
           } else {
             // Everyone else sees nothing
             whereClause = null;

@@ -26,7 +26,7 @@ export interface InfractionPayload {
   targetUuid: string;
   targetName: string;
   moderatorName: string;
-  action: "warn" | "mute" | "unmute" | "ban" | "unban";
+  action: "warn" | "mute" | "unmute" | "ban";
   reason: string;
   duration?: number;
   timestamp: number;

@@ -7,18 +7,11 @@ import {
   PermissionFlagsBits,
 } from "discord.js";
 import { validatePermissions } from "../../services/accessControl.js";
-import db from "../../models/index.js";
-import config from "../../config.js";
-import logDcNotebook from "../../notebooks/dcNotebook.js";
-import logMcNotebook from "../../notebooks/mcNotebook.js";
-import logEventsNotebook from "../../notebooks/eventsNotebook.js";
-import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
-import { publishInfraction } from "../../services/redisPublisher.js";
-import { fromMillis, toMillis } from "../../utils/time.js";
-import { scheduleBanTimer } from "../../services/banScheduler.js";
+import { executeModerationAction } from "../../services/commands/moderationService.js";
+import { GENERIC_ISSUE } from "../../templates/errors.js";
+import { toMillis } from "../../utils/time.js";
 import { logger } from "../../utils/logger.js";
-
-const { Case, Member } = db;
+import config from "../../config.js";
 
 export default {
   deployOptions: { main: true },
@@ -39,7 +32,7 @@ export default {
     )
     .addStringOption((option) =>
       option
-        .setName("type")
+        .setName("context")
         .setDescription("Where to log the ban (default: Discord)")
         .addChoices(
           { name: "Discord", value: "discord" },
@@ -61,15 +54,15 @@ export default {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const targetUser = interaction.options.getUser("user", true);
     const reason = interaction.options.getString("reason", true);
-    const type = interaction.options.getString("type") || "discord";
+    const context = interaction.options.getString("context") || "discord";
     const durationStr = interaction.options.getString("duration");
     const duration = durationStr ? toMillis(durationStr) : null;
 
     try {
       const requiredPerms =
-        type === "spooncraft"
+        context === "spooncraft"
           ? ["spooncraft"]
-          : type === "events"
+          : context === "events"
             ? ["events"]
             : ["moderator"];
 
@@ -83,171 +76,25 @@ export default {
         return await interaction.followUp(result.reply);
       }
 
-      const [targetMember] = await Member.findOrCreate({
-        where: { id: targetUser.id, username: targetUser.username },
-      });
-      await Member.findOrCreate({
-        where: {
-          id: interaction.user.id,
-          username: interaction.user.username,
-        },
-      });
-
-      const targetMcAccount = targetMember.getPrimaryMinecraftAccount();
-
-      if (type === "spooncraft" && !targetMember.spooncraft) {
-        logger.warn(
-          `/${interaction.commandName} - ${targetUser.username} is not a part of spooncraft yet`,
-          {
-            user: `${interaction.user.username} (${interaction.user.id})`,
-            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
-          },
-        );
-        return await interaction.followUp(
-          CUSTOM_ISSUE(
-            "You can only ban members that are already a part of spooncraft",
-          ),
-        );
-      }
-
-      if (
-        type === "spooncraft" &&
-        (!targetMcAccount.mcId || !targetMcAccount.accountType)
-      ) {
-        logger.warn(
-          `/${interaction.commandName} - ${targetUser.username} doesn't have a linked minecraft account`,
-          {
-            user: `${interaction.user.username} (${interaction.user.id})`,
-            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
-          },
-        );
-        return await interaction.followUp(
-          CUSTOM_ISSUE(
-            "The target user does not have a Minecraft account linked",
-          ),
-        );
-      }
-
-      let notebookMsg;
-      switch (type) {
-        case "spooncraft": {
-          notebookMsg = await logMcNotebook(
-            interaction.client,
-            interaction.user.id,
-            targetUser.username,
-            targetUser.id,
-            targetMcAccount.accountType!,
-            targetMcAccount.mcName || "Unknown",
-            targetMcAccount.mcId!,
-            "Ban",
-            duration ? fromMillis(duration) : null,
-            reason,
-          );
-          break;
-        }
-        case "events": {
-          const { accountType, mcName, mcId } =
-            targetMember.getPrimaryMinecraftAccount();
-
-          notebookMsg = await logEventsNotebook(
-            interaction.client,
-            interaction.user.id,
-            targetUser.username,
-            targetUser.id,
-            accountType,
-            mcName,
-            mcId,
-            "Ban",
-            duration ? fromMillis(duration) : null,
-            reason,
-          );
-          break;
-        }
-        default: {
-          notebookMsg = await logDcNotebook(
-            interaction.client,
-            interaction.user.id,
-            targetUser.username,
-            targetUser.id,
-            "Ban",
-            reason,
-          );
-          break;
-        }
-      }
-
-      const context =
-        type === "spooncraft"
-          ? "Spooncraft"
-          : type === "events"
-            ? "Events"
-            : "Discord";
-
-      const createdCase = await Case.create({
-        memberId: targetUser.id,
-        moderatorId: interaction.user.id,
-        action: "Ban",
-        length:
-          (type === "spooncraft" || type === "events") && durationStr
-            ? (toMillis(durationStr) ?? undefined)
-            : undefined,
+      const actionResult = await executeModerationAction({
+        client: interaction.client,
+        action: "ban",
+        context: context as "discord" | "spooncraft" | "events",
         reason: reason,
-        notebookMsgId: notebookMsg.id,
-        context: context,
+        duration: duration,
+        targetId: targetUser.id,
+        targetSource: "discord",
+        moderatorId: interaction.user.id,
+        moderatorSource: "discord",
       });
 
-      if (type === "spooncraft" || type === "events") {
-        await publishInfraction(`${type}:infractions`, {
-          targetUuid: targetMcAccount.mcId!,
-          targetName: targetMcAccount.mcName || "Unknown",
-          moderatorName: interaction.user.username,
-          action: "ban",
-          reason: reason,
-          duration: duration ?? undefined,
-          timestamp: Date.now(),
-        });
+      if (!actionResult.success) {
+        return await interaction.followUp({ content: actionResult.error });
       }
 
-      // Build the responses
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
-        .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was banned${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
-        );
-
-      const dm = new EmbedBuilder()
-        .setColor(parseInt(config.colors.alert))
-        .setDescription(
-          `***You were banned from ${interaction.guild!.name}${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
-        );
-
-      // DM the user (if possible)
-      try {
-        await interaction.client.users.send(targetUser.id, { embeds: [dm] });
-      } catch (error) {
-        logger.error("Error DMing user: ", error);
-      }
-
-      if (type === "spooncraft" || type === "events") {
-        if (type === "spooncraft") {
-          if (!durationStr) {
-            await result.targetMember?.roles.remove(
-              config.minecraft.SpooncraftPlayerRole,
-            );
-          }
-        } else {
-          // type === "events"
-          await result.targetMember?.roles.add(
-            config.minecraft.eventsBannedRoleId,
-          );
-
-          if (durationStr) {
-            scheduleBanTimer(createdCase);
-          }
-        }
-      } else {
-        await interaction.guild!.members.ban(targetUser.id, { reason: reason });
-      }
+        .setDescription(actionResult.replyMessage!);
 
       if (interaction.channel?.isSendable()) {
         await interaction.channel.send({ embeds: [reply] });
@@ -255,7 +102,7 @@ export default {
 
       await interaction.followUp(`Success`);
       logger.info(
-        `/${interaction.commandName} - ${targetUser.username} was banned from ${context}${durationStr && type !== "discord" ? ` for ${durationStr}` : ""} | ${reason}`,
+        `/${interaction.commandName} - ${targetUser.username} was banned from ${context}${durationStr && context !== "discord" ? ` for ${durationStr}` : ""} | ${reason}`,
         {
           user: `${interaction.user.username} (${interaction.user.id})`,
           guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,

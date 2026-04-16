@@ -14,7 +14,7 @@ interface ModlogEntry {
   user: ModlogUser;
   mod: ModlogUser;
   caseNum: number;
-  type: "Verbal" | "Warn" | "Mute" | "Unmute" | "Kick" | "Ban" | "Unban";
+  type: "verbal" | "warn" | "mute" | "unmute" | "kick" | "ban" | "unban";
   limit: number | null;
   reason: string;
   createdAt: string;
@@ -81,16 +81,16 @@ async function run() {
           moderatorId:
             log.mod.id && log.mod.id.trim() !== "" ? log.mod.id : null,
           action: log.type.replace(" [Auto]", "") as
-            | "Verbal"
-            | "Warn"
-            | "Mute"
-            | "Unmute"
-            | "Kick"
-            | "Ban"
-            | "Unban",
+            | "verbal"
+            | "warn"
+            | "mute"
+            | "unmute"
+            | "kick"
+            | "ban"
+            | "unban",
           length: log.limit ? log.limit * 60000 : undefined, // Convert minutes to millis
           reason: log.reason,
-          context: "Discord",
+          context: "discord",
           createdAt: new Date(log.createdAt + " GMT+0100"),
         });
         addedCount++;

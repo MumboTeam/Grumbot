@@ -44,8 +44,8 @@ export async function grantSpooncraftRole(member: GuildMember) {
   const latestBan = await Case.findOne({
     where: {
       memberId: member.id,
-      context: "Spooncraft",
-      action: { [Op.in]: ["Ban", "Unban"] },
+      context: "spooncraft",
+      action: { [Op.in]: ["ban", "unban"] },
     },
     order: [
       ["createdAt", "DESC"],
@@ -54,7 +54,7 @@ export async function grantSpooncraftRole(member: GuildMember) {
   });
 
   // If they are permabanned, don't give them back the role
-  if (latestBan && latestBan.action === "Ban" && !latestBan.length) {
+  if (latestBan && latestBan.action === "ban" && !latestBan.length) {
     return;
   }
 

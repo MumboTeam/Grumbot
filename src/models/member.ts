@@ -23,6 +23,12 @@ export interface MemberAttributes {
   spooncraftEvents?: boolean | null;
 }
 
+export interface MinecraftAccount {
+  accountType: string | null;
+  mcName: string | null;
+  mcId: string | null;
+}
+
 type MemberCreationAttributes = Optional<
   MemberAttributes,
   | "xp"
@@ -41,11 +47,7 @@ export interface MemberInstance
   apiKeys?: ApiKeyInstance[];
 
   isLinked: () => boolean;
-  getPrimaryMinecraftAccount: () => {
-    accountType: string | null;
-    mcName: string | null;
-    mcId: string | null;
-  };
+  getPrimaryMinecraftAccount: () => MinecraftAccount;
 
   associate?: (models: DbInterface) => void;
 }

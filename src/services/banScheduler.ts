@@ -8,7 +8,6 @@ import { logger } from "../utils/logger.js";
 
 const { Case } = db;
 
-// 24 hours
 const POLL_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 const BAN_RECOVERY_WINDOW = 48 * 60 * 60 * 1000; // 48 hours
 const MAX_REALISTIC_BAN_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 year
@@ -24,9 +23,9 @@ export const initBanScheduler = (client: Client) => {
       const cases = await Case.findAll({
         where: {
           action: {
-            [Op.in]: ["Ban", "Unban"],
+            [Op.in]: ["ban", "unban"],
           },
-          context: "Events",
+          context: "events",
           createdAt: {
             [Op.gt]: new Date(
               now - MAX_REALISTIC_BAN_DURATION - BAN_RECOVERY_WINDOW,
@@ -38,14 +37,14 @@ export const initBanScheduler = (client: Client) => {
 
       const latestCases = new Map<string, CaseInstance>();
       for (const c of cases) {
-        if (!latestCases.has(c.memberId)) {
-          latestCases.set(c.memberId, c);
+        if (!latestCases.has(`${c.memberId}-${c.context}`)) {
+          latestCases.set(`${c.memberId}-${c.context}`, c);
         }
       }
 
       const validBans: CaseInstance[] = [];
       for (const c of latestCases.values()) {
-        if (c.action === "Ban" && c.length != null) {
+        if (c.action === "ban" && c.length != null) {
           validBans.push(c);
         }
       }
@@ -60,7 +59,7 @@ export const initBanScheduler = (client: Client) => {
   banScheduler.init();
 };
 
-export function scheduleBanTimer(ban: any) {
+export function scheduleBanTimer(ban: CaseInstance) {
   if (!banScheduler || !ban.length || !ban.createdAt) return;
   banScheduler.schedule(ban);
 }
@@ -70,14 +69,17 @@ export function cancelBanTimer(memberId: string, context: string) {
   banScheduler.cancel(`${memberId}-${context}`);
 }
 
-async function handleBanExpiration(client: Client, ban: any) {
+async function handleBanExpiration(client: Client, ban: CaseInstance) {
   try {
     const guild = client.guilds.cache.get(config.guildId);
     if (!guild) return;
 
     const member = await guild.members.fetch(ban.memberId).catch(() => null);
     if (!member) {
-      return; // user doesn't exist
+      logger.warn(
+        `Ban expiry: member ${ban.memberId} not in guild, they may have left while banned.`,
+      );
+      return;
     }
 
     if (member.roles.cache.has(config.minecraft.eventsBannedRoleId)) {

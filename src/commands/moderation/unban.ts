@@ -7,16 +7,10 @@ import {
   PermissionFlagsBits,
 } from "discord.js";
 import { validatePermissions } from "../../services/accessControl.js";
-import db from "../../models/index.js";
+import { executeModerationAction } from "../../services/commands/moderationService.js";
 import config from "../../config.js";
-import logDcNotebook from "../../notebooks/dcNotebook.js";
-import logMcNotebook from "../../notebooks/mcNotebook.js";
-import logEventsNotebook from "../../notebooks/eventsNotebook.js";
-import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
-import { cancelBanTimer } from "../../services/banScheduler.js";
+import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { logger } from "../../utils/logger.js";
-
-const { Case, Member } = db;
 
 export default {
   deployOptions: { main: true },
@@ -37,7 +31,7 @@ export default {
     )
     .addStringOption((option) =>
       option
-        .setName("type")
+        .setName("context")
         .setDescription("Where to log the unban (default: Discord)")
         .addChoices(
           { name: "Discord", value: "discord" },
@@ -53,13 +47,13 @@ export default {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const targetUser = interaction.options.getUser("user", true);
     const reason = interaction.options.getString("reason", true);
-    const type = interaction.options.getString("type") || "discord";
+    const context = interaction.options.getString("context") || "discord";
 
     try {
       const requiredPerms =
-        type === "spooncraft"
+        context === "spooncraft"
           ? ["spooncraft"]
-          : type === "events"
+          : context === "events"
             ? ["events"]
             : ["moderator"];
 
@@ -73,152 +67,24 @@ export default {
         return await interaction.followUp(result.reply);
       }
 
-      const [targetMember] = await Member.findOrCreate({
-        where: { id: targetUser.id, username: targetUser.username },
-      });
-      await Member.findOrCreate({
-        where: {
-          id: interaction.user.id,
-          username: interaction.user.username,
-        },
-      });
-
-      const targetMcAccount = targetMember.getPrimaryMinecraftAccount();
-
-      if (type === "spooncraft" && !targetMember.spooncraft) {
-        logger.warn(
-          `/${interaction.commandName} - Target user is not a part of spooncraft`,
-          {
-            user: `${interaction.user.username} (${interaction.user.id})`,
-            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
-          },
-        );
-        return await interaction.followUp(
-          CUSTOM_ISSUE(
-            "You can only unban members that are already a part of spooncraft",
-          ),
-        );
-      }
-
-      if (
-        type === "spooncraft" &&
-        (!targetMcAccount.mcId || !targetMcAccount.accountType)
-      ) {
-        logger.warn(
-          `/${interaction.commandName} - Target user does not have a Minecraft account linked`,
-          {
-            user: `${interaction.user.username} (${interaction.user.id})`,
-            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
-          },
-        );
-        return await interaction.followUp(
-          CUSTOM_ISSUE(
-            "The target user does not have a Minecraft account linked",
-          ),
-        );
-      }
-
-      let notebookMsg;
-      switch (type) {
-        case "spooncraft": {
-          notebookMsg = await logMcNotebook(
-            interaction.client,
-            interaction.user.id,
-            targetUser.username,
-            targetUser.id,
-            targetMcAccount.accountType!,
-            targetMcAccount.mcName || "Unknown",
-            targetMcAccount.mcId!,
-            "Unban",
-            null,
-            reason,
-          );
-          break;
-        }
-        case "events": {
-          const { accountType, mcName, mcId } =
-            targetMember.getPrimaryMinecraftAccount();
-
-          notebookMsg = await logEventsNotebook(
-            interaction.client,
-            interaction.user.id,
-            targetUser.username,
-            targetUser.id,
-            accountType,
-            mcName,
-            mcId,
-            "Unban",
-            null,
-            reason,
-          );
-          break;
-        }
-        default: {
-          notebookMsg = await logDcNotebook(
-            interaction.client,
-            interaction.user.id,
-            targetUser.username,
-            targetUser.id,
-            "Unban",
-            reason,
-          );
-          break;
-        }
-      }
-
-      const context =
-        type === "spooncraft"
-          ? "Spooncraft"
-          : type === "events"
-            ? "Events"
-            : "Discord";
-
-      await Case.create({
-        memberId: targetUser.id,
-        moderatorId: interaction.user.id,
-        action: "Unban",
+      const actionResult = await executeModerationAction({
+        client: interaction.client,
+        action: "unban",
+        context: context as "discord" | "spooncraft" | "events",
         reason: reason,
-        notebookMsgId: notebookMsg.id,
-        context: context,
+        targetId: targetUser.id,
+        targetSource: "discord",
+        moderatorId: interaction.user.id,
+        moderatorSource: "discord",
       });
 
-      if (type === "spooncraft" || type === "events") {
-        cancelBanTimer(targetUser.id, context);
+      if (!actionResult.success) {
+        return await interaction.followUp({ content: actionResult.error });
       }
 
-      // there's no need to publish an infraction to Redis for an unban
-
-      // Build the responses
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
-        .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was unbanned${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
-        );
-
-      const dm = new EmbedBuilder()
-        .setColor(parseInt(config.colors.success))
-        .setDescription(
-          `***You were unbanned from ${interaction.guild!.name}${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
-        );
-
-      // DM the user (if possible)
-      try {
-        await interaction.client.users.send(targetUser.id, { embeds: [dm] });
-      } catch (error) {
-        logger.error("Could not DM user for unban:", error);
-      }
-
-      if (type === "spooncraft") {
-        await result.targetMember?.roles.add(
-          config.minecraft.SpooncraftPlayerRole,
-        );
-      } else if (type === "events") {
-        await result.targetMember?.roles.remove(
-          config.minecraft.eventsBannedRoleId,
-        );
-      } else {
-        await interaction.guild!.members.unban(targetUser.id, reason);
-      }
+        .setDescription(actionResult.replyMessage!);
 
       if (interaction.channel?.isSendable()) {
         await interaction.channel.send({ embeds: [reply] });

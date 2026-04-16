@@ -7,14 +7,10 @@ import {
   PermissionFlagsBits,
 } from "discord.js";
 import { validatePermissions } from "../../services/accessControl.js";
-import db from "../../models/index.js";
+import { executeModerationAction } from "../../services/commands/moderationService.js";
 import config from "../../config.js";
-import { GENERIC_ISSUE, CUSTOM_ISSUE } from "../../templates/errors.js";
-import { publishInfraction } from "../../services/redisPublisher.js";
-import { cancelMuteTimer } from "../../services/muteScheduler.js";
+import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { logger } from "../../utils/logger.js";
-
-const { Case, Member } = db;
 
 export default {
   deployOptions: { main: true },
@@ -35,7 +31,7 @@ export default {
     )
     .addStringOption((option) =>
       option
-        .setName("type")
+        .setName("context")
         .setDescription("Where to log the unmute (default: Discord)")
         .addChoices(
           { name: "Discord", value: "discord" },
@@ -51,13 +47,13 @@ export default {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const targetUser = interaction.options.getUser("user", true);
     const reason = interaction.options.getString("reason", true);
-    const type = interaction.options.getString("type") || "discord";
+    const context = interaction.options.getString("context") || "discord";
 
     try {
       const requiredPerms =
-        type === "spooncraft"
+        context === "spooncraft"
           ? ["spooncraft"]
-          : type === "events"
+          : context === "events"
             ? ["events"]
             : ["moderator"];
 
@@ -71,91 +67,24 @@ export default {
         return await interaction.followUp(result.reply);
       }
 
-      const context =
-        type === "spooncraft"
-          ? "Spooncraft"
-          : type === "events"
-            ? "Events"
-            : "Discord";
-
-      const [targetMember] = await Member.findOrCreate({
-        where: { id: targetUser.id, username: targetUser.username },
-      });
-      await Member.findOrCreate({
-        where: {
-          id: interaction.user.id,
-          username: interaction.user.username,
-        },
-      });
-
-      const targetMcAccount = targetMember.getPrimaryMinecraftAccount();
-
-      if (type === "spooncraft" && !targetMember.spooncraft) {
-        logger.warn(
-          `/${interaction.commandName} - Target user is not a part of spooncraft`,
-          {
-            user: `${interaction.user.username} (${interaction.user.id})`,
-            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
-          },
-        );
-        return await interaction.followUp(
-          CUSTOM_ISSUE(
-            "You can only unmute members that are already a part of spooncraft",
-          ),
-        );
-      }
-
-      if (
-        type === "spooncraft" &&
-        (!targetMcAccount.mcId || !targetMcAccount.accountType)
-      ) {
-        logger.warn(
-          `/${interaction.commandName} - Target user does not have a Minecraft account linked`,
-          {
-            user: `${interaction.user.username} (${interaction.user.id})`,
-            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
-          },
-        );
-        return await interaction.followUp(
-          CUSTOM_ISSUE(
-            "The target user does not have a Minecraft account linked",
-          ),
-        );
-      }
-
-      await Case.create({
-        memberId: targetUser.id,
-        moderatorId: interaction.user.id,
-        action: "Unmute",
+      const actionResult = await executeModerationAction({
+        client: interaction.client,
+        action: "unmute",
+        context: context as "discord" | "spooncraft" | "events",
         reason: reason,
-        context: context,
+        targetId: targetUser.id,
+        targetSource: "discord",
+        moderatorId: interaction.user.id,
+        moderatorSource: "discord",
       });
 
-      if (type === "spooncraft" || type === "events") {
-        cancelMuteTimer(targetUser.id, context);
-
-        await publishInfraction(`${type}:infractions`, {
-          targetUuid: targetMcAccount.mcId!,
-          targetName: targetMcAccount.mcName || "Unknown",
-          moderatorName: interaction.user.username,
-          action: "unmute",
-          reason: reason,
-          timestamp: Date.now(),
-        });
-        const roleId =
-          type === "spooncraft"
-            ? config.minecraft.spooncraftMutedRoleId
-            : config.minecraft.eventsMutedRoleId;
-        await result.targetMember?.roles.remove(roleId);
-      } else {
-        await result.targetMember?.timeout(null, reason);
+      if (!actionResult.success) {
+        return await interaction.followUp({ content: actionResult.error });
       }
 
       const reply = new EmbedBuilder()
         .setColor(parseInt(config.colors.success))
-        .setDescription(
-          `<:succeed:1420296192302121001> ***${targetUser.username} was unmuted${context !== "Discord" ? ` (${context})` : ""}*** | ${reason}`,
-        );
+        .setDescription(actionResult.replyMessage!);
 
       if (interaction.channel?.isSendable()) {
         await interaction.channel.send({ embeds: [reply] });

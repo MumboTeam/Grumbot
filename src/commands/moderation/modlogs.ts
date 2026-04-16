@@ -35,7 +35,7 @@ function formatCaseRow(aCase: CaseInstance) {
 
   return {
     name: `**Case ${aCase.id}**`,
-    value: `**Type: **${aCase.action}\n**Moderator:** <@${
+    value: `**Action: **${aCase.action}\n**Moderator:** <@${
       aCase.moderatorId
     }>\n${
       aCase.length != null ? `**Length: **${fromMillis(aCase.length)}\n` : ""
@@ -61,7 +61,7 @@ async function fetchLogsAndBuildEmbed(
 
   // Fetch data with pagination
   const { count, rows } = await Case.findAndCountAll({
-    where: { memberId, context: "Discord" },
+    where: { memberId, context: "discord" },
     order: [["id", "DESC"]],
     limit: PAGE_SIZE,
     offset,

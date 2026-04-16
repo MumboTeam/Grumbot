@@ -33,7 +33,7 @@ export class PollingScheduler<T> {
     const id = this.getId(item);
     const expiration = this.getExpiration(item).getTime();
 
-    // Is it schedulted
+    // Is it scheduled?
     const existing = this.activeTimers.get(id);
     if (existing) {
       if (existing.expiration === expiration) {

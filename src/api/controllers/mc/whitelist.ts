@@ -51,11 +51,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         }
       }
 
-      const capitalizedType = type
-        ? String(type).charAt(0).toUpperCase() + String(type).slice(1)
-        : "Spooncraft";
-
-      if (!["Spooncraft", "Events"].includes(capitalizedType)) {
+      if (!["spooncraft", "events"].includes(type)) {
         return res
           .status(400)
           .json({ error: "Invalid type. Must be 'spooncraft' or 'events'." });
@@ -65,8 +61,8 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       const ban = await Case.findOne({
         where: {
           memberId: member.id,
-          action: { [Op.or]: ["Ban", "Unban"] },
-          context: capitalizedType,
+          action: { [Op.or]: ["ban", "unban"] },
+          context: type,
         },
         attributes: {
           exclude: ["id", "memberId", "moderatorId", "notebookMsgId"],
@@ -81,7 +77,7 @@ export const checkWhitelist = async (req: Request, res: Response) => {
         ],
       });
 
-      if (ban && ban.action === "Ban") {
+      if (ban && ban.action === "ban") {
         let active = true;
         let expiryStr = "";
 
@@ -152,14 +148,14 @@ export const checkWhitelist = async (req: Request, res: Response) => {
       const mute = await Case.findOne({
         where: {
           memberId: member.id,
-          action: { [Op.or]: ["Mute", "Unmute"] },
-          context: capitalizedType,
+          action: { [Op.or]: ["mute", "unmute"] },
+          context: type,
         },
         order: [["createdAt", "DESC"]],
       });
 
       let muteExpiry: number | null = null;
-      if (mute && mute.action === "Mute") {
+      if (mute && mute.action === "mute") {
         if (mute.length) {
           const expiryTime = new Date(mute.createdAt).getTime() + mute.length;
           if (Date.now() < expiryTime) {

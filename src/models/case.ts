@@ -6,11 +6,11 @@ export interface CaseAttributes {
   id: number;
   memberId: string;
   moderatorId: string | null;
-  action: "Verbal" | "Warn" | "Mute" | "Unmute" | "Kick" | "Ban" | "Unban";
+  action: "verbal" | "warn" | "mute" | "unmute" | "kick" | "ban" | "unban";
   length?: number;
   reason?: string;
   notebookMsgId?: string;
-  context: "Discord" | "Spooncraft" | "Events";
+  context: "discord" | "spooncraft" | "events";
   createdAt: Date;
 }
 
@@ -51,13 +51,13 @@ export default (sequelize: Sequelize) => {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-          isIn: [["Verbal", "Warn", "Mute", "Unmute", "Kick", "Ban", "Unban"]],
+          isIn: [["verbal", "warn", "mute", "unmute", "kick", "ban", "unban"]],
         },
       },
       length: { type: DataTypes.BIGINT },
       reason: { type: DataTypes.TEXT },
       notebookMsgId: { type: DataTypes.STRING },
-      context: { type: DataTypes.STRING, defaultValue: "Discord" },
+      context: { type: DataTypes.STRING, defaultValue: "discord" },
       createdAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
     },
     {
