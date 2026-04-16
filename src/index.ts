@@ -14,6 +14,11 @@ process.on("unhandledRejection", (reason) => {
   logger.error("Unhandled Rejection", reason);
 });
 
+process.on("SIGTERM", () => {
+  logger.info("Process received SIGTERM");
+  process.exit(0);
+});
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -79,9 +84,13 @@ for (const file of eventFiles) {
   const event = eventModule.default || eventModule;
 
   if (event.once) {
-    client.once(event.name, (...args) => event.execute(...args).catch(logger.error));
+    client.once(event.name, (...args) =>
+      event.execute(...args).catch(logger.error),
+    );
   } else {
-    client.on(event.name, (...args) => event.execute(...args).catch(logger.error));
+    client.on(event.name, (...args) =>
+      event.execute(...args).catch(logger.error),
+    );
   }
 }
 
