@@ -36,7 +36,7 @@ class XpService {
       this.initialized = true;
       logger.info("XP Multipliers cached refreshed");
     } catch (error) {
-      logger.error("Failed to refresh XP multipliers cache:", { error });
+      logger.error("Failed to refresh XP multipliers cache:", error);
     }
   }
 

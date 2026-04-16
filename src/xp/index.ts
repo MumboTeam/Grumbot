@@ -132,7 +132,7 @@ export async function onMessage(message: Message) {
             await message.member.roles.add(role).catch((err) => {
               logger.error(
                 `Failed to add role ${role.name} to ${message.author.tag}:`,
-                { err },
+                err,
               );
             });
           }
@@ -147,7 +147,7 @@ export async function onMessage(message: Message) {
       }
     }
   } catch (error) {
-    logger.error("Error awarding XP:", { error });
+    logger.error("Error awarding XP:", error);
     // Remove cooldown if it failed?
   }
 }

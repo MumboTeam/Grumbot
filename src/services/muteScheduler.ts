@@ -95,6 +95,6 @@ async function handleMuteExpiration(client: Client, mute: any) {
       await member.roles.remove(roleId, "Automatic mute expiration");
     }
   } catch (e) {
-    logger.error(`Failed to handle mute expiration for case ${mute.id}:`, { error: e });
+    logger.error(`Failed to handle mute expiration for case ${mute.id}:`, e);
   }
 }

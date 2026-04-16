@@ -16,10 +16,10 @@ const publisher = createClient({
   password: config.secrets.redisPassword,
 });
 
-publisher.on("error", (err) => logger.error("Redis Client Error", { err }));
+publisher.on("error", (err) => logger.error("Redis Client Error", err));
 
 publisher.connect().catch((err) => {
-  logger.error("Failed to connect to Redis", { err });
+  logger.error("Failed to connect to Redis", err);
 });
 
 export interface InfractionPayload {
@@ -40,7 +40,7 @@ export async function publishInfraction(
     const message = JSON.stringify(payload);
     await publisher.publish(channel, message);
   } catch (err) {
-    logger.error(`Failed to publish infraction to channel ${channel}`, { err });
+    logger.error(`Failed to publish infraction to channel ${channel}`, err);
     throw err;
   }
 }

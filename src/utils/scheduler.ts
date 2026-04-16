@@ -25,7 +25,7 @@ export class PollingScheduler<T> {
         this.schedule(item);
       }
     } catch (error) {
-      logger.error("Error polling items:", { error });
+      logger.error("Error polling items:", error);
     }
   }
 
@@ -86,7 +86,7 @@ export function scheduleRecurringJob(
     try {
       await job();
     } catch (error) {
-      logger.error(`Error in recurring job '${name}':`, { error });
+      logger.error(`Error in recurring job '${name}':`, error);
     }
   };
 

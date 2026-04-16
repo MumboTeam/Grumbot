@@ -135,7 +135,7 @@ export default {
               } catch (error) {
                 logger.warn(
                   `Could not cache messages for #${channel.name}. Missing permissions?`,
-                  { error },
+                  error,
                 );
               }
             }
@@ -154,7 +154,7 @@ export default {
     // Run sync in background (requires DB + Cache)
     const mainGuild = client.guilds.cache.get(config.guildId);
     if (mainGuild) {
-      runBackgroundSync(mainGuild).catch((err) => logger.error("Background sync failed", { error: err }));
+      runBackgroundSync(mainGuild).catch((err) => logger.error("Background sync failed", err));
     }
 
     // Schedule Youtube subscriptions

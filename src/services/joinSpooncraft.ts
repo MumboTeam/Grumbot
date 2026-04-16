@@ -74,9 +74,7 @@ export async function grantSpooncraftRole(member: GuildMember) {
         try {
           await member.roles.add(roleId);
         } catch (e) {
-          logger.error(`Failed to add ${flagName} role to ${member.user.tag}`, {
-            e,
-          });
+          logger.error(`Failed to add ${flagName} role to ${member.user.tag}`, e);
         }
       }
 
@@ -93,7 +91,7 @@ export async function grantSpooncraftRole(member: GuildMember) {
         } catch (e) {
           logger.error(
             `Failed to restore ${flagName} role to ${member.user.tag}`,
-            { e },
+            e,
           );
         }
       }

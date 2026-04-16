@@ -53,7 +53,7 @@ export default {
         );
       await interaction.followUp({ embeds: [reply] });
     } catch (error) {
-      logger.error(`/${interaction.commandName} - Error:`, { error });
+      logger.error(`/${interaction.commandName} - Error:`, error);
       await interaction.followUp(GENERIC_ISSUE());
     }
   },

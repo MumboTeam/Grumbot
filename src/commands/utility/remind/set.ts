@@ -217,7 +217,7 @@ export default {
       } else if ((err as DiscordAPIError).code === 10016) {
         // Timeout
       } else {
-        logger.error(`/${interaction.commandName} - Error:`, { err });
+        logger.error(`/${interaction.commandName} - Error:`, err);
       }
     } finally {
       if (submitControllers.get(interaction.user.id) === controller) {

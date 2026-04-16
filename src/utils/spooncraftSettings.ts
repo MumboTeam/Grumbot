@@ -76,47 +76,51 @@ export default async function spooncraftSettings(
   });
 
   collector.on("collect", async (interaction) => {
-    if (!interaction.inCachedGuild()) return;
+    try {
+      if (!interaction.inCachedGuild()) return;
 
-    if (interaction.customId === "SpooncraftNotifications") {
-      notifications = !notifications;
+      if (interaction.customId === "SpooncraftNotifications") {
+        notifications = !notifications;
 
-      if (notifications) {
-        await interaction.member.roles.add(
-          config.minecraft.spooncraftNotificationsRole,
-        );
-      } else {
-        await interaction.member.roles.remove(
-          config.minecraft.spooncraftNotificationsRole,
-        );
+        if (notifications) {
+          await interaction.member.roles.add(
+            config.minecraft.spooncraftNotificationsRole,
+          );
+        } else {
+          await interaction.member.roles.remove(
+            config.minecraft.spooncraftNotificationsRole,
+          );
+        }
+        await settings.update({
+          spooncraftNotifications: notifications,
+        });
+
+        await interaction.update(getPayload());
+      } else if (interaction.customId === "SpooncraftEvents") {
+        events = !events;
+
+        if (events) {
+          await interaction.member.roles.add(
+            config.minecraft.spooncraftEventsRole,
+          );
+        } else {
+          await interaction.member.roles.remove(
+            config.minecraft.spooncraftEventsRole,
+          );
+        }
+        await settings.update({
+          spooncraftEvents: events,
+        });
+
+        await interaction.update(getPayload());
       }
-      await settings.update({
-        spooncraftNotifications: notifications,
-      });
-
-      await interaction.update(getPayload());
-    } else if (interaction.customId === "SpooncraftEvents") {
-      events = !events;
-
-      if (events) {
-        await interaction.member.roles.add(
-          config.minecraft.spooncraftEventsRole,
-        );
-      } else {
-        await interaction.member.roles.remove(
-          config.minecraft.spooncraftEventsRole,
-        );
-      }
-      await settings.update({
-        spooncraftEvents: events,
-      });
-
-      await interaction.update(getPayload());
-    }
-    collector.resetTimer();
+      collector.resetTimer();
+    } catch (ignore) {}
   });
 
   collector.on("end", async () => {
-    await interaction.editReply(getPayload(true));
+    try {
+      await interaction.editReply(getPayload(true));
+    } catch (ignore) {}
   });
 }

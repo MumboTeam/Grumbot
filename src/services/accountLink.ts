@@ -146,26 +146,28 @@ async function requestOverwriteConfirmation(
   });
 
   collector.on("collect", async (interaction) => {
-    collector.stop();
-    if (interaction.customId === "confirm_link") {
-      await executeLink(member, {
-        javaId: codeEntry.javaId ?? undefined,
-        javaUsername: codeEntry.username,
-      });
+    try {
+      collector.stop();
+      if (interaction.customId === "confirm_link") {
+        await executeLink(member, {
+          javaId: codeEntry.javaId ?? undefined,
+          javaUsername: codeEntry.username,
+        });
 
-      await interaction.update({
-        content: `Successfully linked your Java account (**${codeEntry.username}**)!`,
-        components: [],
-      });
+        await interaction.update({
+          content: `Successfully linked your Java account (**${codeEntry.username}**)!`,
+          components: [],
+        });
 
-      await postLink(member, message);
-      await codeEntry.destroy();
-    } else {
-      await interaction.update({
-        content: "Cancelled account linking.",
-        components: [],
-      });
-    }
+        await postLink(member, message);
+        await codeEntry.destroy();
+      } else {
+        await interaction.update({
+          content: "Cancelled account linking.",
+          components: [],
+        });
+      }
+    } catch (ignore) {}
   });
 }
 
@@ -184,7 +186,7 @@ async function postLink(member: MemberInstance, message: Message) {
         grantSpooncraftRole(guildMember);
       }
     } catch (e) {
-      logger.error("[AccountLink] Failed to add reward role:", { e });
+      logger.error("[AccountLink] Failed to add reward role:", e);
     }
   }
 }

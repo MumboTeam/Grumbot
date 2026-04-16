@@ -7,11 +7,11 @@ import { Command } from "./types/command.js";
 import { logger } from "./utils/logger.js";
 
 process.on("uncaughtException", (error) => {
-  logger.error("Uncaught Exception", { error });
+  logger.error("Uncaught Exception", error);
 });
 
 process.on("unhandledRejection", (reason) => {
-  logger.error("Unhandled Rejection", { reason });
+  logger.error("Unhandled Rejection", reason);
 });
 
 const __filename = fileURLToPath(import.meta.url);
@@ -79,9 +79,9 @@ for (const file of eventFiles) {
   const event = eventModule.default || eventModule;
 
   if (event.once) {
-    client.once(event.name, (...args) => event.execute(...args));
+    client.once(event.name, (...args) => event.execute(...args).catch(logger.error));
   } else {
-    client.on(event.name, (...args) => event.execute(...args));
+    client.on(event.name, (...args) => event.execute(...args).catch(logger.error));
   }
 }
 

@@ -88,6 +88,6 @@ async function handleBanExpiration(client: Client, ban: any) {
       );
     }
   } catch (e) {
-    logger.error(`Failed to handle ban expiration for case ${ban.id}:`, { error: e });
+    logger.error(`Failed to handle ban expiration for case ${ban.id}:`, e);
   }
 }

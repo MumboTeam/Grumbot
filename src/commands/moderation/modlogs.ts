@@ -192,38 +192,40 @@ export default {
       });
 
       collector.on("collect", async (button: ButtonInteraction) => {
-        const member = button.member as GuildMember;
+        try {
+          const member = button.member as GuildMember;
 
-        // Ensure only moderators can use the pagination buttons
-        if (!member.permissions.has(PermissionFlagsBits.KickMembers)) {
-          await button.reply({
-            content: "You do not have permission to use these buttons.",
-            flags: MessageFlags.Ephemeral,
+          // Ensure only moderators can use the pagination buttons
+          if (!member.permissions.has(PermissionFlagsBits.KickMembers)) {
+            await button.reply({
+              content: "You do not have permission to use these buttons.",
+              flags: MessageFlags.Ephemeral,
+            });
+            return;
+          }
+
+          if (button.customId == "previousPageLogs") {
+            currentPageState = Math.max(1, currentPageState - 1);
+          } else if (button.customId == "nextPageLogs") {
+            currentPageState = Math.min(totalPages, currentPageState + 1);
+          }
+
+          const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
+            targetUser.id,
+            targetUser.username,
+            currentPageState,
+          );
+
+          previousPage.setDisabled(currentPageState === 1);
+          nextPage.setDisabled(currentPageState === totalPages);
+
+          await button.update({
+            embeds: [newEmbed],
+            components: [actionRow],
           });
-          return;
-        }
 
-        if (button.customId == "previousPageLogs") {
-          currentPageState = Math.max(1, currentPageState - 1);
-        } else if (button.customId == "nextPageLogs") {
-          currentPageState = Math.min(totalPages, currentPageState + 1);
-        }
-
-        const { embed: newEmbed } = await fetchLogsAndBuildEmbed(
-          targetUser.id,
-          targetUser.username,
-          currentPageState,
-        );
-
-        previousPage.setDisabled(currentPageState === 1);
-        nextPage.setDisabled(currentPageState === totalPages);
-
-        await button.update({
-          embeds: [newEmbed],
-          components: [actionRow],
-        });
-
-        collector.resetTimer();
+          collector.resetTimer();
+        } catch (ignore) {}
       });
     } catch (error) {
       logger.error("Error in modlogs command:", error);

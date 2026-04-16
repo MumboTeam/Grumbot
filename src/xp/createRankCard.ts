@@ -93,7 +93,7 @@ async function drawSegmentedText(
               ctx.drawImage(image, drawX, drawY, emojiSize, emojiSize);
             })
             .catch((err) => {
-              logger.warn(`Error loading Twemoji for ${content}:`, { err });
+              logger.warn(`Error loading Twemoji for ${content}:`, err);
               // Fallback: If image fails to load, draw the emoji as text
               ctx.font = `${emojiSize}px League Spartan`;
               ctx.fillText(content, drawX, drawY);
@@ -377,7 +377,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
     ctx.drawImage(avatarImage, avatarX, avatarY, avatarSize, avatarSize);
     ctx.restore();
   } catch (error) {
-    logger.warn("Error loading avatar:", { error });
+    logger.warn("Error loading avatar:", error);
   }
 
   // --- SAVE TO FILE ---

@@ -154,24 +154,26 @@ export default {
       });
 
       collector.on("collect", async (button: ButtonInteraction) => {
-        if (button.customId == "previousPageReminders") {
-          currentPageState = Math.max(1, currentPageState - 1);
-        } else if (button.customId == "nextPageReminders") {
-          currentPageState = Math.min(totalPages, currentPageState + 1);
-        }
+        try {
+          if (button.customId == "previousPageReminders") {
+            currentPageState = Math.max(1, currentPageState - 1);
+          } else if (button.customId == "nextPageReminders") {
+            currentPageState = Math.min(totalPages, currentPageState + 1);
+          }
 
-        const { embed: newEmbed } = await fetchRemindersAndBuildEmbed(
-          interaction,
-          currentPageState,
-        );
+          const { embed: newEmbed } = await fetchRemindersAndBuildEmbed(
+            interaction,
+            currentPageState,
+          );
 
-        previousPage.setDisabled(currentPageState === 1);
-        nextPage.setDisabled(currentPageState === totalPages);
+          previousPage.setDisabled(currentPageState === 1);
+          nextPage.setDisabled(currentPageState === totalPages);
 
-        await button.update({
-          embeds: [newEmbed],
-          components: [actionRow],
-        });
+          await button.update({
+            embeds: [newEmbed],
+            components: [actionRow],
+          });
+        } catch (ignore) {}
       });
     } catch (error) {
       logger.error("Error in remind list command:", error);

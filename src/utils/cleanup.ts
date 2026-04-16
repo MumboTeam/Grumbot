@@ -35,6 +35,6 @@ async function runCleanup() {
       `Daily cleanup complete. Removed ${deletedSessions} dormant sessions and ${deletedMcCodes} old McCodes`,
     );
   } catch (error) {
-    logger.error("Error running daily cleanup", { error });
+    logger.error("Error running daily cleanup", error);
   }
 }

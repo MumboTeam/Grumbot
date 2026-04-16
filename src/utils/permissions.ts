@@ -41,7 +41,7 @@ export const getMemberPermissions = (
       }
     }
   } catch (e) {
-    logger.error("Error fetching permissions for user", { e });
+    logger.error("Error fetching permissions for user", e);
   }
 
   return [];

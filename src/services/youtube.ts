@@ -17,7 +17,7 @@ export function initYoutubeScheduler() {
       await subscribe("subscribe", sub.channelId).catch((e) =>
         logger.error(
           `Failed to renew subscription for channel ${sub.channelId}:`,
-          { e },
+          e,
         ),
       );
     },

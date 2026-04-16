@@ -97,7 +97,7 @@ async function handleReminder(client: Client, reminderId: number) {
         );
       }
     } else {
-      logger.error(`Failed to send reminder ${reminder.id}:`, { error: e });
+      logger.error(`Failed to send reminder ${reminder.id}:`, e);
       throw e;
     }
   }

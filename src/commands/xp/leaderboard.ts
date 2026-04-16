@@ -164,35 +164,39 @@ export default {
     });
 
     collector.on("collect", async (button: ButtonInteraction) => {
-      if (button.customId === "previousPageTop") {
-        currentPageState = Math.max(1, currentPageState - 1);
-      } else if (button.customId === "nextPageTop") {
-        currentPageState = Math.min(totalPages, currentPageState + 1);
-      }
+      try {
+        if (button.customId === "previousPageTop") {
+          currentPageState = Math.max(1, currentPageState - 1);
+        } else if (button.customId === "nextPageTop") {
+          currentPageState = Math.min(totalPages, currentPageState + 1);
+        }
 
-      const { embed: newEmbed } = await fetchLeaderboardAndBuildEmbed(
-        targetUser.id,
-        interaction.guild?.iconURL() ?? undefined,
-        currentPageState,
-      );
+        const { embed: newEmbed } = await fetchLeaderboardAndBuildEmbed(
+          targetUser.id,
+          interaction.guild?.iconURL() ?? undefined,
+          currentPageState,
+        );
 
-      previousPage.setDisabled(currentPageState === 1);
-      nextPage.setDisabled(currentPageState === totalPages);
+        previousPage.setDisabled(currentPageState === 1);
+        nextPage.setDisabled(currentPageState === totalPages);
 
-      await button.update({
-        embeds: [newEmbed],
-        components: [actionRow],
-      });
+        await button.update({
+          embeds: [newEmbed],
+          components: [actionRow],
+        });
 
-      collector.resetTimer();
+        collector.resetTimer();
+      } catch (ignore) {}
     });
 
     collector.on("end", async () => {
-      previousPage.setDisabled(true);
-      nextPage.setDisabled(true);
-      await response.edit({
-        components: [actionRow],
-      });
+      try {
+        previousPage.setDisabled(true);
+        nextPage.setDisabled(true);
+        await response.edit({
+          components: [actionRow],
+        });
+      } catch (ignore) {}
     });
   },
 };
