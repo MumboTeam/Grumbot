@@ -62,13 +62,13 @@ function roleStyle(colors: RoleColors) {
 function infractionColor(infraction: CaseInstance) {
   const action = infraction.action;
 
-  if (action === "Verbal") return "#F2FF00";
-  if (action === "Warn") return "#FFD000";
-  if (action === "Kick") return "#FF8400";
-  if (action === "Mute") return "#FF4800";
-  if (action === "Ban") return "#FF0000";
-  if (action === "Unban") return "#0DFF00";
-  if (action === "Unmute") return "#9DFF00";
+  if (action === "verbal") return "#F2FF00";
+  if (action === "warn") return "#FFD000";
+  if (action === "kick") return "#FF8400";
+  if (action === "mute") return "#FF4800";
+  if (action === "ban") return "#FF0000";
+  if (action === "unban") return "#0DFF00";
+  if (action === "unmute") return "#9DFF00";
 }
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
