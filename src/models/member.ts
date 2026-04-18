@@ -14,6 +14,7 @@ export interface MemberAttributes {
   color?: number | null;
   xp?: number;
   inServer?: boolean;
+  lastActiveAt?: Date | null;
   javaId?: string | null;
   javaUsername?: string | null;
   bedrockId?: string | null;
@@ -64,6 +65,7 @@ export default (sequelize: Sequelize) => {
       color: { type: DataTypes.INTEGER },
       xp: { type: DataTypes.INTEGER, defaultValue: 0 },
       inServer: { type: DataTypes.BOOLEAN, defaultValue: true },
+      lastActiveAt: { type: DataTypes.DATE, allowNull: true },
       javaId: { type: DataTypes.STRING },
       javaUsername: { type: DataTypes.STRING(16), allowNull: true },
       bedrockId: { type: DataTypes.STRING },

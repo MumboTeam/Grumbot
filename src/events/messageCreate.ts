@@ -9,7 +9,7 @@ import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
 import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
 import { logger } from "../utils/logger.js";
 
-const { Case } = db;
+const { MessageStats } = db;
 
 export default {
   name: Events.MessageCreate,
@@ -38,6 +38,21 @@ export default {
 
     if (message.guildId == config.guildId) {
       xp.onMessage(message).catch(logger.error);
+
+      // Track message count
+      const currentHour = new Date();
+      currentHour.setUTCMinutes(0, 0, 0);
+      (async () => {
+        const [row, created] = await MessageStats.findOrCreate({
+          where: { memberId: message.author.id, hour: currentHour },
+          defaults: {
+            memberId: message.author.id,
+            hour: currentHour,
+            count: 1,
+          },
+        });
+        if (!created) await row.increment("count");
+      })().catch(logger.error);
     }
   },
 };

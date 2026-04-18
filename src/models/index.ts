@@ -6,9 +6,14 @@ import CaseDef, { CaseInstance } from "./case.js";
 import LinkedPlayerDef, { LinkedPlayerInstance } from "./linkedPlayer.js";
 import McCodeDef, { McCodeInstance } from "./mcCode.js";
 import MemberDef, { MemberInstance } from "./member.js";
+import MembershipSnapshotDef, {
+  MembershipSnapshotInstance,
+} from "./membershipSnapshot.js";
+import MessageStatsDef, { MessageStatsInstance } from "./messageStats.js";
 import SessionDef, { SessionInstance } from "./session.js";
 import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
 import XpMultiplierDef, { XpMultiplierInstance } from "./xpMultiplier.js";
+import XpSnapshotDef, { XpSnapshotInstance } from "./xpSnapshot.js";
 import ReminderDef, { ReminderInstance } from "./reminder.js";
 
 export interface DbInterface {
@@ -20,9 +25,12 @@ export interface DbInterface {
   LinkedPlayer: ModelStatic<LinkedPlayerInstance>;
   McCode: ModelStatic<McCodeInstance>;
   Member: ModelStatic<MemberInstance>;
+  MembershipSnapshot: ModelStatic<MembershipSnapshotInstance>;
+  MessageStats: ModelStatic<MessageStatsInstance>;
   Session: ModelStatic<SessionInstance>;
   Subscription: ModelStatic<SubscriptionInstance>;
   XpMultiplier: ModelStatic<XpMultiplierInstance>;
+  XpSnapshot: ModelStatic<XpSnapshotInstance>;
   Reminder: ModelStatic<ReminderInstance>;
 }
 
@@ -33,9 +41,12 @@ const models = [
   CaseDef,
   McCodeDef,
   MemberDef,
+  MembershipSnapshotDef,
+  MessageStatsDef,
   SessionDef,
   SubscriptionDef,
   XpMultiplierDef,
+  XpSnapshotDef,
   ReminderDef,
 ];
 

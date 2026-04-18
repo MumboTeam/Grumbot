@@ -8,6 +8,7 @@ import { scheduleCleanup } from "../utils/cleanup.js";
 import { initScheduler } from "../services/reminderScheduler.js";
 import { initMuteScheduler } from "../services/muteScheduler.js";
 import { initBanScheduler } from "../services/banScheduler.js";
+import { initStatsScheduler } from "../services/statsScheduler.js";
 import { logger } from "../utils/logger.js";
 
 const { sequelize, floodgateSequelize, Subscription, Member } = db;
@@ -171,6 +172,9 @@ export default {
 
     // Start Ban Scheduler
     initBanScheduler(client);
+
+    // Start Stats Scheduler
+    initStatsScheduler(client);
 
     logger.info(`Logged in as ${client.user!.tag}!`);
   },

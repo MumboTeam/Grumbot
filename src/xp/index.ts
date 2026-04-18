@@ -78,6 +78,7 @@ export async function awardXp(guildMember: GuildMember, amount: number) {
     avatar: guildMember.displayAvatarURL(),
     color: guildMember.displayColor,
     inServer: true,
+    lastActiveAt: new Date(),
   });
 
   return { leveledUp, newLevel, member };
