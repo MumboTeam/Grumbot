@@ -9,6 +9,7 @@ import membersRouter from "./routes/members.js";
 import authRouter from "./routes/auth.js";
 import serverRouter from "./routes/server.js";
 import settingsRouter from "./routes/settings.js";
+import statsRouter from "./routes/stats.js";
 import cookieParser from "cookie-parser";
 import { logger } from "../utils/logger.js";
 
@@ -32,6 +33,7 @@ export default (client: Client) => {
   app.use("/api/auth", authRouter);
   app.use("/api/server", serverRouter(client));
   app.use("/api/settings", settingsRouter(client));
+  app.use("/api/stats", statsRouter);
 
   // liveatlas
   const liveatlasDir = path.join(process.cwd(), "liveatlas");
