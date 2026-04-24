@@ -14,7 +14,7 @@ import { logger } from "../../utils/logger.js";
 import config from "../../config.js";
 
 export default {
-  deployOptions: { main: true },
+  deployOptions: { main: true, staff: true },
   data: new SlashCommandBuilder()
     .setName("ban")
     .setDescription("Ban a user")

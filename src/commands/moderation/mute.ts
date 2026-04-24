@@ -14,7 +14,7 @@ import { INVALID_DURRATION, GENERIC_ISSUE } from "../../templates/errors.js";
 import { logger } from "../../utils/logger.js";
 
 export default {
-  deployOptions: { main: true },
+  deployOptions: { main: true, staff: true },
   data: new SlashCommandBuilder()
     .setName("mute")
     .setDescription("Mute a user")
