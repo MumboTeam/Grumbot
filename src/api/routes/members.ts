@@ -200,6 +200,8 @@ export default (client: Client) => {
   router.get("/member", loadSession, async (req: Request, res: Response) => {
     try {
       const id = req.query.id as string;
+      const javaId = req.query.javaId as string;
+      const bedrockId = req.query.bedrockId as string;
 
       const member = await Member.findOne({
         attributes: [
@@ -214,9 +216,11 @@ export default (client: Client) => {
           "bedrockId",
           "bedrockUsername",
         ],
-        where: {
-          id: id,
-        },
+        where: javaId
+          ? { javaId: javaId }
+          : bedrockId
+            ? { bedrockId: bedrockId }
+            : { id: id },
       });
 
       if (member) {
@@ -242,7 +246,7 @@ export default (client: Client) => {
           const isEvents = perms.includes("events");
 
           let whereClause: WhereOptions<CaseAttributes> | null = {
-            memberId: id,
+            memberId: member.id,
           };
 
           if (isSelf) {
@@ -310,7 +314,7 @@ export default (client: Client) => {
         try {
           const guild = client.guilds.cache.get(config.guildId);
           if (guild) {
-            const guildMember = await guild.members.fetch(id);
+            const guildMember = await guild.members.fetch(member.id);
             if (guildMember) {
               data.roles = guildMember.roles.cache
                 .filter((r) => r.name !== "@everyone")
@@ -324,7 +328,7 @@ export default (client: Client) => {
             }
           }
         } catch (e) {
-          logger.error(`Failed to fetch roles for ${id}`, e);
+          logger.error(`Failed to fetch roles for ${member.id}`, e);
         }
 
         res.json(data);
