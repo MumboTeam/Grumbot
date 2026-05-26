@@ -5,7 +5,7 @@ import useUser from "../hooks/useUser";
 import { useState, useEffect, useReducer, useMemo } from "react";
 import useSWR from "swr";
 import ItemSelector, { SelectionItem } from "./ItemSelector";
-import { ServerRole, ServerChannel } from "../../../src/api/routes/server";
+import type { ServerRole, ServerChannel } from "../../../src/api/routes/server";
 import { AnimatePresence, motion } from "motion/react";
 
 interface MultiplierItem {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MemberInfo } from "../../../src/api/routes/members";
+import type { MemberInfo } from "../../../src/api/routes/members";
 import MinecraftHead from "./MinecraftHead";
 
 type Props = {

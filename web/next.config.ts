@@ -3,7 +3,7 @@ import { createMDX } from "fumadocs-mdx/next";
 
 const nextConfig: NextConfig = {
   turbopack: {
-    root: __dirname,
+    root: import.meta.dirname,
   },
   async rewrites() {
     return [

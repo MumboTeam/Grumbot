@@ -4,7 +4,7 @@ import useSWRInfinite from "swr/infinite";
 import { useInView } from "react-intersection-observer";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { MemberListResponse } from "../../../src/api/routes/members";
+import type { MemberListResponse } from "../../../src/api/routes/members";
 import MemberCard from "@/app/components/MemberCard";
 import SearchBox from "@/app/components/SearchBox";
 import PlayerCard from "./PlayerCard";
