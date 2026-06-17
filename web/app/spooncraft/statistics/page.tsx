@@ -19,6 +19,7 @@ export default function Statistics() {
     "Spooncraft Season 2",
     "Spooncraft Season 3",
     "Spooncraft Season 4",
+    "Spooncraft Season 5",
   ];
 
   const [selectedWorld, setSelectedWorld] = useState(worlds[0]);
