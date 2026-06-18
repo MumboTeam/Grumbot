@@ -25,11 +25,11 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/map/survival/:path*",
-        destination: "http://173.233.142.94:8080/:path*",
+        destination: "http://98.142.0.230:8080/:path*",
       },
       {
         source: "/map/creative/:path*",
-        destination: "http://173.233.142.2:8080/:path*",
+        destination: "http://172.240.53.201:8080/:path*",
       },
     ];
   },
