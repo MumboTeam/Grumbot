@@ -19,6 +19,14 @@ export default function SearchBox({ setSearchQuery, placeholders }: Props) {
     return () => clearInterval(interval);
   });
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setSearchQuery(content);
+    }, 250);
+
+    return () => clearTimeout(timeout);
+  }, [content, setSearchQuery]);
+
   return (
     <div className="relative flex items-center gap-2 rounded-xl border-2 border-foreground/10 bg-foreground/10 p-2 text-lg transition-all hover:bg-foreground/15 has-[input:focus]:bg-foreground/7">
       <Icon icon="ph:magnifying-glass-bold" width={16} className="mb-1" />
