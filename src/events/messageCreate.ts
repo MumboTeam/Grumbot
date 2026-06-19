@@ -9,7 +9,7 @@ import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
 import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
 import { logger } from "../utils/logger.js";
 
-const { MessageStats } = db;
+const { MessageStats, BuildShare } = db;
 
 export default {
   name: Events.MessageCreate,
@@ -53,6 +53,25 @@ export default {
         });
         if (!created) await row.increment("count");
       })().catch(logger.error);
+
+      // Track build-share image posts
+      if (message.channelId === config.buildShareChannelId) {
+        const imageAttachments = message.attachments.filter((a) =>
+          a.contentType?.startsWith("image/"),
+        );
+        if (imageAttachments.size > 0) {
+          (async () => {
+            await BuildShare.create({
+              messageId: message.id,
+              memberId: message.author.id,
+              imageUrls: imageAttachments.map((a) => a.url),
+              postedAt: message.createdAt,
+              reactions: 0,
+            });
+            await message.react(config.buildShareEmoji);
+          })().catch(logger.error);
+        }
+      }
     }
   },
 };

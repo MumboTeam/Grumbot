@@ -3,15 +3,98 @@ import { Op } from "sequelize";
 import db from "../../models/index.js";
 import { logger } from "../../utils/logger.js";
 
-const { MembershipSnapshot, XpSnapshot, MessageStats } = db;
+const { MembershipSnapshot, XpSnapshot, MessageStats, BuildShare, Member } = db;
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// Rollup thresholds
+// These should be the same as statsScheduler.ts
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const WEEK_DEFAULT_MS = 7 * DAY_MS;
+const RAW_WINDOW = 14 * DAY_MS; // data newer than this is hourly
+const DAILY_WINDOW = 6 * 30 * DAY_MS; // data newer than this (but older than RAW) is daily
+
+// Bucket floor helpers
+function floorHour(d: Date): Date {
+  return new Date(Math.floor(d.getTime() / HOUR_MS) * HOUR_MS);
+}
+function floorDay(d: Date): Date {
+  const out = new Date(d);
+  out.setUTCHours(0, 0, 0, 0);
+  return out;
+}
+function floorWeek(d: Date): Date {
+  const out = new Date(d);
+  out.setUTCDate(out.getUTCDate() - out.getUTCDay());
+  out.setUTCHours(0, 0, 0, 0);
+  return out;
+}
+
+/**
+ * Generate the expected time spine for a query range, matching the rollup
+ * tiers used by statsScheduler:
+ *   - data older than DAILY_WINDOW  -> weekly buckets
+ *   - data older than RAW_WINDOW    -> daily buckets
+ *   - data within RAW_WINDOW        -> hourly buckets
+ *
+ * Returns ISO strings so they can be directly compared against DB
+ */
+function generateSpine(start: Date, end: Date): string[] {
+  const now = Date.now();
+  const rawCutoff = new Date(now - RAW_WINDOW); // hourly/daily boundary
+  const dailyCutoff = new Date(now - DAILY_WINDOW); // daily/weekly boundary
+
+  const buckets: Date[] = [];
+
+  function addBuckets(
+    segStart: Date,
+    segEnd: Date,
+    stepMs: number,
+    floor: (d: Date) => Date,
+  ): void {
+    let cursor = floor(segStart);
+    while (cursor.getTime() <= segEnd.getTime()) {
+      buckets.push(new Date(cursor));
+      cursor = new Date(cursor.getTime() + stepMs);
+    }
+  }
+
+  // Weekly segment (oldest)
+  if (start < dailyCutoff) {
+    addBuckets(
+      start,
+      end < dailyCutoff ? end : dailyCutoff,
+      7 * DAY_MS,
+      floorWeek,
+    );
+  }
+  // Daily segment (middle)
+  if (start < rawCutoff && end > dailyCutoff) {
+    const segStart = start > dailyCutoff ? start : dailyCutoff;
+    const segEnd = end < rawCutoff ? end : rawCutoff;
+    addBuckets(segStart, segEnd, DAY_MS, floorDay);
+  }
+  // Hourly segment (most recent)
+  if (end > rawCutoff) {
+    addBuckets(start > rawCutoff ? start : rawCutoff, end, HOUR_MS, floorHour);
+  }
+
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const d of buckets) {
+    const iso = d.toISOString();
+    if (!seen.has(iso)) {
+      seen.add(iso);
+      result.push(iso);
+    }
+  }
+  return result;
+}
 
 function parseRange(query: Request["query"]): { start: Date; end: Date } {
   const end = query.end ? new Date(query.end as string) : new Date();
   const start = query.start
     ? new Date(query.start as string)
-    : new Date(end.getTime() - WEEK_MS);
+    : new Date(end.getTime() - WEEK_DEFAULT_MS);
   return { start, end };
 }
 
@@ -65,10 +148,9 @@ export async function getXpSnapshots(
       attributes: ["memberId", "timestamp", "xp"],
     });
 
-    // Sorted union of timestamps
-    const timestampSet = new Set<string>();
-    for (const r of rows) timestampSet.add(r.timestamp.toISOString());
-    const timestamps = [...timestampSet].sort();
+    // Generate the canonical spine for this date range so LOCF fills every
+    // expected bucket, even hours/days where nobody was active.
+    const timestamps = generateSpine(start, end);
 
     // Group raw values by member
     const rawByMember = new Map<string, Map<string, number>>();
@@ -162,9 +244,7 @@ export async function getMessageStats(
       attributes: ["memberId", "hour", "count"],
     });
 
-    const timestampSet = new Set<string>();
-    for (const r of rows) timestampSet.add(r.hour.toISOString());
-    const timestamps = [...timestampSet].sort();
+    const timestamps = generateSpine(start, end);
 
     const rawByMember = new Map<string, Map<string, number>>();
     for (const r of rows) {
@@ -201,6 +281,213 @@ export async function getMessageStats(
     });
   } catch (error) {
     logger.error("[stats] getMessageStats error:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
+function formatMemberInfo(m: {
+  id: string;
+  username: string;
+  displayname?: string | null;
+  avatar?: string | null;
+  color?: number | null;
+}) {
+  return {
+    id: m.id,
+    displayname: m.displayname || m.username,
+    avatar: m.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+    color: `#${(m.color || 0x333333).toString(16).padStart(6, "0")}`,
+  };
+}
+
+// GET /api/stats/build-of-the-week
+export async function getBuildOfTheWeek(
+  _req: Request,
+  res: Response,
+): Promise<void> {
+  try {
+    const since = new Date(Date.now() - 7 * DAY_MS);
+
+    const build = await BuildShare.findOne({
+      where: { postedAt: { [Op.gte]: since } },
+      order: [["reactions", "DESC"]],
+    });
+
+    if (!build) {
+      res.json(null);
+      return;
+    }
+
+    const member = await Member.findByPk(build.memberId, {
+      attributes: ["id", "username", "displayname", "avatar", "color"],
+    });
+
+    res.json({
+      memberInfo: member ? formatMemberInfo(member) : null,
+      imageUrls: build.imageUrls,
+      reactions: build.reactions,
+      postedAt: build.postedAt.toISOString(),
+    });
+  } catch (error) {
+    logger.error("[stats] getBuildOfTheWeek error:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
+// GET /api/stats/on-a-roll
+// Returns the member with the longest current consecutive-hour message streak
+export async function getOnARoll(_req: Request, res: Response): Promise<void> {
+  try {
+    // Surely nobody is talking for 72 hours straight, right?
+    const since = new Date(Date.now() - 3 * DAY_MS);
+    const nowHour = floorHour(new Date());
+
+    const rows = await MessageStats.findAll({
+      where: {
+        hour: { [Op.gte]: since },
+        count: { [Op.gt]: 0 },
+      },
+      order: [["hour", "ASC"]],
+      attributes: ["memberId", "hour"],
+    });
+
+    // Group hours by member
+    const hoursByMember = new Map<string, number[]>();
+    for (const r of rows) {
+      const t = r.hour.getTime();
+      if (!hoursByMember.has(r.memberId)) hoursByMember.set(r.memberId, []);
+      hoursByMember.get(r.memberId)!.push(t);
+    }
+
+    let bestMemberId: string | null = null;
+    let bestStreak = 0;
+
+    for (const [memberId, hours] of hoursByMember) {
+      const nowHourMs = nowHour.getTime();
+      const prevHourMs = nowHourMs - HOUR_MS;
+
+      // Streak must be current
+      const lastHour = hours[hours.length - 1];
+      if (lastHour !== nowHourMs && lastHour !== prevHourMs) continue;
+
+      // Count consecutive hours going backwards from the end
+      let streak = 1;
+      for (let i = hours.length - 2; i >= 0; i--) {
+        if (hours[i + 1] - hours[i] === HOUR_MS) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+
+      if (streak > bestStreak) {
+        bestStreak = streak;
+        bestMemberId = memberId;
+      }
+    }
+
+    if (!bestMemberId) {
+      res.json(null);
+      return;
+    }
+
+    const member = await Member.findByPk(bestMemberId, {
+      attributes: ["id", "username", "displayname", "avatar", "color"],
+    });
+
+    res.json({
+      memberInfo: member ? formatMemberInfo(member) : null,
+      hours: bestStreak,
+    });
+  } catch (error) {
+    logger.error("[stats] getOnARoll error:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+}
+
+// GET /api/stats/most-improved
+// Compares each member's XP gain this week vs. their daily average over the
+// prior 30 days. Members with fewer than 14 days of history in the baseline
+// window are excluded to filter out newcomers
+export async function getMostImproved(
+  _req: Request,
+  res: Response,
+): Promise<void> {
+  try {
+    const now = new Date();
+    const weekStart = new Date(now.getTime() - 7 * DAY_MS);
+    const baselineStart = new Date(now.getTime() - 37 * DAY_MS);
+
+    // Fetch all XP snapshots for the last 37 days
+    const rows = await XpSnapshot.findAll({
+      where: { timestamp: { [Op.gte]: baselineStart } },
+      order: [["timestamp", "ASC"]],
+      attributes: ["memberId", "timestamp", "xp"],
+    });
+
+    // Group snapshots by member
+    const byMember = new Map<string, { timestamp: Date; xp: number }[]>();
+    for (const r of rows) {
+      if (!byMember.has(r.memberId)) byMember.set(r.memberId, []);
+      byMember.get(r.memberId)!.push({ timestamp: r.timestamp, xp: r.xp });
+    }
+
+    let bestMemberId: string | null = null;
+    let bestRatio = 0;
+    let bestThisWeek = 0;
+    let bestBaseline = 0;
+
+    for (const [memberId, snaps] of byMember) {
+      const baselineSnaps = snaps.filter((s) => s.timestamp < weekStart);
+      const weekSnaps = snaps.filter((s) => s.timestamp >= weekStart);
+
+      if (baselineSnaps.length < 2 || weekSnaps.length < 2) continue;
+
+      // Require at least 14 days spread in the baseline window
+      const baselineSpreadDays =
+        (baselineSnaps[baselineSnaps.length - 1].timestamp.getTime() -
+          baselineSnaps[0].timestamp.getTime()) /
+        DAY_MS;
+      if (baselineSpreadDays < 14) continue;
+
+      const baselineXp =
+        baselineSnaps[baselineSnaps.length - 1].xp - baselineSnaps[0].xp;
+      const thisWeekXp = weekSnaps[weekSnaps.length - 1].xp - weekSnaps[0].xp;
+
+      // Skip members who didn't gain XP this week
+      if (thisWeekXp <= 0) continue;
+
+      const baselineDailyRate = baselineXp / 30;
+      // Skip very inactive baselines to avoid artificially inflated ratios
+      if (baselineDailyRate < 1) continue;
+
+      const ratio = thisWeekXp / 7 / baselineDailyRate;
+
+      if (ratio > bestRatio) {
+        bestRatio = ratio;
+        bestMemberId = memberId;
+        bestThisWeek = thisWeekXp;
+        bestBaseline = baselineXp;
+      }
+    }
+
+    if (!bestMemberId) {
+      res.json();
+      return;
+    }
+
+    const member = await Member.findByPk(bestMemberId, {
+      attributes: ["id", "username", "displayname", "avatar", "color"],
+    });
+
+    res.json({
+      memberInfo: member ? formatMemberInfo(member) : null,
+      ratio: Math.round(bestRatio * 10) / 10,
+      thisWeekXp: bestThisWeek,
+      baselineXp: bestBaseline,
+    });
+  } catch (error) {
+    logger.error("[stats] getMostImproved error:", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 }

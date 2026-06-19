@@ -28,6 +28,12 @@ videoAlertChannelId = "892054451731451927"
 # Rank Check Channel
 rankCheckChannelId = "rankCheckChannelId"
 
+# Build Share Channel
+buildShareChannelId = "1517294570600140990"
+
+# Emoji to use for Build voting
+buildShareEmoji = "🔥"
+
 
 ## #############################################
 ## Ignored Channels

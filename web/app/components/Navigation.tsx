@@ -85,28 +85,32 @@ export default function Navigation() {
   ];
 
   if (user?.permissions?.includes("admin")) {
-    navItems.push(
-      {
-        category: "Manage",
-        items: [
-          {
-            url: "/manage/xp",
-            title: "XP Multipliers",
-            icon: "ph:sparkle-bold",
-          },
-        ],
-      },
-      {
-        category: "Under Development",
-        items: [
-          {
-            url: "/discord/statistics",
-            title: "Statistics",
-            icon: "ph:chart-line-up-bold",
-          },
-        ],
-      },
-    );
+    navItems.push({
+      category: "Manage",
+      items: [
+        {
+          url: "/manage/xp",
+          title: "XP Multipliers",
+          icon: "ph:sparkle-bold",
+        },
+      ],
+    });
+  }
+  if (
+    user?.permissions?.includes("moderator") ||
+    user?.permissions?.includes("spooncraft") ||
+    user?.permissions?.includes("events")
+  ) {
+    navItems.push({
+      category: "Under Development",
+      items: [
+        {
+          url: "/discord/statistics",
+          title: "Statistics",
+          icon: "ph:chart-line-up-bold",
+        },
+      ],
+    });
   }
 
   const hue = calculateHue(currentRoute);

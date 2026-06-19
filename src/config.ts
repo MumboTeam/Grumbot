@@ -12,6 +12,8 @@ interface AppConfig {
   eventsNotebookChannelId: string;
   videoAlertChannelId: string;
   rankCheckChannelId: string;
+  buildShareChannelId: string;
+  buildShareEmoji: string;
   ignoredChannels: string[];
   minecraft: {
     FgPrefix: string;

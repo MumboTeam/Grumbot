@@ -9,6 +9,7 @@ import MemberDef, { MemberInstance } from "./member.js";
 import MembershipSnapshotDef, {
   MembershipSnapshotInstance,
 } from "./membershipSnapshot.js";
+import BuildShareDef, { BuildShareInstance } from "./buildShare.js";
 import MessageStatsDef, { MessageStatsInstance } from "./messageStats.js";
 import SessionDef, { SessionInstance } from "./session.js";
 import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
@@ -26,6 +27,7 @@ export interface DbInterface {
   McCode: ModelStatic<McCodeInstance>;
   Member: ModelStatic<MemberInstance>;
   MembershipSnapshot: ModelStatic<MembershipSnapshotInstance>;
+  BuildShare: ModelStatic<BuildShareInstance>;
   MessageStats: ModelStatic<MessageStatsInstance>;
   Session: ModelStatic<SessionInstance>;
   Subscription: ModelStatic<SubscriptionInstance>;
@@ -42,6 +44,7 @@ const models = [
   McCodeDef,
   MemberDef,
   MembershipSnapshotDef,
+  BuildShareDef,
   MessageStatsDef,
   SessionDef,
   SubscriptionDef,

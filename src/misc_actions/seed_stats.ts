@@ -5,7 +5,7 @@ import db from "../models/index.js";
 // Messages: same members, random hourly message counts
 
 const HOUR = 60 * 60 * 1000;
-const HOURS = 7 * 24;
+const HOURS = 3 * 7 * 24;
 
 function floorHour(d: Date): Date {
   return new Date(Math.floor(d.getTime() / HOUR) * HOUR);
@@ -45,29 +45,42 @@ async function run() {
       membershipRows.push({ timestamp: ts, count });
     }
 
-    await db.MembershipSnapshot.bulkCreate(membershipRows);
+    await db.MembershipSnapshot.bulkCreate(membershipRows, {
+      ignoreDuplicates: true,
+    });
     console.log(`  Inserted ${membershipRows.length} membership snapshots.`);
 
-    // XP snapshots
-    // Give each member a random starting XP and increment it each hour
-    // Skip ~30% of hours per member to create gaps
-    console.log("Seeding XpSnapshot...");
-    const xpRows: { memberId: string; timestamp: Date; xp: number }[] = [];
-    const memberXp: Record<string, number> = {};
+    // Give each member a unique activity profile to create varied, realistic graphs
+    const memberProfiles: Record<
+      string,
+      { xp: number; xpMult: number; msgMult: number; activeProb: number }
+    > = {};
     for (const id of memberIds) {
-      memberXp[id] = Math.floor(Math.random() * 5000) + 500;
+      memberProfiles[id] = {
+        xp: Math.floor(Math.random() * 50000) + 500, // wider starting XP range
+        xpMult: 0.1 + Math.random() * 3.0, // some people gain very little, some a lot
+        msgMult: 0.1 + Math.random() * 3.0,
+        activeProb: 0.05 + Math.random() * 0.9, // 5% to 95% active chance per hour
+      };
     }
 
+    // XP snapshots
+    console.log("Seeding XpSnapshot...");
+    const xpRows: { memberId: string; timestamp: Date; xp: number }[] = [];
     for (let h = 0; h < HOURS; h++) {
       const ts = new Date(startTime + h * HOUR);
       for (const id of memberIds) {
-        if (Math.random() < 0.3) continue; // simulate inactivity -> gap in DB
-        memberXp[id] += Math.floor(Math.random() * 500); // earn some XP
-        xpRows.push({ memberId: id, timestamp: ts, xp: memberXp[id] });
+        const profile = memberProfiles[id];
+        if (Math.random() > profile.activeProb) continue; // simulate inactivity -> gap in DB
+
+        // earn some XP with occasional bursts
+        const baseGain = Math.random() < 0.1 ? 2000 : 500; // 10% chance of burst
+        profile.xp += Math.floor(Math.random() * baseGain * profile.xpMult);
+        xpRows.push({ memberId: id, timestamp: ts, xp: profile.xp });
       }
     }
 
-    await db.XpSnapshot.bulkCreate(xpRows);
+    await db.XpSnapshot.bulkCreate(xpRows, { ignoreDuplicates: true });
     console.log(`  Inserted ${xpRows.length} XP snapshots.`);
 
     // Message stats
@@ -76,14 +89,16 @@ async function run() {
     for (let h = 0; h < HOURS; h++) {
       const ts = new Date(startTime + h * HOUR);
       for (const id of memberIds) {
-        // Some hours members are quiet
-        if (Math.random() < 0.4) continue;
-        const msgs = Math.floor(Math.random() * 30) + 1;
+        const profile = memberProfiles[id];
+        if (Math.random() > profile.activeProb) continue;
+
+        const baseMsgs = Math.random() < 0.1 ? 100 : 30; // 10% chance of burst
+        const msgs = Math.floor(Math.random() * baseMsgs * profile.msgMult) + 1;
         msgRows.push({ memberId: id, hour: ts, count: msgs });
       }
     }
 
-    await db.MessageStats.bulkCreate(msgRows);
+    await db.MessageStats.bulkCreate(msgRows, { ignoreDuplicates: true });
     console.log(`  Inserted ${msgRows.length} message stat rows.`);
 
     console.log("\nDone!");
