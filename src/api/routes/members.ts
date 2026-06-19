@@ -341,6 +341,43 @@ export default (client: Client) => {
     }
   });
 
+  router.get("/batch", async (req: Request, res: Response) => {
+    try {
+      const raw = (req.query.ids as string) || "";
+      const ids = raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 50); // cap at 50 to prevent abuse
+
+      if (ids.length === 0) {
+        res.json([]);
+        return;
+      }
+
+      const members = await Member.findAll({
+        attributes: ["id", "username", "displayname", "avatar", "color"],
+        where: { id: { [Op.in]: ids } },
+      });
+
+      const result: MemberInfo[] = members.map(
+        (member: MemberInstance): MemberInfo => ({
+          id: member.id,
+          username: member.username,
+          displayname: member.displayname || member.username,
+          avatar:
+            member.avatar || "https://cdn.discordapp.com/embed/avatars/0.png",
+          color: `#${(member.color || 0x333333).toString(16).padStart(6, "0")}`,
+        }),
+      );
+
+      res.json(result);
+    } catch (error) {
+      logger.error("Error fetching batch members:", error);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+
   router.get("/uuidmap", async (req: Request, res: Response) => {
     try {
       const members = await Member.findAll({
