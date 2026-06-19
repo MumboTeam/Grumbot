@@ -8,7 +8,6 @@ import XpChart from "@/app/components/XpChart";
 import MembershipChart from "@/app/components/MembershipChart";
 import MessagesChart from "@/app/components/MessagesChart";
 import { MemberInfo } from "../../../../src/api/routes/members";
-import useRequireRoles from "@/app/hooks/useRequireRoles";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -106,12 +105,6 @@ function MemberBadge({ info }: { info: HighlightMemberInfo }) {
 }
 
 export default function DiscordStatistics() {
-  const { user, isLoading } = useRequireRoles([
-    "moderator",
-    "spooncraft",
-    "events",
-  ]);
-
   const [hoveredLine, setHoveredLine] = useState<string | null>(null);
   const [activeMode, setActiveMode] = useState<ActiveMode>("1W");
 
