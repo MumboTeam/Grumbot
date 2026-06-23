@@ -359,8 +359,7 @@ export async function getOnARoll(_req: Request, res: Response): Promise<void> {
       hoursByMember.get(r.memberId)!.push(t);
     }
 
-    let bestMemberId: string | null = null;
-    let bestStreak = 0;
+    const membersWithStreak: { memberId: string; streak: number }[] = [];
 
     for (const [memberId, hours] of hoursByMember) {
       const nowHourMs = nowHour.getTime();
@@ -380,25 +379,31 @@ export async function getOnARoll(_req: Request, res: Response): Promise<void> {
         }
       }
 
-      if (streak > bestStreak) {
-        bestStreak = streak;
-        bestMemberId = memberId;
-      }
+      membersWithStreak.push({ memberId, streak });
     }
 
-    if (!bestMemberId) {
-      res.json(null);
+    membersWithStreak.sort((a, b) => b.streak - a.streak);
+    const top3 = membersWithStreak.slice(0, 3);
+
+    if (top3.length === 0) {
+      res.json([]);
       return;
     }
 
-    const member = await Member.findByPk(bestMemberId, {
+    const memberIds = top3.map((m) => m.memberId);
+    const members = await Member.findAll({
+      where: { id: { [Op.in]: memberIds } },
       attributes: ["id", "username", "displayname", "avatar", "color"],
     });
 
-    res.json({
-      memberInfo: member ? formatMemberInfo(member) : null,
-      hours: bestStreak,
-    });
+    const membersMap = new Map(members.map((m) => [m.id, formatMemberInfo(m)]));
+
+    res.json(
+      top3.map((m) => ({
+        memberInfo: membersMap.get(m.memberId) || null,
+        hours: m.streak,
+      }))
+    );
   } catch (error) {
     logger.error("[stats] getOnARoll error:", error);
     res.status(500).json({ error: "Internal Server Error" });
@@ -432,10 +437,12 @@ export async function getMostImproved(
       byMember.get(r.memberId)!.push({ timestamp: r.timestamp, xp: r.xp });
     }
 
-    let bestMemberId: string | null = null;
-    let bestRatio = 0;
-    let bestThisWeek = 0;
-    let bestBaseline = 0;
+    const improvements: {
+      memberId: string;
+      ratio: number;
+      thisWeekXp: number;
+      baselineXp: number;
+    }[] = [];
 
     for (const [memberId, snaps] of byMember) {
       const baselineSnaps = snaps.filter((s) => s.timestamp < weekStart);
@@ -463,29 +470,38 @@ export async function getMostImproved(
 
       const ratio = thisWeekXp / 7 / baselineDailyRate;
 
-      if (ratio > bestRatio) {
-        bestRatio = ratio;
-        bestMemberId = memberId;
-        bestThisWeek = thisWeekXp;
-        bestBaseline = baselineXp;
-      }
+      improvements.push({
+        memberId,
+        ratio,
+        thisWeekXp,
+        baselineXp,
+      });
     }
 
-    if (!bestMemberId) {
-      res.json();
+    improvements.sort((a, b) => b.ratio - a.ratio);
+    const top3 = improvements.slice(0, 3);
+
+    if (top3.length === 0) {
+      res.json([]);
       return;
     }
 
-    const member = await Member.findByPk(bestMemberId, {
+    const memberIds = top3.map((m) => m.memberId);
+    const members = await Member.findAll({
+      where: { id: { [Op.in]: memberIds } },
       attributes: ["id", "username", "displayname", "avatar", "color"],
     });
 
-    res.json({
-      memberInfo: member ? formatMemberInfo(member) : null,
-      ratio: Math.round(bestRatio * 10) / 10,
-      thisWeekXp: bestThisWeek,
-      baselineXp: bestBaseline,
-    });
+    const membersMap = new Map(members.map((m) => [m.id, formatMemberInfo(m)]));
+
+    res.json(
+      top3.map((m) => ({
+        memberInfo: membersMap.get(m.memberId) || null,
+        ratio: Math.round(m.ratio * 10) / 10,
+        thisWeekXp: m.thisWeekXp,
+        baselineXp: m.baselineXp,
+      }))
+    );
   } catch (error) {
     logger.error("[stats] getMostImproved error:", error);
     res.status(500).json({ error: "Internal Server Error" });

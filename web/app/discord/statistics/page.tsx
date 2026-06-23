@@ -64,14 +64,14 @@ type BuildOfTheWeekResponse = {
 type OnARollResponse = {
   memberInfo: HighlightMemberInfo | null;
   hours: number;
-} | null;
+}[];
 
 type MostImprovedResponse = {
   memberInfo: HighlightMemberInfo | null;
   ratio: number;
   thisWeekXp: number;
   baselineXp: number;
-} | null;
+}[];
 
 const xpFormatter = new Intl.NumberFormat("en-US", {
   notation: "compact",
@@ -466,81 +466,96 @@ export default function DiscordStatistics() {
           )}
         </div>
 
-        <div className="flex w-full flex-col gap-6 sm:flex-row">
+        <div className="flex w-full flex-col gap-6 sm:flex-row sm:gap-0">
           {/* On a Roll */}
-          <div className="flex-1 rounded-2xl bg-foreground/5 p-6 text-foreground">
-            <h3 className="mb-4 text-xl font-bold text-foreground/80">
+          <div className="flex flex-1 flex-col text-foreground sm:border-r sm:border-foreground/10 sm:pr-8">
+            <h3 className="mb-6 text-xl font-bold text-foreground/80">
               On a Roll
             </h3>
             {rollLoading ? (
               <div className="flex h-20 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
                 <span className="text-sm opacity-30">Loading…</span>
               </div>
-            ) : !rollData ? (
+            ) : !rollData || rollData.length === 0 ? (
               <div className="flex h-20 items-center justify-center">
                 <span className="text-sm opacity-30">
                   No active streaks right now.
                 </span>
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-4">
-                  {rollData.memberInfo && (
-                    <MemberBadge info={rollData.memberInfo} />
-                  )}
-                  <div className="flex items-baseline gap-1.5 border-l border-foreground/10 pl-4">
-                    <span className="text-3xl font-bold">{rollData.hours}</span>
-                    <span className="text-sm font-medium opacity-50">
-                      consecutive hours
-                    </span>
+              <div className="flex flex-col gap-4">
+                {rollData.map((item, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between border-b border-foreground/10 pb-4 last:border-0 last:pb-0"
+                  >
+                    {item.memberInfo && <MemberBadge info={item.memberInfo} />}
+                    <div className="flex shrink-0 items-center gap-1.5 pl-4">
+                      <span className="text-4xl font-bold">{item.hours}</span>
+                      <span className="text-sm font-medium opacity-50">
+                        consecutive hours
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             )}
           </div>
 
           {/* Most Improved */}
-          <div className="flex-1 rounded-2xl bg-foreground/5 p-6 text-foreground">
-            <h3 className="mb-4 text-xl font-bold text-foreground/80">
+          <div className="flex flex-1 flex-col text-foreground sm:pl-8">
+            <h3 className="mb-6 text-xl font-bold text-foreground/80">
               Most Improved
             </h3>
             {improvedLoading ? (
               <div className="flex h-20 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
                 <span className="text-sm opacity-30">Loading…</span>
               </div>
-            ) : !improvedData ? (
+            ) : !improvedData ||
+              improvedData.filter((i) => i.ratio >= 1).length === 0 ? (
               <div className="flex h-20 items-center justify-center">
-                <span className="text-sm opacity-30">Not enough data yet.</span>
+                <span className="text-sm opacity-30">
+                  Everyone's holding steady this week
+                </span>
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-4">
-                  {improvedData.memberInfo && (
-                    <MemberBadge info={improvedData.memberInfo} />
-                  )}
-                  <div className="flex items-baseline gap-1.5 border-l border-foreground/10 pl-4">
-                    <span className="text-3xl font-bold">
-                      {improvedData.ratio}×
-                    </span>
-                    <span className="text-sm font-medium opacity-50">
-                      weekly avg
-                    </span>
-                  </div>
-                </div>
-                <div className="flex gap-3 text-xs font-medium opacity-50">
-                  <span>
-                    This week:{" "}
-                    {xpCompactFormatter.format(improvedData.thisWeekXp)} XP
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Avg:{" "}
-                    {xpCompactFormatter.format(
-                      Math.round((improvedData.baselineXp / 30) * 7),
-                    )}{" "}
-                    XP/week
-                  </span>
-                </div>
+              <div className="flex flex-col gap-4">
+                {improvedData
+                  .filter((i) => i.ratio >= 1)
+                  .map((item, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between border-b border-foreground/10 pb-4 last:border-0 last:pb-0"
+                    >
+                      <div className="flex flex-col gap-3">
+                        {item.memberInfo && (
+                          <MemberBadge info={item.memberInfo} />
+                        )}
+                        <div className="flex gap-3 text-xs font-medium opacity-50">
+                          <span>
+                            This week:{" "}
+                            {xpCompactFormatter.format(item.thisWeekXp)} XP
+                          </span>
+                          <span>·</span>
+                          <span>
+                            Avg:{" "}
+                            {xpCompactFormatter.format(
+                              Math.round((item.baselineXp / 30) * 7),
+                            )}{" "}
+                            XP/week
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5 pl-4">
+                        <span className="text-4xl font-bold">
+                          {item.ratio}×
+                        </span>
+                        <span className="text-sm font-medium opacity-50">
+                          weekly avg
+                        </span>
+                      </div>
+                    </div>
+                  ))}
               </div>
             )}
           </div>
