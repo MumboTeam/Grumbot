@@ -3,6 +3,7 @@ import { Op, Model, ModelStatic } from "sequelize";
 import db from "../models/index.js";
 import config from "../config.js";
 import { logger } from "../utils/logger.js";
+import { cleanupBuildShareImages } from "./buildShareCleanup.js";
 
 // I freaking hate this file, and appologize to me in the future
 
@@ -225,6 +226,7 @@ async function runHourlyStats(client: Client): Promise<void> {
       await rollupXpSnapshots();
       await rollupMembershipSnapshots();
       await rollupMessageStats();
+      await cleanupBuildShareImages();
     }
 
     logger.info("[stats] Hourly stats job complete");

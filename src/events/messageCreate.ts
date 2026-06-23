@@ -8,6 +8,8 @@ import { editReason as editDcReason } from "../notebooks/dcNotebook.js";
 import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
 import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
 import { logger } from "../utils/logger.js";
+import fs from "fs/promises";
+import path from "path";
 
 const { MessageStats, BuildShare } = db;
 
@@ -61,10 +63,34 @@ export default {
         );
         if (imageAttachments.size > 0) {
           (async () => {
+            const localUrls: string[] = [];
+            let i = 0;
+            for (const a of imageAttachments.values()) {
+              try {
+                const response = await fetch(a.url);
+                const buffer = Buffer.from(await response.arrayBuffer());
+
+                const fileName = `${message.id}-${i++}${path.extname(a.name)}`;
+                const filepath = path.join(
+                  process.cwd(),
+                  "uploads",
+                  "builds",
+                  fileName,
+                );
+
+                await fs.writeFile(filepath, buffer);
+                localUrls.push(`/uploads/builds/${fileName}`);
+              } catch (err) {
+                logger.error("[buildShare] Failed to download image:", err);
+                // Use original URL
+                localUrls.push(a.url);
+              }
+            }
+
             await BuildShare.create({
               messageId: message.id,
               memberId: message.author.id,
-              imageUrls: imageAttachments.map((a) => a.url),
+              imageUrls: localUrls,
               postedAt: message.createdAt,
               reactions: 0,
             });

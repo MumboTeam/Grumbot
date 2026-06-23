@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
         source: "/map/creative/:path*",
         destination: "http://172.240.53.201:8080/:path*",
       },
+      {
+        source: "/uploads/:path*",
+        destination: "http://localhost:8000/uploads/:path*",
+      },
     ];
   },
 };

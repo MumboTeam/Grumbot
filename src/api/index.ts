@@ -57,6 +57,14 @@ export default (client: Client) => {
     }),
   );
 
+  const uploadsDir = path.join(process.cwd(), "uploads");
+  app.use(
+    "/uploads",
+    express.static(uploadsDir, {
+      redirect: false,
+    }),
+  );
+
   const serverPromise = new Promise<void>((resolve) => {
     app.listen(port, () => {
       logger.info(`Webserver listening on port ${port}`);
