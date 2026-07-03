@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { parseStringPromise } from "xml2js";
-import { Client, TextChannel } from "discord.js";
+import { ChannelType, Client, NewsChannel, TextChannel } from "discord.js";
 import config from "../../config.js";
 import db from "../../models/index.js";
 import { scheduleSubscription } from "../../services/youtube.js";
@@ -86,8 +86,8 @@ export default (client: Client) => {
 
       const channel = (await client.channels.fetch(
         config.youtube.videoAlertChannelId,
-      )) as TextChannel;
-      channel.send(
+      )) as TextChannel | NewsChannel;
+      const message = await channel.send(
         formatPlaceholders(config.youtube.videoAnnouncementMessage, {
           ping:
             config.youtube.videoPingRole != ""
@@ -97,6 +97,10 @@ export default (client: Client) => {
           link: link,
         }),
       );
+
+      if (channel.type === ChannelType.GuildAnnouncement) {
+        await message.crosspost();
+      }
 
       res.sendStatus(200);
     } catch (err) {

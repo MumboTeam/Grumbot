@@ -22,9 +22,6 @@ mcNotebookChannelId = "1428075117455478865"
 # Channel used for Event moderation logs.
 eventsNotebookChannelId = "1478203590110875722"
 
-# Channel where YouTube upload alerts will be sent.
-videoAlertChannelId = "892054451731451927"
-
 # Rank Check Channel
 rankCheckChannelId = "rankCheckChannelId"
 
@@ -152,4 +149,4 @@ videoAnnouncementMessage = "{ping} {channel} just posted a video! Go check it ou
 videoPingRole = "1447355492971184271"
 
 # Channel ID to send video alerts to.
-videoAlertChannelId = "892054451731451927"
+videoAlertChannelId = "1522576855691952128"
