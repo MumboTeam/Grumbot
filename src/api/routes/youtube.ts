@@ -9,6 +9,7 @@ import { logger } from "../../utils/logger.js";
 
 const { Subscription } = db;
 const router = express.Router();
+const receivedLinks: string[] = [];
 
 async function saveSubscription(channelId: string, leaseSeconds: number) {
   const expiresAt = new Date(Date.now() + leaseSeconds * 1000);
@@ -52,6 +53,7 @@ export default (client: Client) => {
 
   // Notification handler
   router.post("/callback", async (req: Request, res: Response) => {
+    logger.info("Processing YouTube notification...");
     try {
       const result = await parseStringPromise(req.body, {
         explicitArray: false,
@@ -66,23 +68,12 @@ export default (client: Client) => {
         return res.sendStatus(204);
       }
 
-      // Try to detect if this is just a metadata update
-      // There has got to be a better way to do this
-      // Right now, if the video gets an update within the first 5 minutes
-      // It will be posted twice
-      const published = new Date(entry.published);
-      const updated = new Date(entry.updated);
-      const timeDiff = Math.abs(updated.getTime() - published.getTime());
-      const isNewUpload = timeDiff < 5 * 60 * 1000;
-
-      if (!isNewUpload) {
-        logger.info(
-          `Skipping metadata update for ${entry.title} (updated ${Math.round(
-            timeDiff / 1000,
-          )}s later)`,
-        );
+      if (receivedLinks.includes(link)) {
+        logger.info(`Skipping duplicate upload for ${entry.title}`);
         return res.sendStatus(204);
       }
+
+      receivedLinks.push(link);
 
       const channel = (await client.channels.fetch(
         config.youtube.videoAlertChannelId,
