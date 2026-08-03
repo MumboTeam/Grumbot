@@ -46,6 +46,7 @@ export interface ModerationOptions {
   moderatorSource: "discord" | "minecraft";
 
   minecraftTargetName?: string;
+  isNative?: boolean;
 }
 
 export interface ModerationResult {
@@ -158,22 +159,24 @@ export async function executeModerationAction(
       context: options.context,
     });
 
-    // Discord Effects (DM, Roles, Timing out, Banning)
-    await executeDiscordEffects(
-      options,
-      targetMember,
-      targetDiscordUser,
-      targetUsername,
-    );
+    if (!options.isNative) {
+      // Discord Effects (DM, Roles, Timing out, Banning)
+      await executeDiscordEffects(
+        options,
+        targetMember,
+        targetDiscordUser,
+        targetUsername,
+      );
 
-    // Integrations (Timers, Redis)
-    await executeIntegrations(
-      options,
-      targetMember,
-      mcAccount,
-      moderatorUsername,
-      createdCase,
-    );
+      // Integrations (Timers, Redis)
+      await executeIntegrations(
+        options,
+        targetMember,
+        mcAccount,
+        moderatorUsername,
+        createdCase,
+      );
+    }
 
     // Format Result
     const durationSuffix = options.duration

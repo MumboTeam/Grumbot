@@ -1,7 +1,14 @@
-import { Events, EmbedBuilder, GuildMember, escapeMarkdown } from "discord.js";
+import {
+  Events,
+  EmbedBuilder,
+  GuildMember,
+  escapeMarkdown,
+  AuditLogEvent,
+} from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 import { logger } from "../utils/logger.js";
+import { executeModerationAction } from "../services/commands/moderationService.js";
 
 const { Member } = db;
 
@@ -41,10 +48,12 @@ export default {
             (r) => r.name,
           )}\`**`,
         );
-      
-      logger.debug(`${newMember.user.username} was removed from the ${removedRoles.size > 1 ? "roles" : "role"} ${removedRoles.map(
-        (r) => r.name,
-      )}`)
+
+      logger.debug(
+        `${newMember.user.username} was removed from the ${removedRoles.size > 1 ? "roles" : "role"} ${removedRoles.map(
+          (r) => r.name,
+        )}`,
+      );
 
       tasks.push(sendLog(log));
     }
@@ -67,9 +76,11 @@ export default {
           )}\`**`,
         );
 
-      logger.debug(`${newMember.user.username} was given the ${addedRoles.size > 1 ? "roles" : "role"} ${addedRoles.map(
-        (r) => r.name,
-      )}`)
+      logger.debug(
+        `${newMember.user.username} was given the ${addedRoles.size > 1 ? "roles" : "role"} ${addedRoles.map(
+          (r) => r.name,
+        )}`,
+      );
       tasks.push(sendLog(log));
     }
 
@@ -88,9 +99,69 @@ export default {
           { name: "After", value: newMember.nickname ?? "`None`" },
         );
 
-      logger.debug(`${newMember.user.username} nickname changed from ${oldMember.nickname ?? "None"} to ${newMember.nickname ?? "None"}`)
+      logger.debug(
+        `${newMember.user.username} nickname changed from ${oldMember.nickname ?? "None"} to ${newMember.nickname ?? "None"}`,
+      );
 
       tasks.push(sendLog(log));
+    }
+
+    // Native Timeout Logging
+    if (
+      newMember.communicationDisabledUntilTimestamp !==
+      oldMember.communicationDisabledUntilTimestamp
+    ) {
+      tasks.push(
+        (async () => {
+          try {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+            const fetchedLogs = await newMember.guild.fetchAuditLogs({
+              limit: 5,
+              type: AuditLogEvent.MemberUpdate,
+            });
+
+            const updateLog = fetchedLogs.entries.find(
+              (entry) =>
+                entry.target?.id === newMember.id &&
+                entry.changes.some(
+                  (c) => c.key === "communication_disabled_until",
+                ),
+            );
+
+            if (updateLog) {
+              if (updateLog.executor?.id === client.user?.id) return; // Grumbot handled it
+
+              const isMute = newMember.isCommunicationDisabled();
+              const action = isMute ? "mute" : "unmute";
+              const reason = updateLog.reason || `No reason provided`;
+              const executorId = updateLog.executor?.id || client.user?.id;
+
+              if (!executorId) return;
+
+              let duration = null;
+              if (isMute && newMember.communicationDisabledUntilTimestamp) {
+                duration =
+                  newMember.communicationDisabledUntilTimestamp - Date.now();
+              }
+
+              await executeModerationAction({
+                client: client,
+                action: action,
+                context: "discord",
+                reason: reason,
+                duration: duration,
+                targetId: newMember.id,
+                targetSource: "discord",
+                moderatorId: executorId,
+                moderatorSource: "discord",
+                isNative: true,
+              });
+            }
+          } catch (error) {
+            logger.error("Error handling native timeout:", error);
+          }
+        })(),
+      );
     }
 
     // Sync to DB
