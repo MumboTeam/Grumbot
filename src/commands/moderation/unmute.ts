@@ -89,7 +89,9 @@ export default {
       if (interaction.channel?.isSendable()) {
         await interaction.channel.send({ embeds: [reply] });
       }
-      await interaction.followUp(`Success`);
+      await interaction.followUp(
+        `Success ${actionResult.dm ? "" : "\n-# No DM was sent"}`,
+      );
       logger.info(
         `/${interaction.commandName} - ${targetUser.username} was unmuted on ${context} | ${reason}`,
         {

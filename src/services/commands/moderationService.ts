@@ -51,6 +51,7 @@ export interface ModerationOptions {
 
 export interface ModerationResult {
   success: boolean;
+  dm: boolean;
   error?: string;
   replyMessage?: string;
   targetUsername?: string;
@@ -92,9 +93,17 @@ export async function executeModerationAction(
     );
 
     if (!targetMember)
-      return { success: false, error: "Target member not found in database." };
+      return {
+        success: false,
+        dm: false,
+        error: "Target member not found in database.",
+      };
     if (!moderatorMember)
-      return { success: false, error: "Moderator not found in database." };
+      return {
+        success: false,
+        dm: false,
+        error: "Moderator not found in database.",
+      };
 
     // Fetch targetDiscordUser if target was Minecraft
     if (!targetDiscordUser && targetMember.id) {
@@ -127,11 +136,13 @@ export async function executeModerationAction(
       if (!targetMember.spooncraft) {
         return {
           success: false,
+          dm: false,
           error: `You can only ${options.action} members that are already a part of spooncraft.`,
         };
       } else if (!mcAccount.mcId || !mcAccount.accountType) {
         return {
           success: false,
+          dm: false,
           error: "The target user does not have a Minecraft account linked.",
         };
       }
@@ -159,9 +170,10 @@ export async function executeModerationAction(
       context: options.context,
     });
 
+    let dmSent = false;
     if (!options.isNative) {
       // Discord Effects (DM, Roles, Timing out, Banning)
-      await executeDiscordEffects(
+      dmSent = await executeDiscordEffects(
         options,
         targetMember,
         targetDiscordUser,
@@ -194,6 +206,7 @@ export async function executeModerationAction(
 
     return {
       success: true,
+      dm: dmSent,
       targetUsername: targetUsername,
       replyMessage: `<:succeed:1420296192302121001> ***${options.action === "verbal" ? `Verbal for ${targetUsername} logged` : `${targetUsername} was ${actionPastTense}`}${options.context !== "discord" && options.action !== "verbal" ? ` (${options.context})` : ""}*** | ${options.reason}${durationSuffix}`,
     };
@@ -201,6 +214,7 @@ export async function executeModerationAction(
     logger.error(`Error in executeModerationAction (${options.action}):`, err);
     return {
       success: false,
+      dm: false,
       error:
         "An unexpected error occurred while executing the moderation action.",
     };
@@ -285,9 +299,10 @@ async function executeDiscordEffects(
   dbMember: MemberInstance,
   discordUser: User | null,
   targetUsername: string,
-) {
+): Promise<boolean> {
+  let dmSent = false;
   const guild = options.client.guilds.cache.get(config.guildId);
-  if (!guild) return;
+  if (!guild) return dmSent;
 
   const discordMember = await guild.members
     .fetch(dbMember.id)
@@ -328,6 +343,7 @@ async function executeDiscordEffects(
 
       try {
         await discordUser.send({ embeds: [dmEmbed] });
+        dmSent = true;
       } catch (err) {
         logger.error(
           `Could not DM user ${targetUsername} for ${options.action}:`,
@@ -389,6 +405,8 @@ async function executeDiscordEffects(
         ),
       );
   }
+
+  return dmSent;
 }
 
 async function executeIntegrations(
