@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
         source: "/uploads/:path*",
         destination: "http://localhost:8000/uploads/:path*",
       },
+      {
+        source: "/link/:code*",
+        destination: "http://localhost:8000/link/:code*",
+      },
     ];
   },
 };

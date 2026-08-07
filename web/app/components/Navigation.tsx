@@ -84,16 +84,25 @@ export default function Navigation() {
     },
   ];
 
+  const manageItems = [];
   if (user?.permissions?.includes("admin")) {
+    manageItems.push({
+      url: "/manage/xp",
+      title: "XP Multipliers",
+      icon: "ph:sparkle-bold",
+    });
+  }
+  if (user?.permissions?.includes("admin") || user?.permissions?.includes("moderator")) {
+    manageItems.push({
+      url: "/manage/urls",
+      title: "URL Shortener",
+      icon: "ph:link-bold",
+    });
+  }
+  if (manageItems.length > 0) {
     navItems.push({
       category: "Manage",
-      items: [
-        {
-          url: "/manage/xp",
-          title: "XP Multipliers",
-          icon: "ph:sparkle-bold",
-        },
-      ],
+      items: manageItems,
     });
   }
   if (

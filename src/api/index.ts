@@ -10,8 +10,10 @@ import authRouter from "./routes/auth.js";
 import serverRouter from "./routes/server.js";
 import settingsRouter from "./routes/settings.js";
 import statsRouter from "./routes/stats.js";
+import shortUrlsRouter from "./routes/shorturls.js";
 import cookieParser from "cookie-parser";
 import { logger } from "../utils/logger.js";
+import db from "../models/index.js";
 
 const app = express();
 const port = 8000;
@@ -34,6 +36,23 @@ export default (client: Client) => {
   app.use("/api/server", serverRouter(client));
   app.use("/api/settings", settingsRouter(client));
   app.use("/api/stats", statsRouter);
+  app.use("/api/shorturls", shortUrlsRouter(client));
+
+  // link shortener redirect
+  app.get("/link/:code", async (req, res, next) => {
+    try {
+      const shortUrl = await db.ShortUrl.findOne({ where: { code: req.params.code } });
+      if (shortUrl) {
+        shortUrl.clicks += 1;
+        await shortUrl.save();
+        return res.redirect(302, shortUrl.url);
+      }
+      return next();
+    } catch (error) {
+      logger.error("Error in shorturl redirect:", error);
+      return next();
+    }
+  });
 
   // liveatlas
   const liveatlasDir = path.join(process.cwd(), "liveatlas");

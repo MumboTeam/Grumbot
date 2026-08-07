@@ -16,6 +16,7 @@ import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
 import XpMultiplierDef, { XpMultiplierInstance } from "./xpMultiplier.js";
 import XpSnapshotDef, { XpSnapshotInstance } from "./xpSnapshot.js";
 import ReminderDef, { ReminderInstance } from "./reminder.js";
+import ShortUrlDef, { ShortUrlInstance } from "./shortUrl.js";
 
 export interface DbInterface {
   sequelize: Sequelize;
@@ -34,6 +35,7 @@ export interface DbInterface {
   XpMultiplier: ModelStatic<XpMultiplierInstance>;
   XpSnapshot: ModelStatic<XpSnapshotInstance>;
   Reminder: ModelStatic<ReminderInstance>;
+  ShortUrl: ModelStatic<ShortUrlInstance>;
 }
 
 const db = {} as DbInterface;
@@ -51,6 +53,7 @@ const models = [
   XpMultiplierDef,
   XpSnapshotDef,
   ReminderDef,
+  ShortUrlDef,
 ];
 
 models.forEach((modelDef) => {
