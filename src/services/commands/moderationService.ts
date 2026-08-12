@@ -26,6 +26,7 @@ const { Case, Member } = db;
 export type ModerationAction =
   | "ban"
   | "unban"
+  | "kick"
   | "mute"
   | "unmute"
   | "warn"
@@ -198,6 +199,7 @@ export async function executeModerationAction(
       {
         ban: "banned",
         unban: "unbanned",
+        kick: "kicked",
         mute: "muted",
         unmute: "unmuted",
         warn: "warned",
@@ -321,13 +323,16 @@ async function executeDiscordEffects(
       alertColors[options.action as keyof typeof alertColors] ||
       config.colors.alert;
     const durationSuffix =
-      options.duration && options.action === "mute"
+      options.duration &&
+      (options.action === "ban" || options.action === "mute")
         ? ` for ${fromMillis(options.duration)}`
         : "";
 
     let dmDesc = "";
     if (options.action === "ban" || options.action === "unban") {
-      dmDesc = `***You were ${options.action}ned from ${guild.name}${options.context !== "discord" ? ` (${options.context})` : ""}*** | ${options.reason}`;
+      dmDesc = `***You were ${options.action}ned from ${guild.name}${durationSuffix}${options.context !== "discord" ? ` (${options.context})` : ""}*** | ${options.reason}`;
+    } else if (options.action === "kick") {
+      dmDesc = `***You were kicked from ${guild.name}${options.context !== "discord" ? ` (${options.context})` : ""}*** | ${options.reason}`;
     } else if (options.action === "mute") {
       dmDesc = `You were muted in ${guild.name}${durationSuffix}${options.reason ? ` | ${options.reason}` : ""}`;
     } else if (options.action === "unmute") {
@@ -387,6 +392,7 @@ async function executeDiscordEffects(
       // Discord Context
       if (options.action === "ban")
         await discordMember.ban({ reason: options.reason });
+      if (options.action === "kick") await discordMember.kick(options.reason);
       if (options.action === "mute")
         await discordMember.timeout(options.duration ?? null, options.reason);
       if (options.action === "unmute")
@@ -445,6 +451,7 @@ async function executeIntegrations(
   // Redis
   if (options.context === "spooncraft" || options.context === "events") {
     // Only ban, mute, unmute, and warn publish to redis
+    // TODO: Add kick
     if (["ban", "mute", "unmute", "warn"].includes(options.action)) {
       if (!mcAccount.mcId) return; // Cant publish without UUID, and if they don't have one linked, they won't be on the server anyways
 
