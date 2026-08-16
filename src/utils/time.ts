@@ -6,7 +6,7 @@
  * @returns The duration in milliseconds, or null if the format is invalid.
  */
 export function toMillis(duration: string): number | null {
-  const match = /^(\d+)([smhd])$/.exec(duration);
+  const match = /^(\d+)([smhdw])$/.exec(duration);
   if (!match) return null;
 
   const value = parseInt(match[1], 10);
@@ -21,6 +21,8 @@ export function toMillis(duration: string): number | null {
       return value * 60 * 60 * 1000;
     case "d":
       return value * 24 * 60 * 60 * 1000;
+    case "w":
+      return value * 7 * 24 * 60 * 60 * 1000;
     default:
       return null;
   }

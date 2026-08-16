@@ -8,8 +8,8 @@ import {
 } from "discord.js";
 import { validatePermissions } from "../../services/accessControl.js";
 import { executeModerationAction } from "../../services/commands/moderationService.js";
-import { GENERIC_ISSUE } from "../../templates/errors.js";
-import { toMillis } from "../../utils/time.js";
+import { GENERIC_ISSUE, INVALID_DURRATION } from "../../templates/errors.js";
+import { toMillis, fromMillis } from "../../utils/time.js";
 import { logger } from "../../utils/logger.js";
 import config from "../../config.js";
 
@@ -76,6 +76,17 @@ export default {
         return await interaction.followUp(result.reply);
       }
 
+      if (durationStr && duration === null) {
+        logger.warn(
+          `/${interaction.commandName} - Invalid duration specified ("${durationStr}")`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
+          },
+        );
+        return await interaction.followUp(INVALID_DURRATION());
+      }
+
       const actionResult = await executeModerationAction({
         client: interaction.client,
         action: "ban",
@@ -104,7 +115,7 @@ export default {
         `Success ${actionResult.dm ? "" : "\n-# No DM was sent"}`,
       );
       logger.info(
-        `/${interaction.commandName} - ${targetUser.username} was banned from ${context}${durationStr && context !== "discord" ? ` for ${durationStr}` : ""} | ${reason}`,
+        `/${interaction.commandName} - ${targetUser.username} was banned from ${context}${duration && context !== "discord" ? ` for ${fromMillis(duration)}` : ""} | ${reason}`,
         {
           user: `${interaction.user.username} (${interaction.user.id})`,
           guild: `${interaction.guild?.name ?? "DM"}${interaction.guildId ? ` (${interaction.guildId})` : ""}`,
