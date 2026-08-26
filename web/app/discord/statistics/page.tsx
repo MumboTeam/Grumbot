@@ -405,12 +405,12 @@ export default function DiscordStatistics() {
         </div>
       </div>
 
-      {/* This Week Section */}
+      {/* Last 7 Days Section */}
       <div className="flex w-full flex-col gap-6 rounded-3xl bg-background p-6 text-foreground shadow-xl/30 lg:p-8">
         <div className="flex w-full items-center gap-4 pt-2 pb-2">
           <div className="h-px flex-1 bg-foreground/10" />
           <span className="text-lg font-semibold tracking-widest text-foreground uppercase">
-            This Week
+            Last 7 Days
           </span>
           <div className="h-px flex-1 bg-foreground/10" />
         </div>
@@ -424,7 +424,7 @@ export default function DiscordStatistics() {
           ) : !buildData ? (
             <div className="flex h-64 items-center justify-center rounded-2xl bg-foreground/5 sm:h-96">
               <span className="text-sm opacity-30">
-                No builds posted yet this week
+                No builds posted recently
               </span>
             </div>
           ) : (
@@ -440,7 +440,7 @@ export default function DiscordStatistics() {
               {/* Overlay */}
               <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/90 via-background/20 to-transparent p-6 sm:p-8">
                 <h3 className="sm:text-md mb-4 text-2xl font-bold text-foreground">
-                  Build of the Week
+                  Top Recent Build
                 </h3>
                 <div className="flex w-full flex-row items-end justify-between gap-4">
                   {buildData.memberInfo && (
@@ -469,10 +469,10 @@ export default function DiscordStatistics() {
         {/* <div className="my-2 h-px w-full bg-foreground/10" /> */}
 
         <div className="flex w-full flex-col gap-6 sm:flex-row sm:gap-0">
-          {/* On a Roll */}
+          {/* Current Streaks */}
           <div className="flex flex-1 flex-col text-foreground sm:border-r sm:border-foreground/10 sm:pr-8">
             <h3 className="mb-6 text-xl font-bold text-foreground/80">
-              On a Roll
+              Current Streaks
             </h3>
             {rollLoading ? (
               <div className="flex h-20 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
@@ -517,7 +517,7 @@ export default function DiscordStatistics() {
               improvedData.filter((i) => i.ratio >= 1).length === 0 ? (
               <div className="flex h-20 items-center justify-center">
                 <span className="text-sm opacity-30">
-                  Everyone's holding steady this week
+                  Everyone's holding steady recently
                 </span>
               </div>
             ) : (
@@ -535,7 +535,7 @@ export default function DiscordStatistics() {
                         )}
                         <div className="flex gap-3 text-xs font-medium opacity-50">
                           <span>
-                            This week:{" "}
+                            Last 7d:{" "}
                             {xpCompactFormatter.format(item.thisWeekXp)} XP
                           </span>
                           <span>·</span>
