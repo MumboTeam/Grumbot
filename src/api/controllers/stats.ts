@@ -36,7 +36,10 @@ function getResolution(start: Date, end: Date): "hourly" | "daily" | "weekly" {
   return "weekly";
 }
 
-function getBucketForDate(d: Date, resolution: "hourly" | "daily" | "weekly"): Date {
+function getBucketForDate(
+  d: Date,
+  resolution: "hourly" | "daily" | "weekly",
+): Date {
   if (resolution === "weekly") return floorWeek(d);
   if (resolution === "daily") return floorDay(d);
   return floorHour(d);
@@ -51,7 +54,7 @@ function getBucketForDate(d: Date, resolution: "hourly" | "daily" | "weekly"): D
 function generateSpine(start: Date, end: Date): string[] {
   const resolution = getResolution(start, end);
   const buckets: Date[] = [];
-  
+
   let cursor: Date;
   let stepMs: number;
 
@@ -71,7 +74,7 @@ function generateSpine(start: Date, end: Date): string[] {
     cursor = new Date(cursor.getTime() + stepMs);
   }
 
-  return buckets.map(d => d.toISOString());
+  return buckets.map((d) => d.toISOString());
 }
 
 function parseRange(query: Request["query"]): { start: Date; end: Date } {
@@ -98,13 +101,27 @@ export async function getMembership(
       attributes: ["timestamp", "count"],
     });
 
+    const resolution = getResolution(start, end);
+
+    const countByBucket = new Map<string, number>();
+    for (const r of rows) {
+      const iso = getBucketForDate(r.timestamp, resolution).toISOString();
+      countByBucket.set(iso, r.count);
+    }
+
+    const data = Array.from(countByBucket.entries()).map(
+      ([timestamp, count]) => ({
+        timestamp,
+        count,
+      }),
+    );
+    // I don't think this is needed, map should keep insertion order, but it was being weird ¯\_(ツ)_/¯
+    data.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+
     res.json({
       start: start.toISOString(),
       end: end.toISOString(),
-      data: rows.map((r) => ({
-        timestamp: r.timestamp.toISOString(),
-        count: r.count,
-      })),
+      data,
     });
   } catch (error) {
     logger.error("[stats] getMembership error:", error);
@@ -387,7 +404,7 @@ export async function getOnARoll(_req: Request, res: Response): Promise<void> {
       top3.map((m) => ({
         memberInfo: membersMap.get(m.memberId) || null,
         hours: m.streak,
-      }))
+      })),
     );
   } catch (error) {
     logger.error("[stats] getOnARoll error:", error);
@@ -485,7 +502,7 @@ export async function getMostImproved(
         ratio: Math.round(m.ratio * 10) / 10,
         thisWeekXp: m.thisWeekXp,
         baselineXp: m.baselineXp,
-      }))
+      })),
     );
   } catch (error) {
     logger.error("[stats] getMostImproved error:", error);
