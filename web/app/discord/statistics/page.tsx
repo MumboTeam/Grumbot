@@ -439,7 +439,7 @@ export default function DiscordStatistics() {
               />
               {/* Overlay */}
               <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/90 via-background/20 to-transparent p-6 sm:p-8">
-                <h3 className="mb-4 text-2xl font-bold text-foreground sm:text-3xl">
+                <h3 className="sm:text-md mb-4 text-2xl font-bold text-foreground">
                   Build of the Week
                 </h3>
                 <div className="flex w-full flex-row items-end justify-between gap-4">
@@ -466,6 +466,8 @@ export default function DiscordStatistics() {
           )}
         </div>
 
+        {/* <div className="my-2 h-px w-full bg-foreground/10" /> */}
+
         <div className="flex w-full flex-col gap-6 sm:flex-row sm:gap-0">
           {/* On a Roll */}
           <div className="flex flex-1 flex-col text-foreground sm:border-r sm:border-foreground/10 sm:pr-8">
@@ -483,11 +485,11 @@ export default function DiscordStatistics() {
                 </span>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col">
                 {rollData.map((item, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between border-b border-foreground/10 pb-4 last:border-0 last:pb-0"
+                    className="flex items-center justify-between px-5 py-4 odd:bg-stripe-1 even:bg-stripe-2"
                   >
                     {item.memberInfo && <MemberBadge info={item.memberInfo} />}
                     <div className="flex shrink-0 items-center gap-1.5 pl-4">
@@ -519,15 +521,15 @@ export default function DiscordStatistics() {
                 </span>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col">
                 {improvedData
                   .filter((i) => i.ratio >= 1)
                   .map((item, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between border-b border-foreground/10 pb-4 last:border-0 last:pb-0"
+                      className="flex items-center justify-between px-5 py-4 odd:bg-stripe-1 even:bg-stripe-2"
                     >
-                      <div className="flex flex-col gap-3">
+                      <div className="flex flex-col gap-2">
                         {item.memberInfo && (
                           <MemberBadge info={item.memberInfo} />
                         )}

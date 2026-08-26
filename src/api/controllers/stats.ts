@@ -29,65 +29,49 @@ function floorWeek(d: Date): Date {
   return out;
 }
 
+function getResolution(start: Date, end: Date): "hourly" | "daily" | "weekly" {
+  const rangeMs = end.getTime() - start.getTime();
+  if (rangeMs <= RAW_WINDOW) return "hourly";
+  if (rangeMs <= DAILY_WINDOW) return "daily";
+  return "weekly";
+}
+
+function getBucketForDate(d: Date, resolution: "hourly" | "daily" | "weekly"): Date {
+  if (resolution === "weekly") return floorWeek(d);
+  if (resolution === "daily") return floorDay(d);
+  return floorHour(d);
+}
+
 /**
- * Generate the expected time spine for a query range, matching the rollup
- * tiers used by statsScheduler:
- *   - data older than DAILY_WINDOW  -> weekly buckets
- *   - data older than RAW_WINDOW    -> daily buckets
- *   - data within RAW_WINDOW        -> hourly buckets
+ * Generate the expected time spine for a query range with uniform resolution
+ * based on the length of the window.
  *
  * Returns ISO strings so they can be directly compared against DB
  */
 function generateSpine(start: Date, end: Date): string[] {
-  const now = Date.now();
-  const rawCutoff = new Date(now - RAW_WINDOW); // hourly/daily boundary
-  const dailyCutoff = new Date(now - DAILY_WINDOW); // daily/weekly boundary
-
+  const resolution = getResolution(start, end);
   const buckets: Date[] = [];
+  
+  let cursor: Date;
+  let stepMs: number;
 
-  function addBuckets(
-    segStart: Date,
-    segEnd: Date,
-    stepMs: number,
-    floor: (d: Date) => Date,
-  ): void {
-    let cursor = floor(segStart);
-    while (cursor.getTime() <= segEnd.getTime()) {
-      buckets.push(new Date(cursor));
-      cursor = new Date(cursor.getTime() + stepMs);
-    }
-  }
-
-  // Weekly segment (oldest)
-  if (start < dailyCutoff) {
-    addBuckets(
-      start,
-      end < dailyCutoff ? end : dailyCutoff,
-      7 * DAY_MS,
-      floorWeek,
-    );
-  }
-  // Daily segment (middle)
-  if (start < rawCutoff && end > dailyCutoff) {
-    const segStart = start > dailyCutoff ? start : dailyCutoff;
-    const segEnd = end < rawCutoff ? end : rawCutoff;
-    addBuckets(segStart, segEnd, DAY_MS, floorDay);
-  }
-  // Hourly segment (most recent)
-  if (end > rawCutoff) {
-    addBuckets(start > rawCutoff ? start : rawCutoff, end, HOUR_MS, floorHour);
+  if (resolution === "hourly") {
+    cursor = floorHour(start);
+    stepMs = HOUR_MS;
+  } else if (resolution === "daily") {
+    cursor = floorDay(start);
+    stepMs = DAY_MS;
+  } else {
+    cursor = floorWeek(start);
+    stepMs = 7 * DAY_MS;
   }
 
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const d of buckets) {
-    const iso = d.toISOString();
-    if (!seen.has(iso)) {
-      seen.add(iso);
-      result.push(iso);
-    }
+  while (cursor.getTime() <= end.getTime()) {
+    buckets.push(new Date(cursor));
+    cursor = new Date(cursor.getTime() + stepMs);
   }
-  return result;
+
+  return buckets.map(d => d.toISOString());
 }
 
 function parseRange(query: Request["query"]): { start: Date; end: Date } {
@@ -148,14 +132,14 @@ export async function getXpSnapshots(
       attributes: ["memberId", "timestamp", "xp"],
     });
 
-    // Generate the canonical spine for this date range so LOCF fills every
-    // expected bucket, even hours/days where nobody was active.
     const timestamps = generateSpine(start, end);
+    const resolution = getResolution(start, end);
 
     // Group raw values by member
     const rawByMember = new Map<string, Map<string, number>>();
     for (const r of rows) {
-      const iso = r.timestamp.toISOString();
+      // Map the DB timestamp to the canonical spine bucket floor for this resolution
+      const iso = getBucketForDate(r.timestamp, resolution).toISOString();
       if (!rawByMember.has(r.memberId)) rawByMember.set(r.memberId, new Map());
       rawByMember.get(r.memberId)!.set(iso, r.xp);
     }
@@ -245,10 +229,11 @@ export async function getMessageStats(
     });
 
     const timestamps = generateSpine(start, end);
+    const resolution = getResolution(start, end);
 
     const rawByMember = new Map<string, Map<string, number>>();
     for (const r of rows) {
-      const iso = r.hour.toISOString();
+      const iso = getBucketForDate(r.hour, resolution).toISOString();
       if (!rawByMember.has(r.memberId)) rawByMember.set(r.memberId, new Map());
       rawByMember
         .get(r.memberId)!
