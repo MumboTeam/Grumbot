@@ -127,7 +127,7 @@ export default function XpChart({
             tick={{ fontSize: 11, fill: "currentColor", opacity: 0.5 }}
             tickLine={true}
             axisLine={false}
-            interval="preserveStartEnd"
+            interval="equidistantPreserveStart"
           />
 
           <YAxis

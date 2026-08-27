@@ -84,7 +84,7 @@ export default function MembershipChart({ data }: Props) {
             tick={{ fontSize: 10, fill: "currentColor", opacity: 0.5 }}
             tickLine={true}
             axisLine={false}
-            interval="preserveStartEnd"
+            interval="equidistantPreserveStart"
           />
 
           <YAxis
