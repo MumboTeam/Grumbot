@@ -92,7 +92,10 @@ export default function Navigation() {
       icon: "ph:sparkle-bold",
     });
   }
-  if (user?.permissions?.includes("admin") || user?.permissions?.includes("moderator")) {
+  if (
+    user?.permissions?.includes("admin") ||
+    user?.permissions?.includes("moderator")
+  ) {
     manageItems.push({
       url: "/manage/urls",
       title: "URL Shortener",

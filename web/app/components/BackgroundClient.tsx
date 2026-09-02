@@ -148,7 +148,7 @@ export default function Background() {
           backgroundImage: `url('${background}')`,
           backgroundSize: 1000,
           backgroundRepeat: "repeat",
-          filter: `hue-rotate(${calculateHue(currentRoute)}deg) brightness(${currentRoute === "/" ? "0" : "1"})`,
+          filter: `hue-rotate(var(--custom-bg-hue, ${calculateHue(currentRoute)}deg)) brightness(${currentRoute === "/" ? "0" : "1"})`,
         }}
         className="fixed size-full transition-all duration-500"
       ></div>

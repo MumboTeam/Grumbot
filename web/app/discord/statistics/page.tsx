@@ -2,29 +2,17 @@
 
 import useSWR from "swr";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import XpChart from "@/app/components/XpChart";
+import TimeframeSelector, {
+  useTimeframe,
+} from "@/app/components/TimeframeSelector";
 import MembershipChart from "@/app/components/MembershipChart";
 import MessagesChart from "@/app/components/MessagesChart";
 import { MemberInfo } from "../../../../src/api/routes/members";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
-
-const PRESETS = [
-  { label: "1D", days: 1 },
-  { label: "1W", days: 7 },
-  { label: "1M", days: 30 },
-  { label: "3M", days: 90 },
-] as const;
-
-type PresetLabel = (typeof PRESETS)[number]["label"];
-type ActiveMode = PresetLabel | "custom";
-
-// Format a Date as the yyyy-mm-dd string that <input type="date"> expects
-function toDateInputValue(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
 
 type XpResponse = {
   start: string;
@@ -106,7 +94,7 @@ function MemberBadge({ info }: { info: HighlightMemberInfo }) {
 
 export default function DiscordStatistics() {
   const [hoveredLine, setHoveredLine] = useState<string | null>(null);
-  const [activeMode, setActiveMode] = useState<ActiveMode>("1W");
+  const leaderboardRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -116,43 +104,8 @@ export default function DiscordStatistics() {
     setLightboxOpen(true);
   };
 
-  // Custom date range state
-  const today = toDateInputValue(new Date());
-  const oneWeekAgo = toDateInputValue(
-    new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-  );
-  const [customStart, setCustomStart] = useState(oneWeekAgo);
-  const [customEnd, setCustomEnd] = useState(today);
-
-  // ?start=&end=
-  const rangeParams = useMemo(() => {
-    const end = new Date();
-    const params = new URLSearchParams();
-
-    if (activeMode === "custom") {
-      params.set("start", new Date(customStart + "T00:00:00").toISOString());
-      params.set(
-        "end",
-        new Date(
-          Math.min(
-            new Date(customEnd + "T00:00:00").getTime() + 24 * 60 * 60 * 1000,
-            Date.now(),
-          ),
-        ).toISOString(),
-      );
-    } else {
-      const preset = PRESETS.find((p) => p.label === activeMode)!;
-      params.set(
-        "start",
-        new Date(
-          end.getTime() - preset.days * 24 * 60 * 60 * 1000,
-        ).toISOString(),
-      );
-      params.set("end", end.toISOString());
-    }
-
-    return `?${params.toString()}`;
-  }, [activeMode, customStart, customEnd]);
+  const timeframe = useTimeframe();
+  const { rangeParams } = timeframe;
 
   const { data: xpData } = useSWR<XpResponse>(
     `/api/stats/xp${rangeParams}`,
@@ -196,85 +149,25 @@ export default function DiscordStatistics() {
   const { data: improvedData, isLoading: improvedLoading } =
     useSWR<MostImprovedResponse>("/api/stats/most-improved", fetcher);
 
+  useEffect(() => {
+    if (hoveredLine) {
+      const el = leaderboardRefs.current[hoveredLine];
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }, [hoveredLine]);
+
   return (
     <div className="flex flex-col items-center gap-3 p-4 md:gap-8 md:p-16">
       <h1 className="text-5xl font-bold tracking-wide text-white uppercase text-shadow-black text-shadow-header md:text-7xl">
         Statistics
       </h1>
 
-      {/* Timeframe selector — all in one pill row */}
-      <div className="flex flex-col items-center sm:flex-row">
-        {/* Preset pills + Custom toggle */}
-        <div className="flex items-center gap-1 rounded-2xl border border-foreground/10 bg-background p-1.5 shadow-xl/30">
-          {PRESETS.map((preset) => {
-            const isActive = activeMode === preset.label;
-            return (
-              <button
-                key={preset.label}
-                onClick={() => {
-                  setHoveredLine(null);
-                  setActiveMode(preset.label);
-                }}
-                className={`cursor-pointer rounded-xl px-4 py-1.5 text-sm font-semibold transition-all ${
-                  isActive
-                    ? "bg-foreground text-background shadow"
-                    : "text-foreground/50 hover:text-foreground/80"
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-
-          {/* Divider */}
-          <div className="mx-1 h-4 w-px bg-foreground/15" />
-
-          {/* Custom toggle */}
-          <button
-            onClick={() => {
-              setHoveredLine(null);
-              setActiveMode("custom");
-            }}
-            className={`cursor-pointer rounded-xl px-4 py-1.5 text-sm font-semibold transition-all ${
-              activeMode === "custom"
-                ? "bg-foreground text-background shadow"
-                : "text-foreground/50 hover:text-foreground/80"
-            }`}
-          >
-            Custom
-          </button>
-        </div>
-
-        {/* Date inputs — animated width so the pill bar slides instead of teleporting */}
-        <motion.div
-          initial={false}
-          animate={{
-            width: activeMode === "custom" ? "auto" : 0,
-            opacity: activeMode === "custom" ? 1 : 0,
-          }}
-          transition={{ duration: 0.25, ease: "easeInOut" }}
-          className="overflow-hidden"
-        >
-          <div className="mt-2 flex items-center gap-2 rounded-2xl border border-foreground/10 bg-background p-1.5 shadow-xl/30 sm:mt-0 sm:ml-2">
-            <input
-              type="date"
-              value={customStart}
-              max={customEnd}
-              onChange={(e) => setCustomStart(e.target.value)}
-              className="cursor-pointer rounded-xl bg-foreground/8 px-3 py-1.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-foreground/12 focus:bg-foreground/12"
-            />
-            <span className="px-0.5 text-sm text-foreground/30">→</span>
-            <input
-              type="date"
-              value={customEnd}
-              min={customStart}
-              max={today}
-              onChange={(e) => setCustomEnd(e.target.value)}
-              className="cursor-pointer rounded-xl bg-foreground/8 px-3 py-1.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-foreground/12 focus:bg-foreground/12"
-            />
-          </div>
-        </motion.div>
-      </div>
+      <TimeframeSelector
+        state={timeframe}
+        onInteraction={() => setHoveredLine(null)}
+      />
 
       <div className="flex w-full flex-col gap-6 lg:flex-row">
         {/*Chart*/}
@@ -316,6 +209,13 @@ export default function DiscordStatistics() {
                     return (
                       <Link
                         key={id}
+                        ref={(el) => {
+                          if (el) {
+                            leaderboardRefs.current[name] = el;
+                          } else {
+                            delete leaderboardRefs.current[name];
+                          }
+                        }}
                         href={`/discord/members/${id}`}
                         className={`flex items-center gap-3 px-5 py-3 transition-opacity odd:bg-stripe-1 even:bg-stripe-2 active:opacity-50 ${
                           isMuted ? "opacity-20" : "hover:opacity-80"
@@ -378,7 +278,6 @@ export default function DiscordStatistics() {
         {/* Membership count */}
         <div className="flex-1 overflow-hidden rounded-3xl bg-background p-6 text-foreground shadow-xl/30">
           <h2 className="mb-1 text-xl font-bold">Membership</h2>
-          {/* <p className="mb-4 text-xs opacity-40">Total members this week</p> */}
           {membershipData?.data ? (
             <MembershipChart data={membershipData.data} />
           ) : (
@@ -391,7 +290,6 @@ export default function DiscordStatistics() {
         {/* Messages per hour */}
         <div className="flex-1 overflow-hidden rounded-3xl bg-background p-6 text-foreground shadow-xl/30">
           <h2 className="mb-1 text-xl font-bold">Messages</h2>
-          {/* <p className="mb-4 text-xs opacity-40">Server messages per hour this week</p> */}
           {messagesData?.timestamps && messagesData?.members ? (
             <MessagesChart
               timestamps={messagesData.timestamps}
@@ -465,8 +363,6 @@ export default function DiscordStatistics() {
             </button>
           )}
         </div>
-
-        {/* <div className="my-2 h-px w-full bg-foreground/10" /> */}
 
         <div className="flex w-full flex-col gap-6 sm:flex-row sm:gap-0">
           {/* Current Streaks */}

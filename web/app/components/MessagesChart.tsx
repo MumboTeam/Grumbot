@@ -13,6 +13,7 @@ import {
 type Props = {
   timestamps: string[];
   members: Record<string, number[]>;
+  height?: number;
 };
 
 function formatTimestamp(iso: string) {
@@ -37,7 +38,7 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-export default function MessagesChart({ timestamps, members }: Props) {
+export default function MessagesChart({ timestamps, members, height = 220 }: Props) {
   const midnightTicks: string[] = [];
   let previousDate = -1;
 
@@ -60,7 +61,7 @@ export default function MessagesChart({ timestamps, members }: Props) {
   });
 
   return (
-    <div style={{ width: "100%", height: 220 }}>
+    <div style={{ width: "100%", height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={chartData}
