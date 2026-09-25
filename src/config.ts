@@ -8,6 +8,8 @@ interface AppConfig {
   staffGuildId: string;
   logChannelId: string;
   notebookChannelId: string;
+  honeypotBotId: string;
+  honeypotThreadId: string;
   mcNotebookChannelId: string;
   eventsNotebookChannelId: string;
   videoAlertChannelId: string;

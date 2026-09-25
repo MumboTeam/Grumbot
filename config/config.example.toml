@@ -16,6 +16,12 @@ logChannelId = "1420995700182745138"
 # Channel used for Discord moderation logs.
 notebookChannelId = "1422605598804934656"
 
+# Honeypot Bot Id
+honeypotBotId = "643866552793432086"
+
+# Thread for Honeypot logs
+honeypotThreadId = "1553158057423278090"
+
 # Channel used for Minecraft moderation logs.
 mcNotebookChannelId = "1428075117455478865"
 

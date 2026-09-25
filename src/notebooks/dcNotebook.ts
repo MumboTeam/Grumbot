@@ -1,4 +1,10 @@
-import { Client, escapeMarkdown, Message, TextChannel } from "discord.js";
+import {
+  Client,
+  escapeMarkdown,
+  Message,
+  TextChannel,
+  ThreadChannel,
+} from "discord.js";
 import config from "../config.js";
 import db from "../models/index.js";
 
@@ -71,10 +77,17 @@ export default async function logNotebook(
   reason: string,
   length: string | null = null,
 ) {
-  const notebook = client.channels.cache.get(
-    config.notebookChannelId,
-  ) as TextChannel;
+  let notebook: TextChannel | ThreadChannel;
 
+  if (moderator === config.honeypotBotId) {
+    notebook = client.channels.cache.get(
+      config.honeypotThreadId,
+    ) as ThreadChannel;
+  } else {
+    notebook = client.channels.cache.get(
+      config.notebookChannelId,
+    ) as TextChannel;
+  }
   const content = `**<@${moderator}>:** ${escapeMarkdown(username)} - ${id} - ${action}${
     length ? ` - ${length}` : ""
   } - ${reason}`;
