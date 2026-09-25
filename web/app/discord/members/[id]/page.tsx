@@ -2,12 +2,13 @@
 
 import useSWR from "swr";
 import { use, useEffect } from "react";
-import BackButton from "@/app/components/BackButton";
+import { useSearchParams } from "next/navigation";
 import type { MemberInfo } from "../../../../../src/api/routes/members";
 import MemberHeader from "../../../components/member/MemberHeader";
 import MemberStatistics from "../../../components/member/MemberStatistics";
 import MinecraftAccounts from "../../../components/member/MinecraftAccounts";
 import Modlogs from "../../../components/member/Modlogs";
+import SpooncraftPersonalStats from "../../../components/member/SpooncraftPersonalStats";
 import { decimalColorToHue } from "../../../components/member/utils";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
@@ -18,6 +19,11 @@ export default function Member({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const searchParams = useSearchParams();
+
+  const season = searchParams.get("season") || undefined;
+  const category = searchParams.get("category") || undefined;
+  const stat = searchParams.get("stat") || undefined;
 
   const { data: member } = useSWR<MemberInfo>(
     `/api/members/member?id=${id}`,
@@ -83,6 +89,13 @@ export default function Member({
       </div>
 
       <MemberStatistics member={member} />
+
+      <SpooncraftPersonalStats
+        member={member}
+        initialSeason={season}
+        initialCategory={category}
+        initialStat={stat}
+      />
     </div>
   );
 }

@@ -44,7 +44,6 @@ export async function requireRoles(roles: string[]) {
 
     return user;
   } catch (error) {
-    // If fetch fails or they don't have access, show 404
     notFound();
   }
 }
