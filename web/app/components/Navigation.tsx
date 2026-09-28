@@ -55,6 +55,11 @@ export default function Navigation() {
           title: "Leaderboard",
           icon: "ph:chart-bar-bold",
         },
+        {
+          url: "/discord/statistics",
+          title: "Statistics",
+          icon: "ph:chart-line-up-bold",
+        },
       ],
     },
     {
@@ -106,22 +111,6 @@ export default function Navigation() {
     navItems.push({
       category: "Manage",
       items: manageItems,
-    });
-  }
-  if (
-    user?.permissions?.includes("moderator") ||
-    user?.permissions?.includes("spooncraft") ||
-    user?.permissions?.includes("events")
-  ) {
-    navItems.push({
-      category: "Under Development",
-      items: [
-        {
-          url: "/discord/statistics",
-          title: "Statistics",
-          icon: "ph:chart-line-up-bold",
-        },
-      ],
     });
   }
 
