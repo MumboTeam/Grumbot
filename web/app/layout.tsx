@@ -18,6 +18,20 @@ export const metadata: Metadata = {
     default: "Grumbot",
   },
   description: "Multi-purpose bot for the Mumbo Jumbo Discord.",
+  openGraph: {
+    type: "website",
+    url: "https://grum.bot.nu/",
+    title: "Grumbot",
+    description: "Multi-purpose bot for the Mumbo Jumbo Discord.",
+    images: [
+      {
+        url: "https://grum.bot.nu/assets/grumbot.png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+  },
 };
 
 export default function RootLayout({
