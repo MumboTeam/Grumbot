@@ -10,7 +10,5 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireRoles(["moderator", "spooncraft", "events"]);
-
   return <>{children}</>;
 }
