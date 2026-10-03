@@ -8,6 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  TooltipContentProps,
 } from "recharts";
 
 type Props = {
@@ -26,19 +27,23 @@ function formatTimestamp(iso: string) {
   });
 }
 
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="pointer-events-none rounded-xl border border-foreground/10 bg-background px-4 py-3 text-sm text-foreground shadow-xl">
       <p className="mb-1 font-semibold opacity-60">{label}</p>
       <span className="font-medium">
-        {payload[0].value.toLocaleString()} messages
+        {payload[0].value?.toLocaleString()} messages
       </span>
     </div>
   );
 }
 
-export default function MessagesChart({ timestamps, members, height = 220 }: Props) {
+export default function MessagesChart({
+  timestamps,
+  members,
+  height = 220,
+}: Props) {
   const midnightTicks: string[] = [];
   let previousDate = -1;
 
@@ -74,7 +79,11 @@ export default function MessagesChart({ timestamps, members, height = 220 }: Pro
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.15} vertical={false} />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            strokeOpacity={0.15}
+            vertical={false}
+          />
 
           <XAxis
             dataKey="ts"
@@ -95,7 +104,7 @@ export default function MessagesChart({ timestamps, members, height = 220 }: Pro
           />
 
           <Tooltip
-            content={<CustomTooltip />}
+            content={CustomTooltip}
             wrapperStyle={{ pointerEvents: "none" }}
             cursor={{ fill: "currentColor", fillOpacity: 0.06 }}
             isAnimationActive={false}

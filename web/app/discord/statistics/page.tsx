@@ -184,7 +184,7 @@ export default function DiscordStatistics() {
               setHoveredLine={setHoveredLine}
             />
           ) : (
-            <div className="flex h-[400px] animate-pulse items-center justify-center rounded-xl bg-foreground/5">
+            <div className="flex h-100 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
               <span className="text-sm opacity-30">Loading chart…</span>
             </div>
           )}
@@ -281,7 +281,7 @@ export default function DiscordStatistics() {
           {membershipData?.data ? (
             <MembershipChart data={membershipData.data} />
           ) : (
-            <div className="flex h-[220px] animate-pulse items-center justify-center rounded-xl bg-foreground/5">
+            <div className="flex h-55 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
               <span className="text-sm opacity-30">Loading…</span>
             </div>
           )}
@@ -296,7 +296,7 @@ export default function DiscordStatistics() {
               members={messagesData.members}
             />
           ) : (
-            <div className="flex h-[220px] animate-pulse items-center justify-center rounded-xl bg-foreground/5">
+            <div className="flex h-55 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
               <span className="text-sm opacity-30">Loading…</span>
             </div>
           )}
@@ -336,7 +336,7 @@ export default function DiscordStatistics() {
                 className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               {/* Overlay */}
-              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/90 via-background/20 to-transparent p-6 sm:p-8">
+              <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-background/90 via-background/20 to-transparent p-6 sm:p-8">
                 <h3 className="sm:text-md mb-4 text-2xl font-bold text-foreground">
                   Top Recent Build
                 </h3>
@@ -413,7 +413,7 @@ export default function DiscordStatistics() {
               improvedData.filter((i) => i.ratio >= 1).length === 0 ? (
               <div className="flex h-20 items-center justify-center">
                 <span className="text-sm opacity-30">
-                  Everyone's holding steady recently
+                  Everyone&apos;s holding steady recently
                 </span>
               </div>
             ) : (

@@ -43,7 +43,7 @@ export async function requireRoles(roles: string[]) {
     }
 
     return user;
-  } catch (error) {
+  } catch {
     notFound();
   }
 }

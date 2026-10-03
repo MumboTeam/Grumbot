@@ -90,12 +90,14 @@ export default function Member({
 
       <MemberStatistics member={member} />
 
-      <SpooncraftPersonalStats
-        member={member}
-        initialSeason={season}
-        initialCategory={category}
-        initialStat={stat}
-      />
+      {(member.javaId || member.bedrockId) && (
+        <SpooncraftPersonalStats
+          member={member}
+          initialSeason={season}
+          initialCategory={category}
+          initialStat={stat}
+        />
+      )}
     </div>
   );
 }

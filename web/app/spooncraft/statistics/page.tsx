@@ -72,7 +72,7 @@ export default function Statistics() {
             </SelectMenu>
           </label>
 
-          <div className="flex flex-col font-bold md:flex-[2]">
+          <div className="flex flex-col font-bold md:flex-2">
             Statistic
             <span className="font-normal">
               <StatSearchCombobox

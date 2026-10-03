@@ -8,6 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  TooltipContentProps,
 } from "recharts";
 
 type DataPoint = { timestamp: string; count: number };
@@ -26,13 +27,13 @@ function formatTimestamp(iso: string) {
   });
 }
 
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="pointer-events-none rounded-xl border border-foreground/10 bg-background px-4 py-3 text-sm text-foreground shadow-xl">
       <p className="mb-1 font-semibold opacity-60">{label}</p>
       <span className="font-medium">
-        {payload[0].value.toLocaleString()} members
+        {payload[0].value?.toLocaleString()} members
       </span>
     </div>
   );
@@ -97,9 +98,13 @@ export default function MembershipChart({ data }: Props) {
           />
 
           <Tooltip
-            content={<CustomTooltip />}
+            content={CustomTooltip}
             wrapperStyle={{ pointerEvents: "none" }}
-            cursor={{ stroke: "currentColor", strokeOpacity: 0.2, strokeWidth: 1 }}
+            cursor={{
+              stroke: "currentColor",
+              strokeOpacity: 0.2,
+              strokeWidth: 1,
+            }}
             isAnimationActive={false}
           />
 

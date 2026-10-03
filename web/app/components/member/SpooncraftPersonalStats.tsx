@@ -47,9 +47,6 @@ export default function SpooncraftPersonalStats({
     "Spooncraft Season 1",
   ];
 
-  // don't show if there's no linked accounts
-  if (!member.javaId && !member.bedrockId) return null;
-
   // scroll to section when linked from the statistics page
   useEffect(() => {
     if (initialStat && sectionRef.current) {
@@ -160,7 +157,7 @@ export default function SpooncraftPersonalStats({
           </SelectMenu>
         </label>
 
-        <div className="flex flex-col font-bold md:flex-[2]">
+        <div className="flex flex-col font-bold md:flex-2">
           Statistic
           <span className="font-normal">
             <StatSearchCombobox

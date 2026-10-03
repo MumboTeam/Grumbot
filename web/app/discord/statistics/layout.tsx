@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { requireRoles } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Statistics",

@@ -1,7 +1,6 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import useUser from "../hooks/useUser";
 import { useState } from "react";
 import useSWR from "swr";
 import { AnimatePresence, motion } from "motion/react";
@@ -24,7 +23,6 @@ interface ShortUrl {
 }
 
 export default function UrlManager() {
-  const { user } = useUser();
   const [searchQuery, setSearchQuery] = useState("");
 
   const {
@@ -101,8 +99,8 @@ export default function UrlManager() {
 
       setModalOpen(false);
       mutate();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
       setSaving(false);
     }
@@ -207,7 +205,10 @@ export default function UrlManager() {
         </div>
       </div>
 
-      <Dialog.Root open={modalOpen} onOpenChange={(val) => !val && setModalOpen(false)}>
+      <Dialog.Root
+        open={modalOpen}
+        onOpenChange={(val) => !val && setModalOpen(false)}
+      >
         <AnimatePresence>
           {modalOpen && (
             <Dialog.Portal forceMount>
@@ -237,7 +238,10 @@ export default function UrlManager() {
                       </div>
 
                       <div className="flex-1 overflow-y-auto">
-                        <form onSubmit={handleSave} className="flex flex-col gap-6 p-4">
+                        <form
+                          onSubmit={handleSave}
+                          className="flex flex-col gap-6 p-4"
+                        >
                           {error && (
                             <div className="rounded-lg bg-red-500/10 p-3 text-sm font-bold text-red-400">
                               {error}
@@ -247,14 +251,17 @@ export default function UrlManager() {
                           <div className="flex flex-col gap-2">
                             <label className="font-bold">Short Code</label>
                             <div className="focus-within:ring-main-200 flex items-center gap-2 rounded-xl bg-foreground/5 p-3 ring-1 ring-white/10 transition-shadow">
-                              <span className="shrink-0 whitespace-nowrap font-mono font-bold text-foreground/50">
+                              <span className="shrink-0 font-mono font-bold whitespace-nowrap text-foreground/50">
                                 /link/
                               </span>
                               <input
                                 type="text"
                                 value={formData.code}
                                 onChange={(e) =>
-                                  setFormData({ ...formData, code: e.target.value })
+                                  setFormData({
+                                    ...formData,
+                                    code: e.target.value,
+                                  })
                                 }
                                 disabled={!!editingUrl}
                                 placeholder="custom-code"
@@ -280,7 +287,10 @@ export default function UrlManager() {
                                 type="url"
                                 value={formData.url}
                                 onChange={(e) =>
-                                  setFormData({ ...formData, url: e.target.value })
+                                  setFormData({
+                                    ...formData,
+                                    url: e.target.value,
+                                  })
                                 }
                                 placeholder="https://example.com"
                                 className="w-full bg-transparent outline-none"
