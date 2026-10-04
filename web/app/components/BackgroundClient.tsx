@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -184,7 +183,7 @@ export default function Background() {
       requestAnimationFrame(() => {
         setActive(inactive);
       });
-    }, 2000);
+    }, 10000);
 
     return () => clearInterval(interval);
   });
@@ -211,11 +210,13 @@ export default function Background() {
             }`}
           >
             <Image
+              key={layers[slot]}
               src={homeBackgrounds[layers[slot]].path}
               alt=""
               fill
               sizes="100vw"
               className="object-cover brightness-50"
+              placeholder="blur"
             />
             <div className="fixed size-full bg-white opacity-20 dark:hidden"></div>
             <div className="z-0 p-5 text-center font-sans text-lg font-medium text-white opacity-80 text-shadow-md/70 md:ml-56">
