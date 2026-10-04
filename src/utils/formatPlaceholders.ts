@@ -16,7 +16,7 @@
  */
 export default function formatPlaceholders(
   str: string,
-  data: Record<string, string>
+  data: Record<string, string>,
 ) {
   return str.replace(/\{(\w+)\}/g, (_, key) => data[key] ?? `{${key}}`);
 }

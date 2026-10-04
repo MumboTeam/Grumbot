@@ -5,7 +5,10 @@ import config from "../../config.js";
 
 const { Member } = db;
 
-export async function getWhoisEmbed(user?: User | null, minecraft?: string | null) {
+export async function getWhoisEmbed(
+  user?: User | null,
+  minecraft?: string | null,
+) {
   const conditions = [];
 
   if (user) conditions.push({ id: user.id });

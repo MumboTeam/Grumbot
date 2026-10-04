@@ -108,10 +108,9 @@ export default {
               `Cached ${cached.size} members for guild ${guild.name}`,
             );
           } catch (err) {
-            logger.error(
-              `Failed to cache members for guild ${guild.name}:`,
-              { error: err },
-            );
+            logger.error(`Failed to cache members for guild ${guild.name}:`, {
+              error: err,
+            });
           }
         });
 
@@ -155,7 +154,9 @@ export default {
     // Run sync in background (requires DB + Cache)
     const mainGuild = client.guilds.cache.get(config.guildId);
     if (mainGuild) {
-      runBackgroundSync(mainGuild).catch((err) => logger.error("Background sync failed", err));
+      runBackgroundSync(mainGuild).catch((err) =>
+        logger.error("Background sync failed", err),
+      );
     }
 
     // Schedule Youtube subscriptions

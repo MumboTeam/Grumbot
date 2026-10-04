@@ -11,7 +11,8 @@ export interface BuildShareAttributes {
 type BuildShareCreationAttributes = Optional<BuildShareAttributes, "reactions">;
 
 export interface BuildShareInstance
-  extends Model<BuildShareAttributes, BuildShareCreationAttributes>,
+  extends
+    Model<BuildShareAttributes, BuildShareCreationAttributes>,
     BuildShareAttributes {}
 
 export default (sequelize: Sequelize) => {

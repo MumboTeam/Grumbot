@@ -41,7 +41,9 @@ export default (client: Client) => {
   // link shortener redirect
   app.get("/link/:code", async (req, res, next) => {
     try {
-      const shortUrl = await db.ShortUrl.findOne({ where: { code: req.params.code } });
+      const shortUrl = await db.ShortUrl.findOne({
+        where: { code: req.params.code },
+      });
       if (shortUrl) {
         shortUrl.clicks += 1;
         await shortUrl.save();

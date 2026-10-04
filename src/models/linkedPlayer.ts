@@ -6,9 +6,12 @@ export interface LinkedPlayerAttributes {
   javaUsername: string;
 }
 
-type LinkedPlayerCreationAttributes = Optional<LinkedPlayerAttributes, never>
+type LinkedPlayerCreationAttributes = Optional<LinkedPlayerAttributes, never>;
 
-export interface LinkedPlayerInstance extends Model<LinkedPlayerAttributes, LinkedPlayerCreationAttributes>, LinkedPlayerAttributes {}
+export interface LinkedPlayerInstance
+  extends
+    Model<LinkedPlayerAttributes, LinkedPlayerCreationAttributes>,
+    LinkedPlayerAttributes {}
 
 export default (sequelize: Sequelize) => {
   const LinkedPlayer = sequelize.define<LinkedPlayerInstance>(
@@ -31,7 +34,7 @@ export default (sequelize: Sequelize) => {
     {
       tableName: "LinkedPlayers",
       timestamps: false,
-    }
+    },
   );
   return LinkedPlayer;
 };

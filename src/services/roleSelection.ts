@@ -133,8 +133,7 @@ export async function handleRoleSelection(
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   try {
-    const isPremium =
-      interaction.customId === PREMIUM_ROLE_SELECTION_CUSTOM_ID;
+    const isPremium = interaction.customId === PREMIUM_ROLE_SELECTION_CUSTOM_ID;
     const allRoles = [
       ...config.role_selection.roles,
       ...config.role_selection.premium_roles,

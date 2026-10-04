@@ -12,7 +12,8 @@ export interface ShortUrlAttributes {
 type ShortUrlCreationAttributes = Optional<ShortUrlAttributes, "clicks">;
 
 export interface ShortUrlInstance
-  extends Model<ShortUrlAttributes, ShortUrlCreationAttributes>,
+  extends
+    Model<ShortUrlAttributes, ShortUrlCreationAttributes>,
     ShortUrlAttributes {
   creator?: MemberInstance;
   associate?: (models: DbInterface) => void;

@@ -14,8 +14,7 @@ type McCodeCreationAttributes = Optional<
 >;
 
 export interface McCodeInstance
-  extends Model<McCodeAttributes, McCodeCreationAttributes>,
-    McCodeAttributes {}
+  extends Model<McCodeAttributes, McCodeCreationAttributes>, McCodeAttributes {}
 
 export default (sequelize: Sequelize) => {
   const McCode = sequelize.define<McCodeInstance>(
@@ -40,7 +39,7 @@ export default (sequelize: Sequelize) => {
     },
     {
       updatedAt: false,
-    }
+    },
   );
   return McCode;
 };

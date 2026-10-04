@@ -7,7 +7,8 @@ export interface MessageStatsAttributes {
 }
 
 export interface MessageStatsInstance
-  extends Model<MessageStatsAttributes, MessageStatsAttributes>,
+  extends
+    Model<MessageStatsAttributes, MessageStatsAttributes>,
     MessageStatsAttributes {}
 
 export default (sequelize: Sequelize) => {

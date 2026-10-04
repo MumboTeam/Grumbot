@@ -66,14 +66,14 @@ export default (client: Client) => {
 
           await XpMultiplier.create(
             { type: "global", targetId: "global", value: global },
-            { transaction: t }
+            { transaction: t },
           );
 
           for (const role of roles) {
             if (typeof role.value === "number" && role.value >= 0) {
               await XpMultiplier.create(
                 { type: "role", targetId: role.id, value: role.value },
-                { transaction: t }
+                { transaction: t },
               );
             }
           }
@@ -82,7 +82,7 @@ export default (client: Client) => {
             if (typeof channel.value === "number" && channel.value >= 0) {
               await XpMultiplier.create(
                 { type: "channel", targetId: channel.id, value: channel.value },
-                { transaction: t }
+                { transaction: t },
               );
             }
           }
@@ -95,7 +95,7 @@ export default (client: Client) => {
         logger.error("Error saving XP multipliers:", error);
         res.status(500).json({ error: "Internal Server Error" });
       }
-    }
+    },
   );
 
   return router;

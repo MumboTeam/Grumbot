@@ -7,8 +7,7 @@ export interface XpMultiplierAttributes {
 }
 
 export interface XpMultiplierInstance
-  extends Model<XpMultiplierAttributes>,
-    XpMultiplierAttributes {}
+  extends Model<XpMultiplierAttributes>, XpMultiplierAttributes {}
 
 export default (sequelize: Sequelize) => {
   const XpMultiplier = sequelize.define<XpMultiplierInstance>("XpMultiplier", {

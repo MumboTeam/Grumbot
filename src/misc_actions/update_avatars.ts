@@ -29,7 +29,7 @@ async function run() {
           process.stdout.write(
             `[${index}/${members.length}] Updating ${
               member.username || member.id
-            }... `
+            }... `,
           );
 
           // Fetch the user from Discord API

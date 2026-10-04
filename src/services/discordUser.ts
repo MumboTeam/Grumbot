@@ -33,7 +33,7 @@ export default {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
           Authorization: `Basic ${Buffer.from(
-            `${config.secrets.clientId}:${config.secrets.client_secret}`
+            `${config.secrets.clientId}:${config.secrets.client_secret}`,
           ).toString("base64")}`,
         },
         body: new URLSearchParams({
@@ -41,13 +41,13 @@ export default {
           refresh_token: refreshToken,
           redirect_uri: config.secrets.discordRedirectUrl,
         }),
-      }
+      },
     );
 
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(
-        `Failed to refresh token: ${response.statusText} - ${errorText}`
+        `Failed to refresh token: ${response.statusText} - ${errorText}`,
       );
     }
 

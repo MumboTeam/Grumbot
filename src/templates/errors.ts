@@ -1,4 +1,8 @@
-import { EmbedBuilder, MessageFlags, InteractionReplyOptions } from "discord.js";
+import {
+  EmbedBuilder,
+  MessageFlags,
+  InteractionReplyOptions,
+} from "discord.js";
 import config from "../config.js";
 
 export const INVALID_DURRATION = (): InteractionReplyOptions => {
@@ -40,7 +44,10 @@ export const BOT_MODERATE = (action: string): InteractionReplyOptions => {
   };
 };
 
-export const ROLE_ISSUE = (action: string, user: string): InteractionReplyOptions => {
+export const ROLE_ISSUE = (
+  action: string,
+  user: string,
+): InteractionReplyOptions => {
   return {
     embeds: [
       new EmbedBuilder()
@@ -53,7 +60,10 @@ export const ROLE_ISSUE = (action: string, user: string): InteractionReplyOption
   };
 };
 
-export const BOT_ROLE_ISSUE = (action: string, user: string): InteractionReplyOptions => {
+export const BOT_ROLE_ISSUE = (
+  action: string,
+  user: string,
+): InteractionReplyOptions => {
   return {
     embeds: [
       new EmbedBuilder()
@@ -66,7 +76,9 @@ export const BOT_ROLE_ISSUE = (action: string, user: string): InteractionReplyOp
   };
 };
 
-export const INSUFFICIENT_PERMISSIONS = (action: string): InteractionReplyOptions => {
+export const INSUFFICIENT_PERMISSIONS = (
+  action: string,
+): InteractionReplyOptions => {
   return {
     embeds: [
       new EmbedBuilder()

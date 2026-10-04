@@ -78,9 +78,6 @@ for (const player of players) {
 }
 
 fs.writeFileSync(
-  path.join(
-    "./web/public/mcstats/",
-    path.basename(worldPath) + ".json",
-  ),
+  path.join("./web/public/mcstats/", path.basename(worldPath) + ".json"),
   JSON.stringify(statistics),
 );

@@ -9,7 +9,7 @@ function getKey() {
   const key = config.secrets.encryptionKey;
   if (!key || key.length !== 32) {
     throw new Error(
-      "Encryption key must be exactly 32 characters long. Please check config/secrets.toml"
+      "Encryption key must be exactly 32 characters long. Please check config/secrets.toml",
     );
   }
   return Buffer.from(key);

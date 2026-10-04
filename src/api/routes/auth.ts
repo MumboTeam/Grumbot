@@ -24,7 +24,7 @@ router.get("/", async (req, res) => {
   });
 
   res.redirect(
-    `${config.secrets.discordApiUrl}/oauth2/authorize?response_type=code&client_id=${config.secrets.clientId}&scope=identify%20guilds&redirect_uri=${config.secrets.discordRedirectUrl}&prompt=none&state=${state}`
+    `${config.secrets.discordApiUrl}/oauth2/authorize?response_type=code&client_id=${config.secrets.clientId}&scope=identify%20guilds&redirect_uri=${config.secrets.discordRedirectUrl}&prompt=none&state=${state}`,
   );
 });
 
@@ -49,7 +49,7 @@ router.get("/callback", async (req, res) => {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
             Authorization: `Basic ${Buffer.from(
-              `${config.secrets.clientId}:${config.secrets.client_secret}`
+              `${config.secrets.clientId}:${config.secrets.client_secret}`,
             ).toString("base64")}`,
           },
           body: new URLSearchParams({
@@ -57,7 +57,7 @@ router.get("/callback", async (req, res) => {
             code: req.query.code,
             redirect_uri: config.secrets.discordRedirectUrl,
           }),
-        }
+        },
       );
 
       const tokens = await tokenResponse.json();
@@ -94,7 +94,7 @@ router.get("/callback", async (req, res) => {
         // Keep the newest 4, so we can add the 5th
         const sessionsToDelete = activeSessions.slice(
           0,
-          activeSessions.length - 4
+          activeSessions.length - 4,
         );
         await db.Session.destroy({
           where: {
