@@ -2,6 +2,11 @@ import { Events, Interaction } from "discord.js";
 import { GENERIC_ISSUE } from "../templates/errors.js";
 import { logger } from "../utils/logger.js";
 import spooncraftSettings from "../utils/spooncraftSettings.js";
+import {
+  handleRoleSelection,
+  PREMIUM_ROLE_SELECTION_CUSTOM_ID,
+  ROLE_SELECTION_CUSTOM_ID,
+} from "../services/roleSelection.js";
 
 export default {
   name: Events.InteractionCreate,
@@ -41,6 +46,15 @@ export default {
     if (interaction.isButton()) {
       if (interaction.customId === "SpooncraftSettings") {
         await spooncraftSettings(interaction);
+      }
+    }
+
+    if (interaction.isStringSelectMenu()) {
+      if (
+        interaction.customId === ROLE_SELECTION_CUSTOM_ID ||
+        interaction.customId === PREMIUM_ROLE_SELECTION_CUSTOM_ID
+      ) {
+        await handleRoleSelection(interaction);
       }
     }
   },

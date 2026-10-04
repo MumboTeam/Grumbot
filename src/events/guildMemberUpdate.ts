@@ -9,6 +9,7 @@ import config from "../config.js";
 import db from "../models/index.js";
 import { logger } from "../utils/logger.js";
 import { executeModerationAction } from "../services/commands/moderationService.js";
+import { removePremiumRoles } from "../services/roleSelection.js";
 
 const { Member } = db;
 
@@ -82,6 +83,13 @@ export default {
         )}`,
       );
       tasks.push(sendLog(log));
+    }
+
+    // Remove premium roles from members who no longer have a premium requirement role
+    if (removedRoles.size > 0 || addedRoles.size > 0) {
+      removePremiumRoles(newMember).catch((error) =>
+        logger.error("Failed to remove premium roles:", error),
+      );
     }
 
     // Nickname update

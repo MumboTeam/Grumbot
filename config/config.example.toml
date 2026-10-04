@@ -95,6 +95,34 @@ eventsMutedRoleId = "ROLE_ID_FOR_EVENTS_MUTED"
 
 
 ## #############################################
+## Role Selection Configuration
+## Dropdown menus that let members pick a role
+## from a list. Selecting a new role removes
+## any previously selected one.
+## #############################################
+
+[role_selection]
+
+# Roles that grant access to the premium role list
+# (e.g. Server Boosters, Event Winners, level 100 members)
+premium_requirement_roles = [
+  "ROLE_ID_FOR_BOOSTER",
+  "ROLE_ID_FOR_EVENT_WINNER",
+  "ROLE_ID_FOR_LEVEL_100",
+]
+
+# Roles available to everyone
+[[role_selection.roles]]
+id = "ROLE_ID_FOR_ROLE"
+emoji = "🎨"
+
+# Roles only available to members with a premium requirement role
+[[role_selection.premium_roles]]
+id = "ROLE_ID_FOR_PREMIUM_ROLE"
+emoji = "🌈"
+
+
+## #############################################
 ## Visual Design
 ## Colors used for embeds and status messages.
 ## Stored as hex strings.

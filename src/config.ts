@@ -57,6 +57,11 @@ interface AppConfig {
     events: string;
     devIds: string[];
   };
+  role_selection: {
+    premium_requirement_roles: string[];
+    roles: { id: string; emoji: string }[];
+    premium_roles: { id: string; emoji: string }[];
+  };
 }
 
 interface Secrets {
