@@ -23,6 +23,13 @@ import background15 from "../../public/assets/backgrounds/home/background15.jpg"
 import background16 from "../../public/assets/backgrounds/home/background16.jpg";
 import background17 from "../../public/assets/backgrounds/home/background17.jpg";
 import background18 from "../../public/assets/backgrounds/home/background18.jpg";
+import background19 from "../../public/assets/backgrounds/home/background19.jpg";
+import background20 from "../../public/assets/backgrounds/home/background20.jpg";
+import background21 from "../../public/assets/backgrounds/home/background21.jpg";
+import background22 from "../../public/assets/backgrounds/home/background22.jpg";
+import background23 from "../../public/assets/backgrounds/home/background23.jpg";
+import background24 from "../../public/assets/backgrounds/home/background24.jpg";
+import background25 from "../../public/assets/backgrounds/home/background25.jpg";
 
 function toHash(string: string): number {
   return string.split("").reduce((hash, char) => {
@@ -117,32 +124,73 @@ export default function Background() {
       path: background18,
       caption: "The City of Endion, Spooncraft Season 3",
     },
+    {
+      path: background19,
+      caption: "Museum, Spooncraft Season 5",
+    },
+    {
+      path: background20,
+      caption: "Leftherian Archipelago, Spooncraft Season 5",
+    },
+    {
+      path: background21,
+      caption: "Accleade Town & Cyris Isle, Spooncraft Season 5",
+    },
+    {
+      path: background22,
+      caption: "Astral Basin, Spooncraft Season 5",
+    },
+    {
+      path: background23,
+      caption: "SANCABANA, Spooncraft Season 5",
+    },
+    {
+      path: background24,
+      caption: "Windmill House, Spooncraft Season 5",
+    },
+    {
+      path: background25,
+      caption: "A cozy humble house, Spooncraft Season 5",
+    },
   ];
 
   const [background] = useState(() => {
     return backgrounds[Math.floor(Math.random() * backgrounds.length)];
   });
 
-  const [homeBackgroundIndex, setHomeBackgroundIndex] = useState(() => {
-    return Math.floor(Math.random() * homeBackgrounds.length);
-  });
-  const [nextHomeBackgroundIndex, setNextHomeBackgroundIndex] = useState(() => {
-    return Math.floor(Math.random() * homeBackgrounds.length);
-  });
+  const [layers, setLayers] = useState(() => [
+    Math.floor(Math.random() * homeBackgrounds.length),
+    Math.floor(Math.random() * homeBackgrounds.length),
+  ]);
+
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setHomeBackgroundIndex(nextHomeBackgroundIndex);
-      setNextHomeBackgroundIndex(
-        Math.floor(Math.random() * homeBackgrounds.length),
-      );
-    }, 10000);
+      const inactive = 1 - active;
+
+      let next = Math.floor(Math.random() * homeBackgrounds.length);
+
+      setLayers((layers) => {
+        while (next === layers[active]) {
+          next = Math.floor(Math.random() * homeBackgrounds.length);
+        }
+
+        const nextLayers = [...layers];
+        nextLayers[inactive] = next;
+        return nextLayers;
+      });
+
+      requestAnimationFrame(() => {
+        setActive(inactive);
+      });
+    }, 2000);
 
     return () => clearInterval(interval);
   });
 
   return (
-    <div className="fixed -z-50 size-full">
+    <div className="fixed inset-0 -z-50">
       <div
         style={{
           backgroundImage: `url('${background}')`,
@@ -150,43 +198,32 @@ export default function Background() {
           backgroundRepeat: "repeat",
           filter: `hue-rotate(var(--custom-bg-hue, ${calculateHue(currentRoute)}deg)) brightness(${currentRoute === "/" ? "0" : "1"})`,
         }}
-        className="fixed size-full transition-all duration-500"
+        className="fixed inset-0 transition-all duration-500"
       ></div>
-      <AnimatePresence mode="popLayout">
-        {currentRoute === "/" && (
-          <>
-            <motion.div
-              key={homeBackgroundIndex}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed flex size-full flex-col items-center justify-end"
-            >
-              <Image
-                src={homeBackgrounds[homeBackgroundIndex].path}
-                alt=""
-                fill
-                sizes="100vw"
-                className="fixed object-cover brightness-50"
-              />
-              <div className="fixed size-full bg-white opacity-20 dark:hidden"></div>
-              <div className="z-0 p-5 text-center font-sans text-lg font-medium text-white opacity-80 text-shadow-md/70 md:ml-56">
-                {homeBackgrounds[homeBackgroundIndex].caption}
-              </div>
-            </motion.div>
-
-            {/* preload next background so transition is smooth */}
+      <div className="fixed inset-0">
+        {[0, 1].map((slot) => (
+          <div
+            key={slot}
+            className={`absolute inset-0 flex flex-col items-center justify-end transition-opacity duration-500 ease-in-out ${
+              active === slot && currentRoute === "/"
+                ? "opacity-100"
+                : "opacity-0"
+            }`}
+          >
             <Image
-              src={homeBackgrounds[nextHomeBackgroundIndex].path}
+              src={homeBackgrounds[layers[slot]].path}
               alt=""
               fill
               sizes="100vw"
-              className="fixed hidden object-cover"
-              priority
+              className="object-cover brightness-50"
             />
-          </>
-        )}
-      </AnimatePresence>
+            <div className="fixed size-full bg-white opacity-20 dark:hidden"></div>
+            <div className="z-0 p-5 text-center font-sans text-lg font-medium text-white opacity-80 text-shadow-md/70 md:ml-56">
+              {homeBackgrounds[layers[slot]].caption}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

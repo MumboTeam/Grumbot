@@ -164,7 +164,7 @@ export default function Navigation() {
             initial={{ opacity: 0, translateX: -224 }}
             animate={{ opacity: 1, translateX: 0 }}
             exit={{ opacity: 0, translateX: -224 }}
-            className="-ml-8 flex h-full w-64 flex-col overflow-y-auto rounded-r-2xl bg-background p-2 pl-10 text-foreground shadow-xl/30 backdrop-blur-2xl"
+            className="-ml-8 flex h-full w-64 flex-col overflow-y-auto rounded-r-2xl bg-background p-2 pl-10 text-foreground shadow-xl/30"
           >
             <Link
               href="/"

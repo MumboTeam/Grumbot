@@ -58,6 +58,10 @@
   --font-sans: var(--font-league-spartan);
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }

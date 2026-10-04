@@ -80,8 +80,5 @@ export function decimalColorToHue(colorInt: number) {
   const absoluteHue = h * 360;
 
   // The base background images have a hue of ~110
-  let rotationNeeded = absoluteHue - 110;
-  if (rotationNeeded < 0) rotationNeeded += 360;
-
-  return rotationNeeded;
+  return absoluteHue - 110;
 }
