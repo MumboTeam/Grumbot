@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import type { TooltipContentProps, TooltipValueType } from "recharts";
 import type { MemberInfo } from "../../../src/api/routes/members";
 
 type Props = {
@@ -37,12 +38,25 @@ function formatXp(n: number) {
   return String(n);
 }
 
-function CustomTooltip({ active, payload, label, hoveredLine }: any) {
+type CustomTooltipProps = Partial<
+  TooltipContentProps<TooltipValueType, string>
+> & {
+  hoveredLine: string | null;
+};
+
+function CustomTooltip({
+  active,
+  payload,
+  label,
+  hoveredLine,
+}: CustomTooltipProps) {
   if (!active || !payload?.length || !hoveredLine) return null;
 
   // Just grab the hovered line's payload entry
-  const target = payload.find((entry: any) => entry.name === hoveredLine);
+  const target = payload.find((entry) => entry.name === hoveredLine);
   if (!target) return null;
+
+  const value = typeof target.value === "number" ? target.value : 0;
 
   return (
     <div className="pointer-events-none rounded-xl border border-foreground/10 bg-background px-4 py-3 text-sm text-foreground shadow-xl">
@@ -53,9 +67,7 @@ function CustomTooltip({ active, payload, label, hoveredLine }: any) {
           style={{ backgroundColor: target.color }}
         />
         <span className="font-medium">{target.name}</span>
-        <span className="ml-auto pl-4 opacity-70">
-          {formatXp(target.value)} XP
-        </span>
+        <span className="ml-auto pl-4 opacity-70">{formatXp(value)} XP</span>
       </div>
     </div>
   );

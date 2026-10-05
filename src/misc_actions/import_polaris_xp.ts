@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { Client, GatewayIntentBits, Collection, GuildMember } from "discord.js";
 import pLimit from "p-limit";
 import db from "../models/index.js";
+import type { MemberAttributes } from "../models/member.js";
 import config from "../config.js";
 import path from "node:path";
 
@@ -22,14 +23,14 @@ async function run(): Promise<void> {
     await client.login(config.secrets.token);
 
     // Load and Sort Data
-    const rawData = JSON.parse(
+    const rawData: { users: Record<string, { xp: number }> } = JSON.parse(
       fs.readFileSync(
         path.join(process.cwd(), "import data/polarius data.json"),
         "utf-8",
       ),
     );
     const sortedEntries: ImportEntry[] = Object.entries(rawData.users)
-      .map(([id, data]: [string, any]) => ({ id, xp: data.xp }))
+      .map(([id, data]) => ({ id, xp: data.xp }))
       .sort((a, b) => b.xp - a.xp);
 
     const allUserIds = sortedEntries.map((e) => e.id);
@@ -73,7 +74,7 @@ async function run(): Promise<void> {
     console.log(`Gateway lookup complete. Found ${membersFound.size} members.`);
 
     // Okay, now we have a huge memory buffer... let's do something with it
-    const upsertBuffer: any[] = [];
+    const upsertBuffer: MemberAttributes[] = [];
     const restLimit = pLimit(10);
     const fallbackPromises: Promise<void>[] = [];
     let completedRest = 0;
@@ -106,7 +107,7 @@ async function run(): Promise<void> {
                 xp: entry.xp,
                 inServer: false,
               });
-            } catch (e) {
+            } catch {
               console.warn(`Could not find user ${entry.id} via REST.`);
             } finally {
               completedRest++;

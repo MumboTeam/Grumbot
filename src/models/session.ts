@@ -49,7 +49,11 @@ export default (sequelize: Sequelize) => {
     },
   });
 
-  (Session as any).associate = (models: DbInterface) => {
+  (
+    Session as typeof Session & {
+      associate: (models: DbInterface) => void;
+    }
+  ).associate = (models) => {
     Session.belongsTo(models.Member, {
       foreignKey: "memberId",
       targetKey: "id",

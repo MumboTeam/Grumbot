@@ -30,6 +30,11 @@ export interface MinecraftAccount {
   mcId: string | null;
 }
 
+type MemberPrototype = MemberInstance & {
+  isLinked: () => boolean;
+  getPrimaryMinecraftAccount: () => MinecraftAccount;
+};
+
 type MemberCreationAttributes = Optional<
   MemberAttributes,
   | "xp"
@@ -85,7 +90,11 @@ export default (sequelize: Sequelize) => {
     },
   );
 
-  (Member as any).associate = (models: DbInterface) => {
+  (
+    Member as typeof Member & {
+      associate: (models: DbInterface) => void;
+    }
+  ).associate = (models) => {
     Member.hasMany(models.Case, {
       foreignKey: "memberId",
       as: "cases",
@@ -171,11 +180,13 @@ export default (sequelize: Sequelize) => {
     });
   };
 
-  (Member as any).prototype.isLinked = function (this: MemberInstance) {
+  (Member.prototype as MemberPrototype).isLinked = function (
+    this: MemberInstance,
+  ) {
     return !!(this.javaId || this.bedrockId);
   };
 
-  (Member as any).prototype.getPrimaryMinecraftAccount = function (
+  (Member.prototype as MemberPrototype).getPrimaryMinecraftAccount = function (
     this: MemberInstance,
   ) {
     let accountType: string | null = null;

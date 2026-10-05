@@ -35,7 +35,11 @@ export default (sequelize: Sequelize) => {
     },
   });
 
-  (ApiKey as any).associate = (models: DbInterface) => {
+  (
+    ApiKey as typeof ApiKey & {
+      associate: (models: DbInterface) => void;
+    }
+  ).associate = (models) => {
     ApiKey.belongsTo(models.Member, {
       foreignKey: "memberId",
       targetKey: "id",

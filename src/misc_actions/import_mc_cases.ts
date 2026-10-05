@@ -8,17 +8,13 @@ import { Op } from "sequelize";
 const { sequelize, Case, Member } = db;
 
 // Input Interfaces
-interface McUser {
-  text: string;
-}
-
 interface McCase {
   type: string;
   time: number;
   duration: number;
   playerUUID: string;
   adminUUID: string;
-  adminDisplayName?: any;
+  adminDisplayName?: string | MinecraftTextComponent;
   reason: string;
   playerName: string;
 }
@@ -56,7 +52,9 @@ async function resolveMember(uuid: string): Promise<string | null> {
       memberCache.set(uuid, member.id);
       return member.id;
     }
-  } catch (e) {}
+  } catch {
+    /* ignore */
+  }
 
   memberCache.set(uuid, null);
   return null;
@@ -83,7 +81,10 @@ function mapAction(
   }
 }
 
-function getSource(displayName: any, uuid: string): string {
+function getSource(
+  displayName: string | MinecraftTextComponent | undefined,
+  uuid: string,
+): string {
   if (
     !uuid ||
     uuid === "00000000-0000-0000-0000-000000000000" ||
@@ -100,7 +101,8 @@ function getSource(displayName: any, uuid: string): string {
   }
   if (displayName && Array.isArray(displayName.extra)) {
     for (let i = displayName.extra.length - 1; i >= 0; i--) {
-      if (displayName.extra[i].insertion) return displayName.extra[i].insertion;
+      const extra = displayName.extra[i];
+      if (extra.insertion) return extra.insertion;
     }
   }
   return uuid;
@@ -135,7 +137,14 @@ async function run() {
     let addedCount = 0;
     let skippedDuplicateCount = 0;
     let skippedNoMemberCount = 0;
-    const unlinkedBans: any[] = [];
+    const unlinkedBans: {
+      uuid: string;
+      name: string;
+      created: string;
+      source: string;
+      expires: string;
+      reason: string;
+    }[] = [];
 
     for (const item of cases) {
       const memberId = await resolveMember(item.playerUUID);

@@ -42,7 +42,11 @@ export default (sequelize: Sequelize) => {
     },
   });
 
-  (ShortUrl as any).associate = (models: DbInterface) => {
+  (
+    ShortUrl as typeof ShortUrl & {
+      associate: (models: DbInterface) => void;
+    }
+  ).associate = (models) => {
     ShortUrl.belongsTo(models.Member, {
       foreignKey: "creatorId",
       as: "creator",

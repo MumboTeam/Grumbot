@@ -34,5 +34,6 @@ declare global {
     strikethrough?: boolean;
     obfuscated?: boolean;
     extra?: MinecraftTextComponent[];
+    insertion?: string;
   }
 }

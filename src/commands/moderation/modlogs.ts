@@ -225,7 +225,9 @@ export default {
           });
 
           collector.resetTimer();
-        } catch (ignore) {}
+        } catch {
+          /* ignore */
+        }
       });
     } catch (error) {
       logger.error("Error in modlogs command:", error);

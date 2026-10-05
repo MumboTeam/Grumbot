@@ -21,7 +21,7 @@ export function useTimeframe() {
   const [activeMode, setActiveMode] = useState<ActiveMode>("1W");
   const today = toDateInputValue(new Date());
   const oneWeekAgo = toDateInputValue(
-    new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+    new Date(new Date().getTime() - 7 * 24 * 60 * 60 * 1000),
   );
   const [customStart, setCustomStart] = useState(oneWeekAgo);
   const [customEnd, setCustomEnd] = useState(today);
@@ -37,7 +37,7 @@ export function useTimeframe() {
         new Date(
           Math.min(
             new Date(customEnd + "T00:00:00").getTime() + 24 * 60 * 60 * 1000,
-            Date.now(),
+            new Date().getTime(),
           ),
         ).toISOString(),
       );

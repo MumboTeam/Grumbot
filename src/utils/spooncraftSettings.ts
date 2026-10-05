@@ -115,12 +115,16 @@ export default async function spooncraftSettings(
         await interaction.update(getPayload());
       }
       collector.resetTimer();
-    } catch (ignore) {}
+    } catch {
+      /* ignore */
+    }
   });
 
   collector.on("end", async () => {
     try {
       await interaction.editReply(getPayload(true));
-    } catch (ignore) {}
+    } catch {
+      /* ignore */
+    }
   });
 }

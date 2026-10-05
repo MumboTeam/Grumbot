@@ -186,7 +186,9 @@ export default {
         });
 
         collector.resetTimer();
-      } catch (ignore) {}
+      } catch {
+        /* ignore */
+      }
     });
 
     collector.on("end", async () => {
@@ -196,7 +198,9 @@ export default {
         await response.edit({
           components: [actionRow],
         });
-      } catch (ignore) {}
+      } catch {
+        /* ignore */
+      }
     });
   },
 };

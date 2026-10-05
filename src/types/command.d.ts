@@ -4,6 +4,7 @@ import {
   SlashCommandSubcommandsOnlyBuilder,
   ContextMenuCommandBuilder,
   ChatInputCommandInteraction,
+  ContextMenuCommandInteraction,
   AutocompleteInteraction,
 } from "discord.js";
 
@@ -13,6 +14,8 @@ export interface Command {
     | SlashCommandOptionsOnlyBuilder
     | SlashCommandSubcommandsOnlyBuilder
     | ContextMenuCommandBuilder;
-  execute(interaction: any): Promise<void>;
+  execute(
+    interaction: ChatInputCommandInteraction | ContextMenuCommandInteraction,
+  ): Promise<void>;
   autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>;
 }

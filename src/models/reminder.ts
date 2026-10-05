@@ -73,7 +73,11 @@ export default (sequelize: Sequelize) => {
     },
   );
 
-  (Reminder as any).associate = (models: DbInterface) => {
+  (
+    Reminder as typeof Reminder & {
+      associate: (models: DbInterface) => void;
+    }
+  ).associate = (models) => {
     Reminder.belongsTo(models.Member, {
       foreignKey: "memberId",
       as: "member",

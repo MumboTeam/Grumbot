@@ -11,7 +11,7 @@ import { initBanScheduler } from "../services/banScheduler.js";
 import { initStatsScheduler } from "../services/statsScheduler.js";
 import { logger } from "../utils/logger.js";
 
-const { sequelize, floodgateSequelize, Subscription, Member } = db;
+const { sequelize, floodgateSequelize, Member } = db;
 
 async function runBackgroundSync(guild: Guild) {
   logger.info("Starting background member sync...");

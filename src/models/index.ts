@@ -1,4 +1,4 @@
-import { Sequelize, ModelStatic } from "sequelize";
+import { Sequelize, Model, ModelStatic } from "sequelize";
 import sequelize from "../db.js";
 import floodgateSequelize from "../floodgateDb.js";
 import ApiKeyDef, { ApiKeyInstance } from "./apiKey.js";
@@ -38,7 +38,7 @@ export interface DbInterface {
   ShortUrl: ModelStatic<ShortUrlInstance>;
 }
 
-const db = {} as DbInterface;
+const db = {} as DbInterface & Record<string, ModelStatic<Model>>;
 
 const models = [
   ApiKeyDef,
@@ -58,16 +58,19 @@ const models = [
 
 models.forEach((modelDef) => {
   const model = modelDef(sequelize);
-  (db as any)[model.name] = model;
+  db[model.name] = model;
 });
 
 // Initialize LinkedPlayer with Floodgate DB
 const linkedPlayerModel = LinkedPlayerDef(floodgateSequelize);
-(db as any)[linkedPlayerModel.name] = linkedPlayerModel;
+db[linkedPlayerModel.name] = linkedPlayerModel;
 
 Object.keys(db).forEach((modelName) => {
-  if ((db as any)[modelName].associate) {
-    (db as any)[modelName].associate(db);
+  const model = db[modelName] as ModelStatic<Model> & {
+    associate?: (models: DbInterface) => void;
+  };
+  if (model.associate) {
+    model.associate(db);
   }
 });
 

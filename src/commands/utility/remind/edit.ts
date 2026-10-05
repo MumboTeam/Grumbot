@@ -11,6 +11,8 @@ import {
   ChannelSelectMenuBuilder,
   MessageFlags,
   DiscordAPIError,
+  APISelectMenuDefaultValue,
+  SelectMenuDefaultValueType,
 } from "discord.js";
 import db from "../../../models/index.js";
 import { CUSTOM_ISSUE } from "../../../templates/errors.js";
@@ -91,19 +93,32 @@ export default {
       .setRequired(false);
 
     if (reminder.targetUsers || reminder.targetRoles) {
-      const defaultValues: any[] = [];
+      const defaultValues: Array<
+        | APISelectMenuDefaultValue<SelectMenuDefaultValueType.Role>
+        | APISelectMenuDefaultValue<SelectMenuDefaultValueType.User>
+      > = [];
       if (reminder.targetUsers) {
         defaultValues.push(
-          ...reminder.targetUsers
-            .split(",")
-            .map((id: string) => ({ id, type: "user" })),
+          ...reminder.targetUsers.split(",").map(
+            (
+              id: string,
+            ): APISelectMenuDefaultValue<SelectMenuDefaultValueType.User> => ({
+              id,
+              type: SelectMenuDefaultValueType.User,
+            }),
+          ),
         );
       }
       if (reminder.targetRoles) {
         defaultValues.push(
-          ...reminder.targetRoles
-            .split(",")
-            .map((id: string) => ({ id, type: "role" })),
+          ...reminder.targetRoles.split(",").map(
+            (
+              id: string,
+            ): APISelectMenuDefaultValue<SelectMenuDefaultValueType.Role> => ({
+              id,
+              type: SelectMenuDefaultValueType.Role,
+            }),
+          ),
         );
       }
       targetSelect.addDefaultValues(...defaultValues);

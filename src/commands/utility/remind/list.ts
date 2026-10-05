@@ -173,7 +173,9 @@ export default {
             embeds: [newEmbed],
             components: [actionRow],
           });
-        } catch (ignore) {}
+        } catch {
+          /* ignore */
+        }
       });
     } catch (error) {
       logger.error("Error in remind list command:", error);

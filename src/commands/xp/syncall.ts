@@ -1,7 +1,6 @@
 import {
   SlashCommandBuilder,
   InteractionContextType,
-  MessageFlags,
   EmbedBuilder,
   ChatInputCommandInteraction,
   PermissionFlagsBits,
@@ -37,8 +36,8 @@ export default {
       raw: true,
     });
 
-    const dbMembersMap = new Map();
-    for (const m of dbMembers as any[]) {
+    const dbMembersMap = new Map<string, number | undefined>();
+    for (const m of dbMembers) {
       dbMembersMap.set(m.id, m.xp);
     }
 
@@ -84,10 +83,10 @@ export default {
           if (rolesToRemove.length > 0) {
             await member.roles.remove(rolesToRemove);
           }
-        } catch (e: any) {
+        } catch (e) {
           logger.error(
             `[/syncall] Failed to modify roles for ${member.user.username}: `,
-            { error: e.message || e },
+            { error: e instanceof Error ? e.message : e },
           );
         }
       }

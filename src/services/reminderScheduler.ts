@@ -106,7 +106,7 @@ async function handleReminder(client: Client, reminderId: number) {
   if (reminder.repeat_type === "none") {
     await reminder.destroy();
   } else {
-    let nextTime = new Date(reminder.timestamp);
+    const nextTime = new Date(reminder.timestamp);
 
     while (nextTime <= new Date()) {
       switch (reminder.repeat_type) {

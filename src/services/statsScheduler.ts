@@ -1,5 +1,5 @@
 import { Client } from "discord.js";
-import { Op, Model, ModelStatic } from "sequelize";
+import { Op } from "sequelize";
 import db from "../models/index.js";
 import config from "../config.js";
 import { logger } from "../utils/logger.js";
@@ -7,7 +7,7 @@ import { cleanupBuildShareImages } from "./buildShareCleanup.js";
 
 // I freaking hate this file, and appologize to me in the future
 
-const { MembershipSnapshot, XpSnapshot, MessageStats, Member } = db;
+const { MembershipSnapshot, XpSnapshot, Member } = db;
 
 // Retention thresholds
 const HOUR = 60 * 60 * 1000;

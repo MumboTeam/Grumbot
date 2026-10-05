@@ -33,7 +33,7 @@ async function fetchJavaUsername(uuid: string): Promise<string | null> {
     const data = (await response.json()) as { name: string };
     usernameCache.set(uuid, data.name);
     return data.name;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -49,7 +49,7 @@ async function fetchBedrockUsername(xuid: string): Promise<string | null> {
     const data = (await response.json()) as { gamertag: string };
     usernameCache.set(xuid, data.gamertag);
     return data.gamertag;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -170,7 +170,7 @@ async function run(): Promise<void> {
                 spooncraftNotifications: player.Notifications,
                 spooncraftEvents: player.EventNotifications,
               });
-            } catch (e) {
+            } catch {
               console.warn(`Could not find user ${player.UserID} via REST.`);
             } finally {
               completedRest++;

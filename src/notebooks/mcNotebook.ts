@@ -27,7 +27,6 @@ function getBase(content: string) {
   index = remaining.indexOf(" - ");
   if (index !== -1) {
     const maybeLength = remaining.slice(0, index);
-    const rest = remaining.slice(index + 3);
     // Detect if that 2nd part looks like a duration (1 hour, 3 days, etc.)
     if (
       /^\s*\d+\s*(day|days|hour|hours|minute|minutes|second|seconds)\s*$/i.test(

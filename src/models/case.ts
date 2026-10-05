@@ -65,7 +65,11 @@ export default (sequelize: Sequelize) => {
     },
   );
 
-  (Case as any).associate = (models: DbInterface) => {
+  (
+    Case as typeof Case & {
+      associate: (models: DbInterface) => void;
+    }
+  ).associate = (models) => {
     Case.belongsTo(models.Member, {
       foreignKey: "memberId",
       as: "member",

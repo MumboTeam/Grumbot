@@ -18,7 +18,7 @@ async function fetchJavaUsername(uuid: string): Promise<string | null> {
       return data.name;
     }
     return null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -38,7 +38,7 @@ async function fetchBedrockUsername(xuid: string): Promise<string | null> {
       return data.gamertag;
     }
     return null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }

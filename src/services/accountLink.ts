@@ -10,7 +10,7 @@ import { CUSTOM_ISSUE } from "../templates/errors.js";
 import config from "../config.js";
 import * as xp from "../xp/index.js";
 import { McCodeInstance } from "../models/mcCode.js";
-import { MemberInstance } from "../models/member.js";
+import { MemberInstance, MemberAttributes } from "../models/member.js";
 import { grantSpooncraftRole } from "./joinSpooncraft.js";
 import { logger } from "../utils/logger.js";
 
@@ -113,7 +113,10 @@ function hasExistingLink(
   );
 }
 
-async function executeLink(member: MemberInstance, updates: any) {
+async function executeLink(
+  member: MemberInstance,
+  updates: Partial<MemberAttributes>,
+) {
   await member.update(updates);
 }
 
@@ -167,7 +170,9 @@ async function requestOverwriteConfirmation(
           components: [],
         });
       }
-    } catch (ignore) {}
+    } catch {
+      /* ignore */
+    }
   });
 }
 
