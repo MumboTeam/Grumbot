@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import useUser from "@/app/hooks/useUser";
 import type { MemberInfo } from "../../../../src/api/routes/members";
@@ -9,6 +10,29 @@ import { roleStyle } from "./utils";
 export default function MemberHeader({ member }: { member: MemberInfo }) {
   const { user, mutate } = useUser();
   const isCurrentUser = user?.id === member.id;
+
+  const roleElements = useMemo(() => {
+    if (!member.roles || member.roles.length === 0) return null;
+    return member.roles.map((role) => (
+      <div
+        key={role.id}
+        className="flex items-center gap-2 rounded-full bg-foreground/10 px-3 py-1 text-sm font-medium"
+      >
+        <div
+          className="size-3 rounded-full"
+          style={roleStyle(role.colors)}
+        ></div>
+        {role.icon && (
+          <img
+            src={role.icon}
+            alt={role.name}
+            className="size-4 object-contain"
+          />
+        )}
+        <span>{role.name}</span>
+      </div>
+    ));
+  }, [member.roles]);
 
   return (
     <div className="w-full rounded-3xl bg-background text-foreground shadow-xl/30">
@@ -42,27 +66,9 @@ export default function MemberHeader({ member }: { member: MemberInfo }) {
           )}
         </div>
 
-        {member.roles && member.roles.length > 0 && (
+        {roleElements && (
           <div className="flex flex-wrap gap-2">
-            {member.roles.map((role) => (
-              <div
-                key={role.id}
-                className="flex items-center gap-2 rounded-full bg-foreground/10 px-3 py-1 text-sm font-medium"
-              >
-                <div
-                  className="size-3 rounded-full"
-                  style={roleStyle(role.colors)}
-                ></div>
-                {role.icon && (
-                  <img
-                    src={role.icon}
-                    alt={role.name}
-                    className="size-4 object-contain"
-                  />
-                )}
-                <span>{role.name}</span>
-              </div>
-            ))}
+            {roleElements}
           </div>
         )}
       </div>

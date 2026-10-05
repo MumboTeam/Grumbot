@@ -1,7 +1,7 @@
 "use client";
 
 import useSWR from "swr";
-import { use, useEffect } from "react";
+import { use, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import type { MemberInfo } from "../../../../../src/api/routes/members";
 import MemberHeader from "../../../components/member/MemberHeader";
@@ -28,6 +28,12 @@ export default function Member({
   const { data: member } = useSWR<MemberInfo>(
     `/api/members/member?id=${id}`,
     fetcher,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 5000,
+      refreshInterval: 0,
+    },
   );
 
   useEffect(() => {
@@ -53,17 +59,21 @@ export default function Member({
     };
   }, [member]);
 
+  const showModlogs = !!member?.infractions;
+  const allowedContexts = useMemo(
+    () =>
+      Array.from(
+        new Set(member?.infractions?.map((i) => i.context) || []),
+      ).sort(),
+    [member?.infractions]
+  );
+
   if (!member)
     return (
       <div className="flex h-full items-center justify-center p-16 text-foreground/50">
         Loading member data...
       </div>
     );
-
-  const showModlogs = !!member.infractions;
-  const allowedContexts = Array.from(
-    new Set(member.infractions?.map((i) => i.context) || []),
-  ).sort();
 
   return (
     <div className="flex flex-col gap-4 p-4 md:p-16">
@@ -79,7 +89,7 @@ export default function Member({
       <div className="flex w-full flex-col gap-4 md:flex-row">
         <MinecraftAccounts member={member} />
         {showModlogs && allowedContexts && allowedContexts.length > 0 && (
-          <div className="flex-[3]">
+          <div className="flex-3">
             <Modlogs
               infractions={member.infractions!}
               allowedContexts={allowedContexts}

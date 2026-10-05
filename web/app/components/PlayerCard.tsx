@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useMemo } from "react";
 import type { MemberInfo } from "../../../src/api/routes/members";
 import MinecraftHead from "./MinecraftHead";
 
@@ -7,6 +8,11 @@ type Props = {
 };
 
 export default function PlayerCard({ member }: Props) {
+  const bgColor = useMemo(
+    () => member.color + "55" || "transparent",
+    [member.color]
+  );
+
   return (
     <div className="overflow-hidden rounded-2xl bg-background text-foreground shadow-lg">
       <Link
@@ -14,7 +20,7 @@ export default function PlayerCard({ member }: Props) {
         className="transition-opacity hover:opacity-80 active:opacity-50"
       >
         <div
-          style={{ backgroundColor: member.color + "55" || "transparent" }}
+          style={{ backgroundColor: bgColor }}
           className="flex h-full w-full items-center gap-4 p-4"
         >
           <div className="size-12 shrink-0 overflow-hidden">

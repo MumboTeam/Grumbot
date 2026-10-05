@@ -22,7 +22,13 @@ export default function Leaderboard() {
   const { data, isValidating, size, setSize } = useSWRInfinite(
     getKey,
     fetcher,
-    { revalidateFirstPage: false },
+    {
+      revalidateFirstPage: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 5000,
+      refreshInterval: 0,
+    },
   );
 
   const isReachingEnd =

@@ -23,7 +23,6 @@
     "react-intersection-observer": "^10.0.0",
     "react-responsive": "^10.0.1",
     "recharts": "^3.8.1",
-    "skinview3d": "^3.4.2",
     "swr": "^2.3.8"
   },
   "devDependencies": {
