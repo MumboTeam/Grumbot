@@ -164,22 +164,25 @@ export default function Navigation() {
             initial={{ opacity: 0, translateX: -224 }}
             animate={{ opacity: 1, translateX: 0 }}
             exit={{ opacity: 0, translateX: -224 }}
-            className="-ml-8 flex h-full w-64 flex-col overflow-y-auto rounded-r-2xl bg-background p-2 pl-10 text-foreground shadow-xl/30"
+            className="relative z-10 -ml-8 flex h-full w-64 flex-col rounded-r-2xl bg-background py-2 pl-8 text-foreground shadow-xl/30"
           >
-            <Link
-              href="/"
-              className="flex flex-row items-center justify-center gap-3 pt-3"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <img
-                src="/assets/grumbot.png"
-                className="w-8"
-                alt="Grumbot logo"
-              />
-              <h1 className="text-main-200 pt-2 text-3xl font-bold">Grumbot</h1>
-            </Link>
-            <div className="flex grow flex-col justify-between">
-              <div className="flex flex-col gap-2">
+            <div className="shrink-0">
+              <Link
+                href="/"
+                className="flex flex-row items-center justify-center gap-3 py-3"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <img
+                  src="/assets/grumbot.png"
+                  className="w-8"
+                  alt="Grumbot logo"
+                />
+                <h1 className="text-main-200 pt-2 text-3xl font-bold">Grumbot</h1>
+              </Link>
+            </div>
+
+            <div className="flex-1 overflow-y-auto overflow-x-visible nav-scrollbar">
+              <div className="flex flex-col gap-2 -mt-4 px-2">
                 {navItems.map(({ category, items }) => {
                   const content = [
                     <h2
@@ -212,7 +215,10 @@ export default function Navigation() {
                   );
                 })}
               </div>
-              <div className="flex flex-row gap-2">
+            </div>
+
+            <div className="shrink-0">
+              <div className="flex flex-row gap-2 px-2">
                 <Link
                   href="/settings"
                   onClick={() => setSidebarOpen(false)}
@@ -236,23 +242,23 @@ export default function Navigation() {
                   )}
                 </Link>
               </div>
-            </div>
-            <div className="flex w-full items-center justify-center gap-2 pt-2 text-sm">
-              <Link
-                href="/terms"
-                onClick={() => setSidebarOpen(false)}
-                className="opacity-80 hover:underline hover:opacity-70 active:opacity-60"
-              >
-                Terms
-              </Link>
-              •
-              <Link
-                href="/privacy"
-                onClick={() => setSidebarOpen(false)}
-                className="opacity-80 hover:underline hover:opacity-70 active:opacity-60"
-              >
-                Privacy Policy
-              </Link>
+              <div className="flex w-full items-center justify-center gap-2 pt-2 text-sm">
+                <Link
+                  href="/terms"
+                  onClick={() => setSidebarOpen(false)}
+                  className="opacity-80 hover:underline hover:opacity-70 active:opacity-60"
+                >
+                  Terms
+                </Link>
+                •
+                <Link
+                  href="/privacy"
+                  onClick={() => setSidebarOpen(false)}
+                  className="opacity-80 hover:underline hover:opacity-70 active:opacity-60"
+                >
+                  Privacy Policy
+                </Link>
+              </div>
             </div>
           </motion.div>
         </div>

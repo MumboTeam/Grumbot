@@ -105,3 +105,33 @@ body {
 
   @apply p-5;
 }
+
+/* Custom scrollbar for navigation sidebar */
+.nav-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.nav-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nav-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--foreground);
+  border-radius: 3px;
+  opacity: 0.2;
+  transition: opacity 0.2s ease;
+}
+
+.nav-scrollbar:hover::-webkit-scrollbar-thumb {
+  opacity: 0.4;
+}
+
+.nav-scrollbar::-webkit-scrollbar-thumb:hover {
+  opacity: 0.6;
+}
+
+.nav-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent) transparent;
+  scrollbar-gutter: unset;
+}
