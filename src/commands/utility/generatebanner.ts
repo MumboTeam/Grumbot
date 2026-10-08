@@ -6,11 +6,7 @@ import {
   PermissionFlagsBits,
   AttachmentBuilder,
 } from "discord.js";
-import {
-  createCanvas,
-  loadImage,
-  registerFont,
-} from "canvas";
+import { createCanvas, loadImage, registerFont } from "canvas";
 import { validatePermissions } from "../../services/accessControl.js";
 import { logger } from "../../utils/logger.js";
 import path from "path";
@@ -19,10 +15,13 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-registerFont(path.join(__dirname, "../../../assets/fonts/LeagueSpartan-Bold.ttf"), {
-  family: "League Spartan",
-  weight: "bold",
-});
+registerFont(
+  path.join(__dirname, "../../../assets/fonts/LeagueSpartan-Bold.ttf"),
+  {
+    family: "League Spartan",
+    weight: "bold",
+  },
+);
 
 const bannerFiles = [
   "banner0.png",
@@ -51,7 +50,11 @@ export default {
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const result = await validatePermissions(interaction, ["moderator"], "generate a banner");
+    const result = await validatePermissions(
+      interaction,
+      ["events", "spooncraft", "moderator"],
+      "generate a banner",
+    );
     if (!result.ok) {
       return await interaction.followUp(result.reply);
     }
@@ -59,8 +62,12 @@ export default {
     const text = interaction.options.getString("text", true).toUpperCase();
 
     try {
-      const randomBanner = bannerFiles[Math.floor(Math.random() * bannerFiles.length)];
-      const bannerPath = path.join(__dirname, `../../../assets/images/banners/${randomBanner}`);
+      const randomBanner =
+        bannerFiles[Math.floor(Math.random() * bannerFiles.length)];
+      const bannerPath = path.join(
+        __dirname,
+        `../../../assets/images/banners/${randomBanner}`,
+      );
       const backgroundImage = await loadImage(bannerPath);
 
       const width = backgroundImage.width;

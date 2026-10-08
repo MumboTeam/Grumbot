@@ -6,11 +6,7 @@ import {
   PermissionFlagsBits,
   AttachmentBuilder,
 } from "discord.js";
-import {
-  createCanvas,
-  loadImage,
-  registerFont,
-} from "canvas";
+import { createCanvas, loadImage, registerFont } from "canvas";
 import { validatePermissions } from "../../services/accessControl.js";
 import { logger } from "../../utils/logger.js";
 import path from "path";
@@ -19,10 +15,13 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-registerFont(path.join(__dirname, "../../../assets/fonts/AtkinsonHyperlegible-Bold.ttf"), {
-  family: "Atkinson Hyperlegible",
-  weight: "bold",
-});
+registerFont(
+  path.join(__dirname, "../../../assets/fonts/AtkinsonHyperlegible-Bold.ttf"),
+  {
+    family: "Atkinson Hyperlegible",
+    weight: "bold",
+  },
+);
 
 export default {
   deployOptions: { staff: true, main: true },
@@ -48,12 +47,19 @@ export default {
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const result = await validatePermissions(interaction, ["spooncraft"], "generate a Spooncraft banner");
+    const result = await validatePermissions(
+      interaction,
+      ["events", "spooncraft"],
+      "generate a Spooncraft banner",
+    );
     if (!result.ok) {
       return await interaction.followUp(result.reply);
     }
 
-    const backgroundAttachment = interaction.options.getAttachment("background", true);
+    const backgroundAttachment = interaction.options.getAttachment(
+      "background",
+      true,
+    );
     const text = interaction.options.getString("text", true);
 
     if (!backgroundAttachment.contentType?.startsWith("image/")) {
@@ -145,7 +151,10 @@ export default {
       ctx.shadowOffsetY = 0;
 
       // Logo at bottom right
-      const logoPath = path.join(__dirname, "../../../assets/images/spooncraft_full.png");
+      const logoPath = path.join(
+        __dirname,
+        "../../../assets/images/spooncraft_full.png",
+      );
       const logoImage = await loadImage(logoPath);
 
       const logoMaxWidth = width * 0.45;
