@@ -5,34 +5,34 @@
 ## #############################################
 
 # The main Discord server the bot is tied to.
-guildId = "892054451731451924"
+guildId = "MAIN_GUILD_ID"
 
 # The staff Discord server
-staffGuildId = "PLACEHOLDER_STAFF_GUILD_ID"
+staffGuildId = "STAFF_GUILD_ID"
 
 # Channel where the bot sends logs (message tracking, joins, etc.).
-logChannelId = "1420995700182745138"
+logChannelId = "LOG_CHANNEL_ID"
 
 # Channel used for Discord moderation logs.
-notebookChannelId = "1422605598804934656"
+notebookChannelId = "NOTEBOOK_CHANNEL_ID"
 
 # Honeypot Bot Id
-honeypotBotId = "643866552793432086"
+honeypotBotId = "HONEYPOT_BOT_ID"
 
 # Thread for Honeypot logs
-honeypotThreadId = "1553158057423278090"
+honeypotThreadId = "HONEYPOT_THREAD_ID"
 
 # Channel used for Minecraft moderation logs.
-mcNotebookChannelId = "1428075117455478865"
+mcNotebookChannelId = "MC_NOTEBOOK_CHANNEL_ID"
 
 # Channel used for Event moderation logs.
-eventsNotebookChannelId = "1478203590110875722"
+eventsNotebookChannelId = "EVENTS_NOTEBOOK_CHANNEL_ID"
 
 # Rank Check Channel
-rankCheckChannelId = "rankCheckChannelId"
+rankCheckChannelId = "RANK_CHECK_CHANNEL_ID"
 
 # Build Share Channel
-buildShareChannelId = "1517294570600140990"
+buildShareChannelId = "BUILD_SHARE_CHANNEL_ID"
 
 # Emoji to use for Build voting
 buildShareEmoji = "🔥"
@@ -46,10 +46,7 @@ buildShareEmoji = "🔥"
 ## #############################################
 
 ignoredChannels = [
-  "1420995700182745138",  # log channel
-  "1422605598804934656",  # discord notebook
-  "1428075117455478865",  # mc notebook
-  "1478203590110875722",  # events notebook
+  "CHANNEL_ID"
 ]
 
 
@@ -180,7 +177,7 @@ levelUpMessage = "Congrats {user}, you now have {level} spoons in your drawer!"
 videoAnnouncementMessage = "{ping} {channel} just posted a video! Go check it out!\n{link}"
 
 # Role ID to ping when announcing videos.
-videoPingRole = "1447355492971184271"
+videoPingRole = "ROLE_ID_FOR_VIDEO_PING"
 
 # Channel ID to send video alerts to.
-videoAlertChannelId = "1522576855691952128"
+videoAlertChannelId = "VIDEO_ALERT_CHANNEL_ID"
