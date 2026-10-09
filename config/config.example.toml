@@ -10,6 +10,9 @@ guildId = "MAIN_GUILD_ID"
 # The staff Discord server
 staffGuildId = "STAFF_GUILD_ID"
 
+# The channel the report command sends to
+reportChannelId = "REPORT_CHANNEL_ID"
+
 # Channel where the bot sends logs (message tracking, joins, etc.).
 logChannelId = "LOG_CHANNEL_ID"
 

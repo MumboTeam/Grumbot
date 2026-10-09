@@ -6,6 +6,7 @@ import { Dialect } from "sequelize";
 interface AppConfig {
   guildId: string;
   staffGuildId: string;
+  reportChannelId: string;
   logChannelId: string;
   notebookChannelId: string;
   honeypotBotId: string;
