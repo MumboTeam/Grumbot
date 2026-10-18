@@ -184,6 +184,22 @@ async function randomBackground(
   ctx.globalCompositeOperation = "source-over";
 }
 
+function clampColorLumenance(color: number): number {
+  const r = (color >> 16) & 0xff;
+  const g = (color >> 8) & 0xff;
+  const b = color & 0xff;
+
+  const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b; // bt 709
+  if (luma <= 215) return color;
+
+  const scale = 215 / luma;
+  const newR = Math.round(r * scale);
+  const newG = Math.round(g * scale);
+  const newB = Math.round(b * scale);
+
+  return (newR << 16) | (newG << 8) | newB;
+}
+
 export async function createRankCard(member: GuildMember, xp: number) {
   // Setup
   const width = 1000;
@@ -207,7 +223,7 @@ export async function createRankCard(member: GuildMember, xp: number) {
       ? "#E45655"
       : `#${member.displayColor.toString(16).padStart(6, "0")}`;
   let barGradient = null;
-  // Check if they have a gradient role:
+  // gradient role?
   const memberHighestRole = member.roles.highest;
   const roleColors = (
     memberHighestRole as unknown as {
@@ -222,8 +238,8 @@ export async function createRankCard(member: GuildMember, xp: number) {
   if (roleColors?.secondaryColor) {
     barGradient = ctx.createLinearGradient(265, 0, 265 + barWidth * percent, 0);
 
-    const prim = roleColors.primaryColor ?? 0;
-    const sec = roleColors.secondaryColor ?? 0;
+    const prim = clampColorLumenance(roleColors.primaryColor ?? 0);
+    const sec = clampColorLumenance(roleColors.secondaryColor ?? 0);
 
     barGradient.addColorStop(0, `#${prim.toString(16).padStart(6, "0")}`);
 
@@ -380,7 +396,6 @@ export async function createRankCard(member: GuildMember, xp: number) {
     logger.warn("Error loading avatar:", error);
   }
 
-  // --- SAVE TO FILE ---
   const buffer = canvas.toBuffer("image/png");
   return buffer;
 }
