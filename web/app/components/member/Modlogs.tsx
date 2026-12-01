@@ -53,7 +53,7 @@ function InfractionItem({
                 alt=""
               />
             </div>
-            <span className="pt-1 opacity-80">{`@${infraction.moderator.username}`}</span>
+            <span className="label-align opacity-80">{`@${infraction.moderator.username}`}</span>
           </Link>
         )}
       </div>

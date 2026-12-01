@@ -68,10 +68,10 @@ export default function ItemSelector({
                     initial={{ scale: 0.95, opacity: 0, y: 20 }}
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                    className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-background shadow-2xl"
+                    className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-background text-foreground shadow-2xl"
                   >
                     <div className="flex items-center justify-between border-b border-foreground/10 p-4">
-                      <Dialog.Title className="text-xl font-bold">
+                      <Dialog.Title className="label-align text-xl font-bold">
                         {title}
                       </Dialog.Title>
                       <Dialog.Close asChild>
@@ -92,7 +92,7 @@ export default function ItemSelector({
                           placeholder="Search..."
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
-                          className="w-full bg-transparent outline-none placeholder:text-foreground/50"
+                          className="label-align w-full bg-transparent outline-none placeholder:text-foreground/50"
                           autoFocus
                         />
                       </div>
@@ -121,7 +121,7 @@ export default function ItemSelector({
                               <div className="flex h-8 w-8 shrink-0 items-center justify-center">
                                 {item.color ? (
                                   <div
-                                    className="size-3 rounded-full border border-white/10"
+                                    className="size-3 rounded-full border border-foreground/10"
                                     style={{ backgroundColor: item.color }}
                                   />
                                 ) : (
@@ -138,7 +138,7 @@ export default function ItemSelector({
                                 )}
                               </div>
 
-                              <span className="truncate font-medium text-foreground/90">
+                              <span className="label-align truncate font-medium text-foreground/90">
                                 {item.name}
                               </span>
                             </button>

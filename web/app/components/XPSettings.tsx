@@ -231,12 +231,12 @@ export default function XpSettings() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className={`flex cursor-pointer items-center gap-2 rounded-xl bg-foreground/5 px-6 py-3 font-bold text-white transition-all ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-xl px-6 py-3 font-bold transition-all ${
                     saveStatus === "success"
-                      ? "bg-green-500 hover:bg-green-600"
+                      ? "bg-emerald-500 text-white hover:bg-emerald-600"
                       : saveStatus === "error"
-                        ? "bg-red-500 hover:bg-red-600"
-                        : "bg-main-200 hover:bg-main-300 shadow-main-200/20 shadow-lg"
+                        ? "bg-red-500 text-white hover:bg-red-600"
+                        : "bg-foreground text-background shadow-lg hover:opacity-90 active:opacity-80"
                   } disabled:opacity-50`}
                 >
                   {saving ? (
@@ -248,7 +248,7 @@ export default function XpSettings() {
                   ) : (
                     <Icon icon="ph:floppy-disk-bold" />
                   )}
-                  <span>
+                  <span className="label-align">
                     {saving
                       ? "Saving..."
                       : saveStatus === "success"
@@ -272,7 +272,7 @@ export default function XpSettings() {
                 Multiplies all XP gains by this amount.
               </span>
             </div>
-            <div className="flex items-center gap-2 rounded-lg bg-background p-2 px-4 shadow-inner ring-1 ring-white/5">
+            <div className="flex items-center gap-2 rounded-lg bg-background p-2 px-4 shadow-inner ring-1 ring-foreground/10">
               <input
                 type="number"
                 min="0"
@@ -286,7 +286,9 @@ export default function XpSettings() {
                 }}
                 className="no-spinner w-16 bg-transparent text-right font-mono text-xl font-bold outline-none"
               />
-              <span className="text-main-200 text-lg font-bold">x</span>
+              <span className="label-align text-lg font-bold text-foreground/60">
+                x
+              </span>
             </div>
           </div>
 
@@ -296,10 +298,10 @@ export default function XpSettings() {
               <h3 className="text-xl font-bold">Role Multipliers</h3>
               <button
                 onClick={() => handleOpenModal("role")}
-                className="bg-main-200/20 text-main-200 hover:bg-main-200/30 flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold transition-colors"
+                className="flex cursor-pointer items-center gap-1 rounded-lg bg-foreground/10 px-3 py-1.5 text-sm font-bold text-foreground transition-colors hover:bg-foreground/20"
               >
                 <Icon icon="ph:plus-bold" />
-                Add Role
+                <span className="label-align">Add Role</span>
               </button>
             </div>
 
@@ -320,13 +322,15 @@ export default function XpSettings() {
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
                       <div
-                        className="size-3 rounded-full border border-white/10"
+                        className="size-3 rounded-full border border-foreground/10"
                         style={{ backgroundColor: info.color || "#999" }}
                       />
-                      <span className="truncate font-bold">{info.name}</span>
+                      <span className="label-align truncate font-bold">
+                        {info.name}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2 rounded-lg bg-background p-1 px-3 shadow-inner ring-1 ring-white/5">
+                      <div className="flex items-center gap-2 rounded-lg bg-background p-1 px-3 shadow-inner ring-1 ring-foreground/10">
                         <input
                           type="number"
                           min="0"
@@ -341,7 +345,9 @@ export default function XpSettings() {
                           }
                           className="no-spinner w-12 bg-transparent text-right font-mono text-lg font-bold outline-none"
                         />
-                        <span className="text-main-200 font-bold">x</span>
+                        <span className="label-align font-bold text-foreground/60">
+                          x
+                        </span>
                       </div>
                       <button
                         onClick={() =>
@@ -351,7 +357,7 @@ export default function XpSettings() {
                             id: item.id,
                           })
                         }
-                        className="cursor-pointer text-red-400 hover:text-red-300"
+                        className="cursor-pointer text-red-500 hover:text-red-400"
                       >
                         <Icon icon="ph:trash-bold" width={20} />
                       </button>
@@ -368,10 +374,10 @@ export default function XpSettings() {
               <h3 className="text-xl font-bold">Channel Multipliers</h3>
               <button
                 onClick={() => handleOpenModal("channel")}
-                className="bg-main-200/20 text-main-200 hover:bg-main-200/30 flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold transition-colors"
+                className="flex cursor-pointer items-center gap-1 rounded-lg bg-foreground/10 px-3 py-1.5 text-sm font-bold text-foreground transition-colors hover:bg-foreground/20"
               >
                 <Icon icon="ph:plus-bold" />
-                Add Channel
+                <span className="label-align">Add Channel</span>
               </button>
             </div>
 
@@ -393,10 +399,12 @@ export default function XpSettings() {
                       <div className="flex h-8 w-8 min-w-8 items-center justify-center rounded-full bg-foreground/10">
                         <Icon icon="ph:hash-bold" />
                       </div>
-                      <span className="truncate font-bold">{info.name}</span>
+                      <span className="label-align truncate font-bold">
+                        {info.name}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2 rounded-lg bg-background p-1 px-3 shadow-inner ring-1 ring-white/5">
+                      <div className="flex items-center gap-2 rounded-lg bg-background p-1 px-3 shadow-inner ring-1 ring-foreground/10">
                         <input
                           type="number"
                           min="0"
@@ -411,7 +419,9 @@ export default function XpSettings() {
                           }
                           className="no-spinner w-12 bg-transparent text-right font-mono text-lg font-bold outline-none"
                         />
-                        <span className="text-main-200 font-bold">x</span>
+                        <span className="label-align font-bold text-foreground/60">
+                          x
+                        </span>
                       </div>
                       <button
                         onClick={() =>
@@ -421,7 +431,7 @@ export default function XpSettings() {
                             id: item.id,
                           })
                         }
-                        className="cursor-pointer text-red-400 hover:text-red-300"
+                        className="cursor-pointer text-red-500 hover:text-red-400"
                       >
                         <Icon icon="ph:trash-bold" width={20} />
                       </button>

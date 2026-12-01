@@ -62,8 +62,18 @@ html {
   scrollbar-gutter: stable;
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-league-spartan), Arial, Helvetica, sans-serif;
+  }
+}
+
+/* League Spartan sits slightly above the midline, so next to icons or inside pills it need a slightly lower position */
+@utility label-align {
+  position: relative;
+  top: 0.12em;
 }
 
 /* Hide number input spinners */

@@ -134,7 +134,7 @@ export default function Navigation() {
             className="flex flex-row items-center justify-center gap-3"
           >
             <img src="/assets/grumbot.png" className="w-8" alt="Grumbot logo" />
-            <h1 className="text-main-200 pt-2 text-3xl font-bold">Grumbot</h1>
+            <h1 className="label-align text-3xl font-bold">Grumbot</h1>
           </Link>
           <Link
             href={user ? `/discord/members/${user.id}` : "/login"}
@@ -177,7 +177,7 @@ export default function Navigation() {
                   className="w-8"
                   alt="Grumbot logo"
                 />
-                <h1 className="text-main-200 pt-2 text-3xl font-bold">Grumbot</h1>
+                <h1 className="label-align text-3xl font-bold">Grumbot</h1>
               </Link>
             </div>
 
@@ -203,13 +203,13 @@ export default function Navigation() {
                         style={
                           isActive(url)
                             ? {
-                                filter: `hue-rotate(${hue}deg)`,
+                                filter: `hue-rotate(var(--custom-bg-hue, ${hue}deg))`,
                               }
                             : {}
                         }
                       >
                         <Icon icon={icon} width={16} />
-                        <span className="mt-1">{title}</span>
+                        <span className="label-align">{title}</span>
                       </Link>
                     )),
                   );
@@ -225,7 +225,7 @@ export default function Navigation() {
                   className={`flex grow flex-row items-center gap-3 rounded-lg border-2 p-1.5 px-3 font-medium transition-all hover:scale-[1.03] hover:bg-foreground/20 hover:shadow active:translate-y-0 active:scale-[0.98] active:bg-foreground/30 ${currentRoute === "/settings" ? "border-foreground/10 bg-foreground/10 shadow" : "border-transparent"}`}
                 >
                   <Icon icon="ph:gear-bold" width={16} />
-                  <span className="mt-1">Settings</span>
+                  <span className="label-align">Settings</span>
                 </Link>
                 <Link
                   href={user ? `/discord/members/${user.id}` : "/login"}

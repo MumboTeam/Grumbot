@@ -125,7 +125,7 @@ export default function TimeframeSelector({
                   : "text-foreground/50 hover:text-foreground/80"
               }`}
             >
-              {preset.label}
+              <span className="label-align">{preset.label}</span>
             </button>
           );
         })}
@@ -143,7 +143,7 @@ export default function TimeframeSelector({
               : "text-foreground/50 hover:text-foreground/80"
           }`}
         >
-          Custom
+          <span className="label-align">Custom</span>
         </button>
       </div>
 

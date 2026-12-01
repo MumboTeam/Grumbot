@@ -58,15 +58,11 @@ export interface ModerationResult {
   targetUsername?: string;
 }
 
-// ------------------------------------------------------------------------------------------------ //
-//                                     Core Business Logic                                          //
-// ------------------------------------------------------------------------------------------------ //
-
 export async function executeModerationAction(
   options: ModerationOptions,
 ): Promise<ModerationResult> {
   try {
-    // Fetch Discord users if applicable (so we can use findorcreate later)
+    // Fetch Discord users up front so resolveMember has a username for findOrCreate
     let targetDiscordUser =
       options.targetSource === "discord"
         ? options.client.users.cache.get(options.targetId) ||
@@ -81,7 +77,6 @@ export async function executeModerationAction(
             .catch(() => null))
         : null;
 
-    // Resolve database entities
     const targetMember = await resolveMember(
       options.targetId,
       options.targetSource,
@@ -106,7 +101,7 @@ export async function executeModerationAction(
         error: "Moderator not found in database.",
       };
 
-    // Fetch targetDiscordUser if target was Minecraft
+    // Minecraft-sourced actions only know the Discord ID after the DB lookup
     if (!targetDiscordUser && targetMember.id) {
       targetDiscordUser =
         options.client.users.cache.get(targetMember.id) ||
@@ -131,7 +126,6 @@ export async function executeModerationAction(
       moderatorMember.username ||
       "Unknown Moderator";
 
-    // Prereqs based on context (really just spooncraft right now)
     const mcAccount = targetMember.getPrimaryMinecraftAccount();
     if (options.context === "spooncraft") {
       if (!targetMember.spooncraft) {
@@ -149,7 +143,6 @@ export async function executeModerationAction(
       }
     }
 
-    // Notebook Logging
     let notebookMsgId: string | undefined = undefined;
     const msg = await executeNotebookLogging(
       options,
@@ -160,7 +153,6 @@ export async function executeModerationAction(
     );
     notebookMsgId = msg.id;
 
-    // save to database
     const createdCase = await Case.create({
       memberId: targetMember.id,
       moderatorId: moderatorMember.id,
@@ -173,7 +165,6 @@ export async function executeModerationAction(
 
     let dmSent = false;
     if (!options.isNative) {
-      // Discord Effects (DM, Roles, Timing out, Banning)
       dmSent = await executeDiscordEffects(
         options,
         targetMember,
@@ -181,7 +172,6 @@ export async function executeModerationAction(
         targetUsername,
       );
 
-      // Integrations (Timers, Redis)
       await executeIntegrations(
         options,
         targetMember,
@@ -191,7 +181,6 @@ export async function executeModerationAction(
       );
     }
 
-    // Format Result
     const durationSuffix = options.duration
       ? ` for ${fromMillis(options.duration)}`
       : "";
@@ -223,10 +212,6 @@ export async function executeModerationAction(
   }
 }
 
-// ------------------------------------------------------------------------------------------------ //
-//                                          Helpers                                                 //
-// ------------------------------------------------------------------------------------------------ //
-
 async function resolveMember(
   id: string,
   source: "discord" | "minecraft",
@@ -243,7 +228,6 @@ async function resolveMember(
       return await Member.findOne({ where: { id: id } });
     }
   } else {
-    // Minecraft is the source
     return await Member.findOne({
       where: {
         [Op.or]: [{ javaId: id }, { bedrockId: id }],
@@ -310,7 +294,6 @@ async function executeDiscordEffects(
     .fetch(dbMember.id)
     .catch(() => null);
 
-  // DM
   if (discordUser && options.action !== "verbal") {
     const alertColors = {
       ban: config.colors.alert,
@@ -358,7 +341,6 @@ async function executeDiscordEffects(
     }
   }
 
-  // Actions
   if (discordMember) {
     if (options.context === "spooncraft" || options.context === "events") {
       let roleToRem: string | undefined;
@@ -389,7 +371,6 @@ async function executeDiscordEffects(
       if (roleToAdd && !discordMember.roles.cache.has(roleToAdd))
         await discordMember.roles.add(roleToAdd);
     } else {
-      // Discord Context
       if (options.action === "ban")
         await discordMember.ban({ reason: options.reason });
       if (options.action === "kick") await discordMember.kick(options.reason);
@@ -422,7 +403,6 @@ async function executeIntegrations(
   modUsername: string,
   createdCase: CaseInstance,
 ) {
-  // Timers
   if (
     options.context === "events" &&
     options.action === "ban" &&
@@ -448,12 +428,10 @@ async function executeIntegrations(
   )
     cancelMuteTimer(targetMember.id, options.context);
 
-  // Redis
   if (options.context === "spooncraft" || options.context === "events") {
-    // Only ban, mute, unmute, and warn publish to redis
     // TODO: Add kick
     if (["ban", "mute", "unmute", "warn"].includes(options.action)) {
-      if (!mcAccount.mcId) return; // Cant publish without UUID, and if they don't have one linked, they won't be on the server anyways
+      if (!mcAccount.mcId) return; // Can't publish without a UUID, and unlinked players won't be on the server anyways
 
       await publishInfraction(`${options.context}:infractions`, {
         targetUuid: mcAccount.mcId,

@@ -123,7 +123,7 @@ export default function Statistics() {
                 >
                   <div className="flex items-center justify-between p-4 transition-opacity hover:opacity-80 active:opacity-50">
                     <div className="flex items-center gap-3 overflow-hidden">
-                      <span className="mt-1 min-w-14 text-right text-3xl font-bold">
+                      <span className="label-align min-w-14 text-right text-3xl font-bold">
                         {index + 1}.
                       </span>
                       <MinecraftHead uuid={row.player} className="size-8" />

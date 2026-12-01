@@ -29,7 +29,7 @@ export default function MemberHeader({ member }: { member: MemberInfo }) {
             className="size-4 object-contain"
           />
         )}
-        <span>{role.name}</span>
+        <span className="label-align">{role.name}</span>
       </div>
     ));
   }, [member.roles]);
@@ -61,7 +61,7 @@ export default function MemberHeader({ member }: { member: MemberInfo }) {
               className="flex h-min items-center gap-3 rounded-xl bg-red-500 px-4 py-2 font-medium text-nowrap text-white transition-opacity hover:opacity-90 active:opacity-80"
             >
               <Icon icon="ph:sign-out-bold" />
-              <span className="mt-1">Sign out</span>
+              <span className="label-align">Sign out</span>
             </Link>
           )}
         </div>

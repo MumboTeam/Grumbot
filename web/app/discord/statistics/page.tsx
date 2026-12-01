@@ -3,6 +3,7 @@
 import useSWR from "swr";
 import Link from "next/link";
 import { useMemo, useState, useEffect, useRef } from "react";
+import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "motion/react";
 import XpChart from "@/app/components/XpChart";
 import TimeframeSelector, {
@@ -477,18 +478,7 @@ export default function DiscordStatistics() {
                 setLightboxOpen(false);
               }}
             >
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+              <Icon icon="ph:x-bold" width={32} />
             </button>
 
             <motion.img
@@ -515,18 +505,7 @@ export default function DiscordStatistics() {
                     );
                   }}
                 >
-                  <svg
-                    width="32"
-                    height="32"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M15 18l-6-6 6-6" />
-                  </svg>
+                  <Icon icon="ph:caret-left-bold" width={32} />
                 </button>
                 <button
                   className="absolute top-1/2 right-6 -translate-y-1/2 rounded-full bg-black/40 p-4 text-white backdrop-blur-md transition-colors hover:bg-black/60"
@@ -537,18 +516,7 @@ export default function DiscordStatistics() {
                     );
                   }}
                 >
-                  <svg
-                    width="32"
-                    height="32"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M9 18l6-6-6-6" />
-                  </svg>
+                  <Icon icon="ph:caret-right-bold" width={32} />
                 </button>
                 <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-md">
                   {lightboxIndex + 1} / {buildData.imageUrls.length}

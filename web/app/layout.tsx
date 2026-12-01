@@ -40,12 +40,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${leagueSpartan.variable} antialiased`}>
+    <html lang="en" className={leagueSpartan.variable} suppressHydrationWarning>
+      <body className="bg-background font-sans text-foreground antialiased">
         <ThemeProvider attribute="class">
           <RootProvider theme={{ enabled: false }}>
             <Background />
-            <div className="flex h-dvh font-sans">
+            <div className="flex h-dvh">
               <Navigation />
               <main className="absolute inset-0 grow max-md:mt-16 md:ml-56">
                 <PageTransition>{children}</PageTransition>

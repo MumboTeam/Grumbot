@@ -119,10 +119,10 @@ export default function UrlManager() {
 
           <button
             onClick={handleOpenCreate}
-            className="bg-main-200 hover:bg-main-300 shadow-main-200/20 flex cursor-pointer items-center gap-2 rounded-xl px-6 py-3 font-bold text-white shadow-lg transition-all"
+            className="flex cursor-pointer items-center gap-2 rounded-xl bg-foreground px-6 py-3 font-bold text-background shadow-lg transition-all hover:opacity-90 active:opacity-80"
           >
             <Icon icon="ph:plus-bold" />
-            <span>Create New</span>
+            <span className="label-align">Create New</span>
           </button>
         </div>
 
@@ -138,7 +138,7 @@ export default function UrlManager() {
             <div className="flex justify-center p-8">
               <Icon
                 icon="ph:spinner-gap-bold"
-                className="text-main-200 animate-spin text-4xl"
+                className="animate-spin text-4xl text-foreground/60"
               />
             </div>
           ) : urls?.length === 0 ? (
@@ -153,14 +153,14 @@ export default function UrlManager() {
               >
                 <div className="flex flex-col gap-2 overflow-hidden">
                   <div className="flex items-center gap-3">
-                    <span className="bg-main-200 rounded-md px-2 py-1 font-mono text-sm font-bold text-white shadow">
+                    <span className="rounded-md bg-foreground/10 px-2 py-1 font-mono text-sm font-bold text-foreground shadow-sm">
                       /link/{url.code}
                     </span>
                     <a
                       href={url.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-main-200 truncate font-medium text-foreground/80 hover:underline"
+                      className="label-align truncate font-medium text-foreground/80 transition-colors hover:text-foreground hover:underline"
                     >
                       {url.url}
                     </a>
@@ -168,7 +168,7 @@ export default function UrlManager() {
                   <div className="flex items-center gap-4 text-xs font-medium opacity-60">
                     <div className="flex items-center gap-1">
                       <Icon icon="ph:cursor-click-bold" />
-                      <span>{url.clicks} clicks</span>
+                      <span className="label-align">{url.clicks} clicks</span>
                     </div>
                     {url.creator && (
                       <div className="flex items-center gap-1">
@@ -177,7 +177,9 @@ export default function UrlManager() {
                           alt=""
                           className="h-4 w-4 rounded-full"
                         />
-                        <span>{url.creator.displayname}</span>
+                        <span className="label-align">
+                          {url.creator.displayname}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -193,7 +195,7 @@ export default function UrlManager() {
                   </button>
                   <button
                     onClick={() => handleDelete(url.code)}
-                    className="rounded-lg bg-red-500/10 p-2 text-red-400 transition-colors hover:bg-red-500/20"
+                    className="rounded-lg bg-red-500/10 p-2 text-red-500 transition-colors hover:bg-red-500/20"
                     title="Delete"
                   >
                     <Icon icon="ph:trash-bold" width={20} />
@@ -224,10 +226,10 @@ export default function UrlManager() {
                       initial={{ scale: 0.95, opacity: 0, y: 20 }}
                       animate={{ scale: 1, opacity: 1, y: 0 }}
                       exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                      className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-background shadow-2xl"
+                      className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-background text-foreground shadow-2xl"
                     >
                       <div className="flex items-center justify-between border-b border-foreground/10 p-4">
-                        <Dialog.Title className="text-xl font-bold">
+                        <Dialog.Title className="label-align text-xl font-bold">
                           {editingUrl ? "Edit Short URL" : "Create Short URL"}
                         </Dialog.Title>
                         <Dialog.Close asChild>
@@ -243,14 +245,14 @@ export default function UrlManager() {
                           className="flex flex-col gap-6 p-4"
                         >
                           {error && (
-                            <div className="rounded-lg bg-red-500/10 p-3 text-sm font-bold text-red-400">
+                            <div className="rounded-lg bg-red-500/10 p-3 text-sm font-bold text-red-500">
                               {error}
                             </div>
                           )}
 
                           <div className="flex flex-col gap-2">
                             <label className="font-bold">Short Code</label>
-                            <div className="focus-within:ring-main-200 flex items-center gap-2 rounded-xl bg-foreground/5 p-3 ring-1 ring-white/10 transition-shadow">
+                            <div className="flex items-center gap-2 rounded-xl bg-foreground/5 p-3 ring-1 ring-foreground/10 transition-shadow focus-within:ring-foreground/30">
                               <span className="shrink-0 font-mono font-bold whitespace-nowrap text-foreground/50">
                                 /link/
                               </span>
@@ -278,7 +280,7 @@ export default function UrlManager() {
 
                           <div className="flex flex-col gap-2">
                             <label className="font-bold">Target URL</label>
-                            <div className="focus-within:ring-main-200 flex items-center gap-2 rounded-xl bg-foreground/5 p-3 ring-1 ring-white/10 transition-shadow">
+                            <div className="flex items-center gap-2 rounded-xl bg-foreground/5 p-3 ring-1 ring-foreground/10 transition-shadow focus-within:ring-foreground/30">
                               <Icon
                                 icon="ph:link-bold"
                                 className="text-xl text-foreground/50"
@@ -293,7 +295,7 @@ export default function UrlManager() {
                                   })
                                 }
                                 placeholder="https://example.com"
-                                className="w-full bg-transparent outline-none"
+                                className="label-align w-full bg-transparent outline-none"
                                 required
                               />
                             </div>
@@ -305,13 +307,13 @@ export default function UrlManager() {
                                 type="button"
                                 className="cursor-pointer rounded-xl px-5 py-2.5 font-bold transition-colors hover:bg-foreground/10"
                               >
-                                Cancel
+                                <span className="label-align">Cancel</span>
                               </button>
                             </Dialog.Close>
                             <button
                               type="submit"
                               disabled={saving}
-                              className="bg-main-200 hover:bg-main-300 flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                              className="flex cursor-pointer items-center gap-2 rounded-xl bg-foreground px-5 py-2.5 font-bold text-background transition-all hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {saving && (
                                 <Icon
@@ -319,7 +321,9 @@ export default function UrlManager() {
                                   className="animate-spin"
                                 />
                               )}
-                              {editingUrl ? "Save Changes" : "Create URL"}
+                              <span className="label-align">
+                                {editingUrl ? "Save Changes" : "Create URL"}
+                              </span>
                             </button>
                           </div>
                         </form>
