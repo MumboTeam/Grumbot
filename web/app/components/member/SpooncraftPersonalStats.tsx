@@ -9,11 +9,11 @@ import StatSearchCombobox, {
   CATEGORY_LABELS,
 } from "@/app/components/StatSearchCombobox";
 import { getFormatterForStat } from "@/lib/statFormatter";
-import type { MemberInfo } from "../../../../src/api/routes/members";
+import type { MemberInfo } from "../../../../backend/src/api/routes/members";
 import type {
   AggregatedStats,
   MinecraftStatCategory,
-} from "../../../../src/misc_actions/import_mc_stats";
+} from "../../../../backend/src/misc_actions/import_mc_stats";
 import { translateStatKey } from "@/lib/statTranslation";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());

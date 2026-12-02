@@ -7,7 +7,7 @@ import TimeframeSelector, {
 } from "@/app/components/TimeframeSelector";
 import XpChart from "@/app/components/XpChart";
 import MessagesChart from "@/app/components/MessagesChart";
-import type { MemberInfo } from "../../../../src/api/routes/members";
+import type { MemberInfo } from "../../../../backend/src/api/routes/members";
 
 type XpResponse = {
   start: string;

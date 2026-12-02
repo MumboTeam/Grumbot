@@ -1,3 +1,4 @@
+import path from "node:path";
 import {
   createCanvas,
   loadImage,
@@ -10,13 +11,14 @@ import config from "../config.js";
 import twemoji from "twemoji";
 import { GuildMember } from "discord.js";
 import { logger } from "../utils/logger.js";
+import { BACKEND_DIR } from "../utils/paths.js";
 
 const splitter = new GraphemeSplitter();
 
-registerFont("./assets/fonts/LeagueSpartan-Regular.ttf", {
+registerFont(path.join(BACKEND_DIR, "assets/fonts/LeagueSpartan-Regular.ttf"), {
   family: "League Spartan",
 });
-registerFont("./assets/fonts/LeagueSpartan-Bold.ttf", {
+registerFont(path.join(BACKEND_DIR, "assets/fonts/LeagueSpartan-Bold.ttf"), {
   family: "League Spartan",
   weight: "bold",
 });
@@ -160,9 +162,15 @@ async function randomBackground(
   roleColor: string,
 ) {
   const backgrounds = [
-    { name: "grid", path: "./assets/images/grid.png" },
-    { name: "triangles", path: "./assets/images/triangles.png" },
-    { name: "flutes", path: "./assets/images/flutes.png" },
+    { name: "grid", path: path.join(BACKEND_DIR, "assets/images/grid.png") },
+    {
+      name: "triangles",
+      path: path.join(BACKEND_DIR, "assets/images/triangles.png"),
+    },
+    {
+      name: "flutes",
+      path: path.join(BACKEND_DIR, "assets/images/flutes.png"),
+    },
   ];
   const choice = backgrounds[Math.floor(Math.random() * backgrounds.length)];
   const background = await loadImage(choice.path);

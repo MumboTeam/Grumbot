@@ -1,5 +1,5 @@
 import useSWR from "swr";
-import type { MemberInfo } from "../../../src/api/routes/members";
+import type { MemberInfo } from "../../../backend/src/api/routes/members";
 
 const fetcher = (url: string) =>
   fetch(url).then((r) => {

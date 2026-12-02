@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { LeaderboardMember } from "../../../src/api/routes/leaderboard";
+import type { LeaderboardMember } from "../../../backend/src/api/routes/leaderboard";
 import XPBar from "./XPBar";
 
 type Props = {

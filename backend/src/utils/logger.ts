@@ -1,5 +1,7 @@
+import path from "node:path";
 import winston from "winston";
 import "winston-daily-rotate-file";
+import { ROOT_DIR } from "./paths.js";
 
 const { combine, timestamp, printf, colorize, errors, json } = winston.format;
 
@@ -38,7 +40,7 @@ export const logger = winston.createLogger({
 
     // Dedicated Error File (Only saves errors, rotated daily)
     new winston.transports.DailyRotateFile({
-      filename: "logs/error-%DATE%.log",
+      filename: path.join(ROOT_DIR, "logs", "error-%DATE%.log"),
       datePattern: "YYYY-MM-DD",
       maxSize: "20m",
       maxFiles: "14d",
@@ -48,7 +50,7 @@ export const logger = winston.createLogger({
 
     // Dedicated Combined File (Saves all logs (info, warn, error), rotated daily)
     new winston.transports.DailyRotateFile({
-      filename: "logs/combined-%DATE%.log",
+      filename: path.join(ROOT_DIR, "logs", "combined-%DATE%.log"),
       datePattern: "YYYY-MM-DD",
       maxSize: "20m",
       maxFiles: "14d",

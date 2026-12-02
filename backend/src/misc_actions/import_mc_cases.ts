@@ -4,6 +4,7 @@ import * as readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import db from "../models/index.js";
 import { Op } from "sequelize";
+import { ROOT_DIR } from "../utils/paths.js";
 
 const { sequelize, Case, Member } = db;
 
@@ -125,7 +126,7 @@ async function run() {
     await sequelize.authenticate();
     await sequelize.sync();
 
-    const jsonPath = path.resolve(process.cwd(), "import data/mc modlogs.json");
+    const jsonPath = path.resolve(ROOT_DIR, "import data/mc modlogs.json");
     console.log(`Reading file: ${jsonPath}`);
     const rawData = fs.readFileSync(jsonPath, "utf-8");
     const data: McModLogs = JSON.parse(rawData);
@@ -244,7 +245,7 @@ async function run() {
 
     if (unlinkedBans.length > 0) {
       const unlinkedPath = path.resolve(
-        process.cwd(),
+        ROOT_DIR,
         "import data/unlinked_bans.json",
       );
       fs.writeFileSync(unlinkedPath, JSON.stringify(unlinkedBans, null, 2));

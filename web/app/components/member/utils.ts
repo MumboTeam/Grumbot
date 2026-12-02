@@ -1,5 +1,7 @@
-import type { RoleColors } from "discord.js";
-import type { CaseInstance } from "../../../../src/models/case";
+import type { MemberInfo } from "../../../../backend/src/api/routes/members";
+import type { CaseInstance } from "../../../../backend/src/models/case";
+
+type RoleColors = NonNullable<MemberInfo["roles"]>[number]["colors"];
 
 export function fromMillis(millis: number): string {
   if (millis <= 0) {

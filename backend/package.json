@@ -1,0 +1,53 @@
+{
+  "name": "backend",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "deploy-commands": "tsx src/misc_actions/deploy-commands.ts",
+    "lint": "eslint",
+    "db:migrate": "tsx src/misc_actions/migrate.ts db:migrate",
+    "db:migrate:undo": "tsx src/misc_actions/migrate.ts db:migrate:undo"
+  },
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "@types/redis": "^4.0.10",
+    "canvas": "^3.2.0",
+    "cookie-parser": "^1.4.7",
+    "discord.js": "^14.22.1",
+    "express": "^5.1.0",
+    "grapheme-splitter": "^1.0.4",
+    "mariadb": "^3.4.5",
+    "mysql2": "^3.17.4",
+    "redis": "^5.11.0",
+    "sequelize": "^6.37.7",
+    "twemoji": "^14.0.2",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.0.3",
+    "@types/uuid": "^10.0.0",
+    "@types/ws": "^8.18.1",
+    "@types/xml2js": "^0.4.14",
+    "eslint": "^9.39.2",
+    "prettier": "3.7.4",
+    "sequelize-cli": "^6.6.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.51.0"
+  },
+  "allowScripts": {
+    "esbuild@0.27.2": true,
+    "canvas@3.2.0": true
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import MinecraftHead from "@/app/components/MinecraftHead";
-import type { MemberInfo } from "../../../../src/api/routes/members";
+import type { MemberInfo } from "../../../../backend/src/api/routes/members";
 
 export default function MinecraftAccounts({ member }: { member: MemberInfo }) {
   const hasLinkedAccounts = !!(member.javaUsername || member.bedrockUsername);

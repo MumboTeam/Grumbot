@@ -10,6 +10,6 @@ export default defineConfig(
     extends: [eslint.configs.recommended, tseslint.configs.recommended],
   },
   {
-    ignores: ["**/node_modules/**", "**/.next/**"],
+    ignores: ["**/node_modules/**", "dist/**"],
   },
 );

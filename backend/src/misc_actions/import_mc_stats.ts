@@ -1,5 +1,6 @@
 import path from "path";
 import fs from "fs";
+import { ROOT_DIR } from "../utils/paths.js";
 
 export type MinecraftStatCategory =
   | "minecraft:custom"
@@ -78,6 +79,6 @@ for (const player of players) {
 }
 
 fs.writeFileSync(
-  path.join("./web/public/mcstats/", path.basename(worldPath) + ".json"),
+  path.join(ROOT_DIR, "web/public/mcstats", path.basename(worldPath) + ".json"),
   JSON.stringify(statistics),
 );

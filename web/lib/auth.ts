@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import type { MemberInfo } from "../../src/api/routes/members";
+import type { MemberInfo } from "../../backend/src/api/routes/members";
 
 /**
  * Server-side blocking based on roles.

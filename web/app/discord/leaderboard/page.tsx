@@ -6,7 +6,7 @@ import RankCard from "../../components/RankCard";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
 import { motion } from "motion/react";
-import { LeaderboardResponse } from "../../../../src/api/routes/leaderboard";
+import type { LeaderboardResponse } from "../../../../backend/src/api/routes/leaderboard";
 
 const PAGE_SIZE = 100;
 

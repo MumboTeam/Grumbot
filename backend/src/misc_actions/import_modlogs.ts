@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import db from "../models/index.js";
+import { ROOT_DIR } from "../utils/paths.js";
 
 const { sequelize, Member, Case } = db;
 
@@ -50,7 +51,7 @@ async function run() {
     await sequelize.authenticate();
     await sequelize.sync();
 
-    const jsonPath = path.resolve(process.cwd(), "import data/modlogs.json");
+    const jsonPath = path.resolve(ROOT_DIR, "import data/modlogs.json");
     if (!fs.existsSync(jsonPath)) {
       console.log(`modlogs.json not found at ${jsonPath}, skipping.`);
       return;

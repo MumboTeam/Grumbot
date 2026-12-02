@@ -13,6 +13,7 @@ import statsRouter from "./routes/stats.js";
 import shortUrlsRouter from "./routes/shorturls.js";
 import cookieParser from "cookie-parser";
 import { logger } from "../utils/logger.js";
+import { ROOT_DIR } from "../utils/paths.js";
 import db from "../models/index.js";
 
 const app = express();
@@ -57,7 +58,7 @@ export default (client: Client) => {
   });
 
   // liveatlas
-  const liveatlasDir = path.join(process.cwd(), "liveatlas");
+  const liveatlasDir = path.join(ROOT_DIR, "liveatlas");
   app.get("/liveatlas/*path", (req, res, next) => {
     const requestedPath = path.join(
       liveatlasDir,
@@ -78,7 +79,7 @@ export default (client: Client) => {
     }),
   );
 
-  const uploadsDir = path.join(process.cwd(), "uploads");
+  const uploadsDir = path.join(ROOT_DIR, "uploads");
   app.use(
     "/uploads",
     express.static(uploadsDir, {

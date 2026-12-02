@@ -8,6 +8,7 @@ import { editReason as editDcReason } from "../notebooks/dcNotebook.js";
 import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
 import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
 import { logger } from "../utils/logger.js";
+import { ROOT_DIR } from "../utils/paths.js";
 import fs from "fs/promises";
 import path from "path";
 
@@ -72,7 +73,7 @@ export default {
 
                 const fileName = `${message.id}-${i++}${path.extname(a.name)}`;
                 const filepath = path.join(
-                  process.cwd(),
+                  ROOT_DIR,
                   "uploads",
                   "builds",
                   fileName,

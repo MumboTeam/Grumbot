@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
-import type { MemberInfo } from "../../../src/api/routes/members";
+import type { MemberInfo } from "../../../backend/src/api/routes/members";
 
 type Props = {
   member: MemberInfo;

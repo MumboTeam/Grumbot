@@ -5,6 +5,7 @@ import db from "../models/index.js";
 import type { MemberAttributes } from "../models/member.js";
 import config from "../config.js";
 import path from "node:path";
+import { ROOT_DIR } from "../utils/paths.js";
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
@@ -25,7 +26,7 @@ async function run(): Promise<void> {
     // Load and Sort Data
     const rawData: { users: Record<string, { xp: number }> } = JSON.parse(
       fs.readFileSync(
-        path.join(process.cwd(), "import data/polarius data.json"),
+        path.join(ROOT_DIR, "import data/polarius data.json"),
         "utf-8",
       ),
     );

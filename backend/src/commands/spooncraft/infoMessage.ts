@@ -16,6 +16,7 @@ import { logger } from "../../utils/logger.js";
 import fs from "fs";
 import path from "path";
 import { validatePermissions } from "../../services/accessControl.js";
+import { BACKEND_DIR } from "../../utils/paths.js";
 
 export default {
   deployOptions: { main: true },
@@ -38,12 +39,12 @@ export default {
     }
 
     const thumbnail = new AttachmentBuilder(
-      path.join(process.cwd(), "assets/images/spooncraft.png"),
+      path.join(BACKEND_DIR, "assets/images/spooncraft.png"),
     );
 
     const info: EmbedBuilder[] = [];
 
-    const baseDir = path.join(process.cwd(), "assets/text/spooncraft");
+    const baseDir = path.join(BACKEND_DIR, "assets/text/spooncraft");
 
     const welcomeText = fs.readFileSync(
       path.join(baseDir, "welcome.md"),

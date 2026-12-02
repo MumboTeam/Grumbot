@@ -4,9 +4,9 @@ import { useState, useMemo } from "react";
 import { getFormatterForStat } from "@/lib/statFormatter";
 import Link from "next/link";
 import useSWR from "swr";
-import { AggregatedStats } from "../../../../src/misc_actions/import_mc_stats";
+import type { AggregatedStats } from "../../../../backend/src/misc_actions/import_mc_stats";
 import SelectMenu from "@/app/components/SelectMenu";
-import { MemberInstance } from "../../../../src/models/member";
+import type { MemberInstance } from "../../../../backend/src/models/member";
 import MinecraftHead from "@/app/components/MinecraftHead";
 import StatSearchCombobox, {
   type StatSelection,

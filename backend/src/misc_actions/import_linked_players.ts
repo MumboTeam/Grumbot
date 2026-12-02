@@ -4,6 +4,7 @@ import pLimit from "p-limit";
 import db from "../models/index.js";
 import config from "../config.js";
 import path from "node:path";
+import { ROOT_DIR } from "../utils/paths.js";
 import { MemberAttributes } from "../models/member.js";
 import type { LinkedPlayerAttributes } from "../models/linkedPlayer.js";
 
@@ -66,7 +67,7 @@ async function run(): Promise<void> {
 
     // Load and Sort Data
     const rawFile = fs.readFileSync(
-      path.join(process.cwd(), "import data/linked players.json"),
+      path.join(ROOT_DIR, "import data/linked players.json"),
       "utf8",
     );
     const processedFile = rawFile

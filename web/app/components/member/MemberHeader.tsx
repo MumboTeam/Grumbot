@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import useUser from "@/app/hooks/useUser";
-import type { MemberInfo } from "../../../../src/api/routes/members";
+import type { MemberInfo } from "../../../../backend/src/api/routes/members";
 import { roleStyle } from "./utils";
 
 export default function MemberHeader({ member }: { member: MemberInfo }) {

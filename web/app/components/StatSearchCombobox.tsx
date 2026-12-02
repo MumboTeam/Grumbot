@@ -6,7 +6,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import type {
   AggregatedStats,
   MinecraftStatCategory,
-} from "../../../src/misc_actions/import_mc_stats";
+} from "../../../backend/src/misc_actions/import_mc_stats";
 import { translateStatKey } from "@/lib/statTranslation";
 
 /** Match the order used in minecraft */

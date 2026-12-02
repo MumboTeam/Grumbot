@@ -1,12 +1,13 @@
 import fs from "fs/promises";
 import path from "path";
 import { logger } from "../utils/logger.js";
+import { ROOT_DIR } from "../utils/paths.js";
 
 const KEEP_WINDOW = 7 * 24 * 60 * 60 * 1000; // 1 week
 
 export async function cleanupBuildShareImages() {
   try {
-    const buildsDir = path.join(process.cwd(), "uploads", "builds");
+    const buildsDir = path.join(ROOT_DIR, "uploads", "builds");
 
     try {
       await fs.access(buildsDir);

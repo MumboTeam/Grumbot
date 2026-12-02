@@ -9,14 +9,11 @@ import {
 import { createCanvas, loadImage, registerFont } from "canvas";
 import { validatePermissions } from "../../services/accessControl.js";
 import { logger } from "../../utils/logger.js";
+import { BACKEND_DIR } from "../../utils/paths.js";
 import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 registerFont(
-  path.join(__dirname, "../../../assets/fonts/LeagueSpartan-Bold.ttf"),
+  path.join(BACKEND_DIR, "assets/fonts/LeagueSpartan-Bold.ttf"),
   {
     family: "League Spartan",
     weight: "bold",
@@ -65,8 +62,9 @@ export default {
       const randomBanner =
         bannerFiles[Math.floor(Math.random() * bannerFiles.length)];
       const bannerPath = path.join(
-        __dirname,
-        `../../../assets/images/banners/${randomBanner}`,
+        BACKEND_DIR,
+        "assets/images/banners",
+        randomBanner,
       );
       const backgroundImage = await loadImage(bannerPath);
 

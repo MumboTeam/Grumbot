@@ -3,7 +3,7 @@
 import useSWR from "swr";
 import { use, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import type { MemberInfo } from "../../../../../src/api/routes/members";
+import type { MemberInfo } from "../../../../../backend/src/api/routes/members";
 import MemberHeader from "../../../components/member/MemberHeader";
 import MemberStatistics from "../../../components/member/MemberStatistics";
 import MinecraftAccounts from "../../../components/member/MinecraftAccounts";

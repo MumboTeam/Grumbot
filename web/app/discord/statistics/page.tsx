@@ -11,7 +11,7 @@ import TimeframeSelector, {
 } from "@/app/components/TimeframeSelector";
 import MembershipChart from "@/app/components/MembershipChart";
 import MessagesChart from "@/app/components/MessagesChart";
-import { MemberInfo } from "../../../../src/api/routes/members";
+import type { MemberInfo } from "../../../../backend/src/api/routes/members";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 

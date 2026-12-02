@@ -9,14 +9,11 @@ import {
 import { createCanvas, loadImage, registerFont } from "canvas";
 import { validatePermissions } from "../../services/accessControl.js";
 import { logger } from "../../utils/logger.js";
+import { BACKEND_DIR } from "../../utils/paths.js";
 import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 registerFont(
-  path.join(__dirname, "../../../assets/fonts/AtkinsonHyperlegible-Bold.ttf"),
+  path.join(BACKEND_DIR, "assets/fonts/AtkinsonHyperlegible-Bold.ttf"),
   {
     family: "Atkinson Hyperlegible",
     weight: "bold",
@@ -152,8 +149,8 @@ export default {
 
       // Logo at bottom right
       const logoPath = path.join(
-        __dirname,
-        "../../../assets/images/spooncraft_full.png",
+        BACKEND_DIR,
+        "assets/images/spooncraft_full.png",
       );
       const logoImage = await loadImage(logoPath);
 

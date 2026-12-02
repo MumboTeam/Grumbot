@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import type { CaseInstance } from "../../../../src/models/case";
+import type { CaseInstance } from "../../../../backend/src/models/case";
 import { fromMillis, infractionColor } from "./utils";
 
 function InfractionItem({

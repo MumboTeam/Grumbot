@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import toml from "@iarna/toml";
 import { Dialect } from "sequelize";
+import { ROOT_DIR } from "./utils/paths.js";
 
 interface AppConfig {
   guildId: string;
@@ -97,8 +98,8 @@ function loadTomlIfExists<T>(filePath: string): T {
   return toml.parse(raw) as unknown as T;
 }
 
-const appConfigPath = path.join(process.cwd(), "config", "config.toml");
-const secretsPath = path.join(process.cwd(), "config", "secrets.toml");
+const appConfigPath = path.join(ROOT_DIR, "config", "config.toml");
+const secretsPath = path.join(ROOT_DIR, "config", "secrets.toml");
 const config = loadTomlIfExists<AppConfig>(appConfigPath);
 const secrets = loadTomlIfExists<Secrets>(secretsPath);
 

@@ -11,7 +11,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { TooltipContentProps, TooltipValueType } from "recharts";
-import type { MemberInfo } from "../../../src/api/routes/members";
+import type { MemberInfo } from "../../../backend/src/api/routes/members";
 
 type Props = {
   timestamps: string[];
