@@ -9,6 +9,7 @@ import db from "../../models/index.js";
 import config from "../../config.js";
 import { levelForXp } from "../../xp/index.js";
 import { logger } from "../../utils/logger.js";
+import { validatePermissions } from "../../services/accessControl.js";
 
 const { Member } = db;
 
@@ -29,6 +30,11 @@ export default {
 
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply();
+
+    const result = await validatePermissions(interaction, ["admin"], "add xp");
+    if (!result.ok) {
+      return await interaction.followUp(result.reply);
+    }
 
     const discordMembers = await interaction.guild!.members.fetch();
     const dbMembers = await Member.findAll({
