@@ -203,6 +203,12 @@ export default (client: Client) => {
       const javaId = req.query.javaId as string;
       const bedrockId = req.query.bedrockId as string;
 
+      if (!id && !javaId && !bedrockId) {
+        return res
+          .status(400)
+          .json({ error: "Must provide id, javaId, or bedrockId" });
+      }
+
       const member = await Member.findOne({
         attributes: [
           "id",
@@ -333,7 +339,7 @@ export default (client: Client) => {
 
         res.json(data);
       } else {
-        res.status(404).send("Member not found");
+        res.status(404).json({ error: "Member not found" });
       }
     } catch (error) {
       logger.error("Error fetching member:", error);

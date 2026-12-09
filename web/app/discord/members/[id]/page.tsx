@@ -2,7 +2,7 @@
 
 import useSWR from "swr";
 import { use, useEffect, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import type { MemberInfo } from "../../../../../backend/src/api/routes/members";
 import MemberHeader from "../../../components/member/MemberHeader";
 import MemberStatistics from "../../../components/member/MemberStatistics";
@@ -11,7 +11,11 @@ import Modlogs from "../../../components/member/Modlogs";
 import SpooncraftPersonalStats from "../../../components/member/SpooncraftPersonalStats";
 import { decimalColorToHue } from "../../../components/member/utils";
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
+const fetcher = (url: string) =>
+  fetch(url).then((r) => {
+    if (!r.ok) throw new Error(r.status.toString());
+    return r.json();
+  });
 
 export default function Member({
   params,
@@ -25,7 +29,7 @@ export default function Member({
   const category = searchParams.get("category") || undefined;
   const stat = searchParams.get("stat") || undefined;
 
-  const { data: member } = useSWR<MemberInfo>(
+  const { data: member, error } = useSWR<MemberInfo, Error>(
     `/api/members/member?id=${id}`,
     fetcher,
     {
@@ -65,8 +69,10 @@ export default function Member({
       Array.from(
         new Set(member?.infractions?.map((i) => i.context) || []),
       ).sort(),
-    [member?.infractions]
+    [member?.infractions],
   );
+
+  if (error?.message == "404") notFound();
 
   if (!member)
     return (
