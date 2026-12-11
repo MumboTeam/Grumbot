@@ -14,13 +14,19 @@ function InfractionItem({
 }) {
   const bgStyle = useMemo(
     () => ({ backgroundColor: infractionColor(infraction) + "28" }),
-    [infraction]
+    [infraction],
   );
 
   return (
-    <div key={index} className="flex flex-col gap-1 rounded-xl p-3" style={bgStyle}>
+    <div
+      key={index}
+      className="flex flex-col gap-1 rounded-xl p-3"
+      style={bgStyle}
+    >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-bold uppercase opacity-70">{infraction.action}</span>
+        <span className="font-bold uppercase opacity-70">
+          {infraction.action}
+        </span>
         <span className="text-xs opacity-50">
           {new Date(infraction.createdAt).toLocaleString(undefined, {
             dateStyle: "medium",
@@ -72,7 +78,7 @@ export default function Modlogs({
 
   const filteredInfractions = useMemo(
     () => infractions.filter((i) => i.context === tab),
-    [infractions, tab]
+    [infractions, tab],
   );
 
   return (
@@ -103,7 +109,11 @@ export default function Modlogs({
         ) : (
           <div className="flex flex-col gap-2">
             {filteredInfractions.map((infraction, index) => (
-              <InfractionItem key={index} infraction={infraction} index={index} />
+              <InfractionItem
+                key={index}
+                infraction={infraction}
+                index={index}
+              />
             ))}
           </div>
         )}

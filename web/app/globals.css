@@ -142,6 +142,7 @@ html {
 
 .nav-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent)
+    transparent;
   scrollbar-gutter: unset;
 }

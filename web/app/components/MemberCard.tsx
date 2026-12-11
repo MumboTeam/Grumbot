@@ -9,7 +9,7 @@ type Props = {
 export default function MemberCard({ member }: Props) {
   const bgColor = useMemo(
     () => member.color + "55" || "transparent",
-    [member.color]
+    [member.color],
   );
 
   return (

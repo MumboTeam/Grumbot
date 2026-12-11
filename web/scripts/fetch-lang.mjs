@@ -5,13 +5,15 @@ import path from "node:path";
 import zlib from "node:zlib";
 
 const MC_VERSION = "26.3";
-const MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+const MANIFEST_URL =
+  "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const LANG_ENTRY = "assets/minecraft/lang/en_us.json";
 const OUT = path.join(import.meta.dirname, "..", "lib", "en_us.min.json");
 
 async function get(url, as) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} fetching ${url}`);
+  if (!res.ok)
+    throw new Error(`${res.status} ${res.statusText} fetching ${url}`);
   return as === "json" ? res.json() : Buffer.from(await res.arrayBuffer());
 }
 
@@ -31,7 +33,11 @@ function readZipEntry(zip, name) {
     const localHeader = zip.readUInt32LE(p + 42);
 
     if (zip.toString("utf8", p + 46, p + 46 + nameLen) === name) {
-      const start = localHeader + 30 + zip.readUInt16LE(localHeader + 26) + zip.readUInt16LE(localHeader + 28);
+      const start =
+        localHeader +
+        30 +
+        zip.readUInt16LE(localHeader + 26) +
+        zip.readUInt16LE(localHeader + 28);
       const data = zip.subarray(start, start + compressedSize);
       return method === 0 ? data : zlib.inflateRawSync(data);
     }
@@ -46,17 +52,30 @@ if (fs.existsSync(OUT) && fs.statSync(OUT).size > 2) process.exit(0);
 try {
   const manifest = await get(MANIFEST_URL, "json");
   const version = manifest.versions.find((v) => v.id === MC_VERSION);
-  if (!version) throw new Error(`Minecraft ${MC_VERSION} not found in Mojang's version manifest`);
+  if (!version)
+    throw new Error(
+      `Minecraft ${MC_VERSION} not found in Mojang's version manifest`,
+    );
 
   const { downloads } = await get(version.url, "json");
-  console.log(`Downloading Minecraft ${MC_VERSION} client jar for stat names...`);
-  const lang = JSON.parse(readZipEntry(await get(downloads.client.url), LANG_ENTRY).toString("utf8"));
+  console.log(
+    `Downloading Minecraft ${MC_VERSION} client jar for stat names...`,
+  );
+  const lang = JSON.parse(
+    readZipEntry(await get(downloads.client.url), LANG_ENTRY).toString("utf8"),
+  );
 
-  const stats = Object.fromEntries(Object.entries(lang).filter(([key]) => key.startsWith("stat.")));
+  const stats = Object.fromEntries(
+    Object.entries(lang).filter(([key]) => key.startsWith("stat.")),
+  );
   fs.writeFileSync(OUT, JSON.stringify(stats));
-  console.log(`Wrote ${Object.keys(stats).length} stat names to ${path.relative(process.cwd(), OUT)}`);
+  console.log(
+    `Wrote ${Object.keys(stats).length} stat names to ${path.relative(process.cwd(), OUT)}`,
+  );
 } catch (err) {
   // Unknown keys fall back to a readable name in statTranslation.ts, so don't fail the build over this.
-  console.warn(`Warning: couldn't fetch Minecraft stat names (${err.message}). Using fallback names.`);
+  console.warn(
+    `Warning: couldn't fetch Minecraft stat names (${err.message}). Using fallback names.`,
+  );
   fs.writeFileSync(OUT, "{}");
 }

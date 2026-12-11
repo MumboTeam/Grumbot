@@ -67,9 +67,7 @@ export default function MemberHeader({ member }: { member: MemberInfo }) {
         </div>
 
         {roleElements && (
-          <div className="flex flex-wrap gap-2">
-            {roleElements}
-          </div>
+          <div className="flex flex-wrap gap-2">{roleElements}</div>
         )}
       </div>
     </div>

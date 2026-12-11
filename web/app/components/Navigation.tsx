@@ -181,8 +181,8 @@ export default function Navigation() {
               </Link>
             </div>
 
-            <div className="flex-1 overflow-y-auto overflow-x-visible nav-scrollbar">
-              <div className="flex flex-col gap-2 -mt-4 px-2">
+            <div className="nav-scrollbar flex-1 overflow-x-visible overflow-y-auto">
+              <div className="-mt-4 flex flex-col gap-2 px-2">
                 {navItems.map(({ category, items }) => {
                   const content = [
                     <h2

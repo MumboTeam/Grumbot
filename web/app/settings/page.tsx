@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import BuildInfo from "../components/BuildInfo";
 import ThemeSwitch from "../components/ThemeSwitch";
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default function Settings() {
           <ThemeSwitch />
         </div>
       </div>
+      <BuildInfo />
     </div>
   );
 }
