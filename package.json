@@ -11,7 +11,7 @@
     "url": "git+ssh://git@github.com/Fort-P/grumbot.git"
   },
   "license": "ISC",
-  "contributors": ["FortP", "joegaming0"],
+  "contributors": ["FortP", "JoeGaming"],
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm --prefix backend run dev\" \"npm --prefix web run dev\"",
