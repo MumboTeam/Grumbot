@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "Grumbot, but Minecraft!\nManages whitelisting and infractions",
+  "authors": ["FortP", "JoeGaming"],
+  "license": "LGPL-3.0",
+  "icon": "assets/grumbot/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "io.github.mumboteam.grumbot.fabric.GrumbotFabric"
+    ]
+  },
+  "mixins": [
+    "grumbot.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "fabric-api-base": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-networking-api-v1": "*",
+    "fabric-message-api-v1": "*",
+    "fabric-command-api-v2": "*",
+    "fabric-permissions-api-v0": "*"
+  }
+}

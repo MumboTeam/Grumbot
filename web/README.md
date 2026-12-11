@@ -1,17 +1,15 @@
-# Grumbot Web Frontend
+# Grumbot Web
 
-## Getting Started
+Next.js site for the leaderboard, server statistics, member pages, management tools and the Spooncraft docs.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev   # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`/api`, `/login`, `/logout`, `/uploads` and `/link` are proxied to the backend at `localhost:8000` (see `next.config.ts`), so the backend has to be running.
+
+Spooncraft docs are MDX files in `content/spooncraft/`.

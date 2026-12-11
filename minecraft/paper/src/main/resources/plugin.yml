@@ -1,0 +1,36 @@
+name: Grumbot
+version: '${version}'
+main: io.github.mumboteam.grumbot.paper.GrumbotPaper
+api-version: '${apiVersion}'
+authors: [ FortP, JoeGaming ]
+description: "Grumbot, but Minecraft!\nManages whitelisting and infractions!"
+
+softdepend:
+  - floodgate
+  - luckperms
+
+permissions:
+  grumbot.feedback:
+    description: Receive moderation broadcasts
+    default: op
+  grumbot.commands.verbal:
+    description: Use /verbal
+    default: op
+  grumbot.commands.warn:
+    description: Use /warn
+    default: op
+  grumbot.commands.mute:
+    description: Use /mute
+    default: op
+  grumbot.commands.ban:
+    description: Use /ban
+    default: op
+  grumbot.commands.tempban:
+    description: Use /tempban
+    default: op
+  grumbot.commands.unmute:
+    description: Use /unmute
+    default: op
+  grumbot.commands.unban:
+    description: Use /unban
+    default: op
