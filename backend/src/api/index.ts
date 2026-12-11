@@ -1,7 +1,6 @@
 import { Client } from "discord.js";
 import express from "express";
 import path from "path";
-import fs from "fs";
 import mcRouter from "./routes/mc.js";
 import youtubeRouter from "./routes/youtube.js";
 import leaderboardRouter from "./routes/leaderboard.js";
@@ -56,28 +55,6 @@ export default (client: Client) => {
       return next();
     }
   });
-
-  // liveatlas
-  const liveatlasDir = path.join(ROOT_DIR, "liveatlas");
-  app.get("/liveatlas/*path", (req, res, next) => {
-    const requestedPath = path.join(
-      liveatlasDir,
-      req.path.replace("/liveatlas/", ""),
-    );
-
-    if (fs.existsSync(requestedPath) && fs.statSync(requestedPath).isFile()) {
-      return next();
-    }
-
-    return res.sendFile(path.join(liveatlasDir, "index.html"));
-  });
-  app.use(
-    "/liveatlas",
-    express.static(liveatlasDir, {
-      redirect: false,
-      extensions: ["html", "htm"],
-    }),
-  );
 
   const uploadsDir = path.join(ROOT_DIR, "uploads");
   app.use(

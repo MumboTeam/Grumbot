@@ -20,18 +20,6 @@ const nextConfig: NextConfig = {
         destination: "http://localhost:8000/api/auth/logout",
       },
       {
-        source: "/liveatlas/:path*",
-        destination: "http://localhost:8000/liveatlas/:path*",
-      },
-      {
-        source: "/map/survival/:path*",
-        destination: "http://98.142.0.230:8080/:path*",
-      },
-      {
-        source: "/map/creative/:path*",
-        destination: "http://172.240.53.201:8080/:path*",
-      },
-      {
         source: "/uploads/:path*",
         destination: "http://localhost:8000/uploads/:path*",
       },
