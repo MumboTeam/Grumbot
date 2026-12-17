@@ -6,7 +6,7 @@ The multi-purpose bot for the Mumbo Jumbo Discord.
 
 `backend/` - Discord bot and API (TypeScript, discord.js)\
 `web/` - Web frontend: leaderboard, stats, member pages (Next.js)\
-`minecraft/` - Server-side plugin/mod for Fabric and Paper (Java)
+`minecraft/` - Server-side plugin/mod for Fabric, Paper and Velocity (Java)
 
 ## Setup
 

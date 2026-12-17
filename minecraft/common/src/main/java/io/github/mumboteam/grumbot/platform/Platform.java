@@ -7,11 +7,11 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Everything the core needs from the server, implemented once per platform (Fabric, Paper).
+ * Everything the core needs from the server, implemented once per platform (Fabric, Paper, Velocity).
  * Keep this small: add a method here only when the core genuinely needs it.
  */
 public interface Platform {
-    /** Human-readable platform name, e.g. "Fabric" or "Paper". */
+    /** Human-readable platform name, e.g. "Fabric", "Paper" or "Velocity". */
     String name();
 
     String minecraftVersion();

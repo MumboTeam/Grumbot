@@ -17,9 +17,9 @@ plugins {
 
 rootProject.name = "grumbot"
 
-include("common", "paper", "fabric")
+include("common", "paper", "velocity", "fabric")
 
-// Stonecutter only manages the Fabric module; common and paper are ordinary single-version projects.
+// Stonecutter only manages the Fabric module; common, paper and velocity are ordinary single-version projects.
 stonecutter {
     create(":fabric") {
         // Add older/newer versions here later, e.g. versions("1.21.11", "26.2", "26.3")

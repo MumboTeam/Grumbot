@@ -1,6 +1,7 @@
 plugins {
     id("com.gradleup.shadow") version "9.6.1" apply false
     id("xyz.jpenilla.run-paper") version "3.1.0" apply false
+    id("xyz.jpenilla.run-velocity") version "3.1.0" apply false
 }
 
 subprojects {
@@ -17,7 +18,8 @@ if (gradle.startParameter.currentDir == rootDir) {
         throw GradleException(
             "Start a specific server with its full task path instead of '${bare.joinToString()}':\n" +
                 fabricVersions.joinToString("") { "  ./gradlew :fabric:$it:runServer\n" } +
-                "  ./gradlew :paper:runServer"
+                "  ./gradlew :paper:runServer\n" +
+                "  ./gradlew :velocity:runVelocity"
         )
     }
 }

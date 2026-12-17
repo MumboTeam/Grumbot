@@ -1,0 +1,12 @@
+{
+  "id": "grumbot",
+  "name": "Grumbot",
+  "version": "${version}",
+  "description": "Grumbot, but Minecraft! Manages whitelisting and infractions!",
+  "authors": ["FortP", "JoeGaming"],
+  "dependencies": [
+    { "id": "floodgate", "optional": true },
+    { "id": "luckperms", "optional": true }
+  ],
+  "main": "io.github.mumboteam.grumbot.velocity.GrumbotVelocity"
+}
