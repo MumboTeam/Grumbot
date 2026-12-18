@@ -23,7 +23,7 @@ include("common", "paper", "velocity", "fabric")
 stonecutter {
     create(":fabric") {
         // Add older/newer versions here later, e.g. versions("1.21.11", "26.2", "26.3")
-        versions("26.3")
+        versions("26.3", "26.4.1")
         vcsVersion = "26.3"
     }
 }

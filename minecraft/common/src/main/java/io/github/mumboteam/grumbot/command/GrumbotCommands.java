@@ -25,8 +25,9 @@ import java.util.function.Function;
 
 /**
  * The moderation commands, defined once. Fabric and Paper both use Brigadier, so each platform only
- * supplies its command source type {@code S} and how to turn it into an {@link Actor}. Only built-in
- * Brigadier argument types are used, so vanilla and Bedrock (Geyser) clients understand the tree.
+ * supplies its command source type {@code S}, how to turn it into an {@link Actor} and the
+ * {@link CommandTypes} it accepts. Only string arguments are used, so vanilla and Bedrock (Geyser)
+ * clients understand the tree.
  */
 public final class GrumbotCommands<S> {
     private static final String PLAYER = "Player";
@@ -36,11 +37,13 @@ public final class GrumbotCommands<S> {
     private final Platform platform;
     private final ModerationService moderation;
     private final Function<S, Actor> actor;
+    private final CommandTypes types;
 
-    public GrumbotCommands(Platform platform, ModerationService moderation, Function<S, Actor> actor) {
+    public GrumbotCommands(Platform platform, ModerationService moderation, Function<S, Actor> actor, CommandTypes types) {
         this.platform = platform;
         this.moderation = moderation;
         this.actor = actor;
+        this.types = types;
     }
 
     /** {@code /verbal /warn /mute /ban /tempban /unmute /unban}, in that order. */
@@ -53,16 +56,16 @@ public final class GrumbotCommands<S> {
     }
 
     private LiteralArgumentBuilder<S> command(InfractionAction action) {
-        ArgumentBuilder<S, ?> reason = RequiredArgumentBuilder.<S, String>argument(REASON, StringArgumentType.greedyString())
+        ArgumentBuilder<S, ?> reason = RequiredArgumentBuilder.<S, String>argument(REASON, types.greedyString())
                 .executes(ctx -> execute(ctx, action));
         ArgumentBuilder<S, ?> afterPlayer = action.needsLength()
-                ? RequiredArgumentBuilder.<S, String>argument(LENGTH, StringArgumentType.word()).then(reason)
+                ? RequiredArgumentBuilder.<S, String>argument(LENGTH, types.word()).then(reason)
                 : reason;
 
         return LiteralArgumentBuilder.<S>literal(action.command())
-                .requires(source -> actor.apply(source).hasPermission(action.permission()))
-                .then(RequiredArgumentBuilder.<S, String>argument(PLAYER, StringArgumentType.word())
-                        .suggests(onlinePlayerNames())
+                .requires(types.adapter().requirement(action.permission(), source -> actor.apply(source).hasPermission(action.permission())))
+                .then(RequiredArgumentBuilder.<S, String>argument(PLAYER, types.word())
+                        .suggests(types.adapter().suggestions(onlinePlayerNames()))
                         .then(afterPlayer));
     }
 

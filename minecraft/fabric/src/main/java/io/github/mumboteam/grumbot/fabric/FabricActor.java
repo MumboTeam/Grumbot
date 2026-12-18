@@ -3,8 +3,8 @@ package io.github.mumboteam.grumbot.fabric;
 import io.github.mumboteam.grumbot.platform.Actor;
 import io.github.mumboteam.grumbot.platform.GrumbotPlayer;
 import io.github.mumboteam.grumbot.text.Text;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 
@@ -14,6 +14,15 @@ import java.util.Optional;
 record FabricActor(CommandSourceStack source) implements Actor {
     /** Without a permissions mod, moderators and above get every Grumbot permission. */
     static final PermissionLevel DEFAULT_LEVEL = PermissionLevel.MODERATORS;
+
+    /**
+     * Fabric API permission id for a node: {@code grumbot.commands.ban} becomes {@code grumbot:commands/ban},
+     * which LuckPerms checks as {@code grumbot.commands.ban} again.
+     */
+    static Identifier permissionId(String node) {
+        int dot = node.indexOf('.');
+        return Identifier.fromNamespaceAndPath(node.substring(0, dot), node.substring(dot + 1).replace('.', '/'));
+    }
 
     static Actor of(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
@@ -27,7 +36,7 @@ record FabricActor(CommandSourceStack source) implements Actor {
 
     @Override
     public boolean hasPermission(String node) {
-        return Permissions.check(source, node, DEFAULT_LEVEL);
+        return source.checkPermission(permissionId(node), DEFAULT_LEVEL);
     }
 
     @Override

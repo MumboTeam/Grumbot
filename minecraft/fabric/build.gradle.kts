@@ -24,11 +24,8 @@ dependencies {
 
     // Use mod* configurations even on 26.1+; loom-back-compat converts them
     modImplementation("net.fabricmc:fabric-loader:${sc.properties.get<String>("deps.fabric_loader")}")
-    fapi("fabric-api-base", "fabric-lifecycle-events-v1", "fabric-networking-api-v1", "fabric-message-api-v1", "fabric-command-api-v2")
-
-    // Permission checks that work with LuckPerms and other permission mods; bundled inside our jar
-    modImplementation("me.lucko:fabric-permissions-api:${sc.properties.get<String>("deps.fabric_permissions_api")}")
-    include("me.lucko:fabric-permissions-api:${sc.properties.get<String>("deps.fabric_permissions_api")}")
+    // fabric-permission-api-v1: permission checks that work with LuckPerms and other permission mods
+    fapi("fabric-api-base", "fabric-lifecycle-events-v1", "fabric-networking-api-v1", "fabric-message-api-v1", "fabric-command-api-v2", "fabric-permission-api-v1")
 
     // The shaded common jar (Redis client relocated inside it), nested in our jar
     val common = project(path = ":common", configuration = "shadowRuntimeElements")

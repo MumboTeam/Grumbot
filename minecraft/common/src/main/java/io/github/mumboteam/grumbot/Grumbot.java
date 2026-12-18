@@ -2,6 +2,7 @@ package io.github.mumboteam.grumbot;
 
 import io.github.mumboteam.grumbot.api.ApiClient;
 import io.github.mumboteam.grumbot.command.GrumbotCommands;
+import io.github.mumboteam.grumbot.command.CommandTypes;
 import io.github.mumboteam.grumbot.config.ConfigManager;
 import io.github.mumboteam.grumbot.config.GrumbotConfig;
 import io.github.mumboteam.grumbot.login.LoginDecision;
@@ -92,6 +93,10 @@ public final class Grumbot {
     }
 
     public <S> GrumbotCommands<S> commands(Function<S, Actor> actor) {
-        return new GrumbotCommands<>(platform, moderation, actor);
+        return commands(actor, CommandTypes.BRIGADIER);
+    }
+
+    public <S> GrumbotCommands<S> commands(Function<S, Actor> actor, CommandTypes types) {
+        return new GrumbotCommands<>(platform, moderation, actor, types);
     }
 }

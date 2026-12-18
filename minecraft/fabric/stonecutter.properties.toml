@@ -1,9 +1,12 @@
 # Shared by every Fabric version; per-version values go in the tables below.
 # See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
-deps.fabric_loader = "0.20.0"
+deps.fabric_loader = "0.20.1"
 
 ["26.3"]
 # Minecraft range written into fabric.mod.json
 mod.mc_compat = "~26.3"
 deps.fabric_api = "0.163.0+26.3"
-deps.fabric_permissions_api = "0.7.0"
+
+["26.4.1"]
+mod.mc_compat = "~26.4.1"
+deps.fabric_api = "0.170.0+26.4.1"

@@ -8,6 +8,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /** The joining player's profile, needed for the whitelist check at login. */
 @Mixin(ServerLoginPacketListenerImpl.class)
 public interface LoginProfileAccessor {
+    // Renamed to resolvedUserProfile in 26.4.1
+    //? if >=26.4.1 {
+    /*@Accessor("resolvedUserProfile")
+    *///?} else
     @Accessor("authenticatedProfile")
     GameProfile grumbot$getAuthenticatedProfile();
 }
