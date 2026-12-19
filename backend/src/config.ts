@@ -87,6 +87,7 @@ interface Secrets {
   redisTls: boolean;
   redisServername: string;
   youtubeCallbackUrl: string;
+  youtubeHubSecret: string;
   discordApiUrl: string;
   discordRedirectUrl: string;
   encryptionKey: string;

@@ -27,7 +27,7 @@ export default (client: Client) => {
   app.use("/api/mc", mcRouter(client));
   app.use(
     "/api/youtube",
-    express.text({ type: "application/atom+xml" }),
+    express.raw({ type: "application/atom+xml" }),
     youtubeRouter(client),
   );
   app.use("/api/leaderboard", leaderboardRouter);

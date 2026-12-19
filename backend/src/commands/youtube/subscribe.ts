@@ -50,17 +50,7 @@ export default {
       await subscribe("subscribe", channelId);
 
       if (channelName) {
-        const sub = await Subscription.findByPk(channelId);
-        if (sub) {
-          sub.channelName = channelName;
-          await sub.save();
-        } else {
-          await Subscription.create({
-            channelId,
-            channelName,
-            expiresAt: new Date(0),
-          });
-        }
+        await Subscription.update({ channelName }, { where: { channelId } });
       }
 
       const reply = new EmbedBuilder()
