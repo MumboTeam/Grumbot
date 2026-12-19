@@ -7,7 +7,7 @@
   "authors": ["FortP", "JoeGaming"],
   "license": "ISC",
   "contact": {
-    "sources": "https://github.com/Fort-P/grumbot"
+    "sources": "https://github.com/MumboTeam/Grumbot"
   },
   "icon": "assets/grumbot/icon.png",
   "environment": "server",

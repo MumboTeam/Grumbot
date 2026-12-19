@@ -1,6 +1,6 @@
 import { execFileSync } from "child_process";
 
-const REPO = "Fort-P/Grumbot";
+const REPO = "MumboTeam/Grumbot";
 const REPO_URL = `https://github.com/${REPO}`;
 
 /** Returns null if Git isn't available, so it can't break the build. */
