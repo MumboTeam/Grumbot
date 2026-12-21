@@ -13,7 +13,7 @@ import type { MemberInfo } from "../../../../backend/src/api/routes/members";
 import type {
   AggregatedStats,
   MinecraftStatCategory,
-} from "../../../../backend/src/misc_actions/import_mc_stats";
+} from "../../../../backend/src/misc_actions/extract_mc_stats";
 import { translateStatKey } from "@/lib/statTranslation";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
@@ -59,7 +59,7 @@ export default function SpooncraftPersonalStats({
   );
 
   const { data: statistics } = useSWR<AggregatedStats | null>(
-    `/mcstats/${selectedWorld}.json`,
+    `https://files.grum.bot.nu/mcstats/${encodeURIComponent(selectedWorld)}.json`,
     fetcher,
   );
 

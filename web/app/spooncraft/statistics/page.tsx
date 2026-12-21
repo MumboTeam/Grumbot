@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { getFormatterForStat } from "@/lib/statFormatter";
 import Link from "next/link";
 import useSWR from "swr";
-import type { AggregatedStats } from "../../../../backend/src/misc_actions/import_mc_stats";
+import type { AggregatedStats } from "../../../../backend/src/misc_actions/extract_mc_stats";
 import SelectMenu from "@/app/components/SelectMenu";
 import type { MemberInstance } from "../../../../backend/src/models/member";
 import MinecraftHead from "@/app/components/MinecraftHead";
@@ -27,7 +27,7 @@ export default function Statistics() {
 
   const [selectedWorld, setSelectedWorld] = useState(worlds[0]);
   const { data: statistics } = useSWR<AggregatedStats | null>(
-    `/mcstats/${selectedWorld}.json`,
+    `https://files.grum.bot.nu/mcstats/${encodeURIComponent(selectedWorld)}.json`,
     fetcher,
   );
 
