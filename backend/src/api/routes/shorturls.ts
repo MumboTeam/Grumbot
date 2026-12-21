@@ -1,8 +1,7 @@
-import express, { Request, Response, NextFunction } from "express";
+import express, { Request, Response } from "express";
 import { Client } from "discord.js";
 import db from "../../models/index.js";
-import { requireSession } from "../middleware/auth.js";
-import { getMemberPermissions } from "../../utils/permissions.js";
+import { requirePermissions } from "../middleware/auth.js";
 import { logger } from "../../utils/logger.js";
 import { Op } from "sequelize";
 
@@ -12,22 +11,7 @@ const router = express.Router();
 export default (client: Client) => {
   // Are we staff?
   router.use(
-    requireSession,
-    (req: Request, res: Response, next: NextFunction) => {
-      if (!req.member) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-      const permissions = getMemberPermissions(client, req.member.id);
-      if (
-        !permissions.includes("admin") &&
-        !permissions.includes("moderator") &&
-        !permissions.includes("spooncraft") &&
-        !permissions.includes("events")
-      ) {
-        return res.status(403).json({ error: "Forbidden" });
-      }
-      next();
-    },
+    requirePermissions(client, ["admin", "moderator", "spooncraft", "events"]),
   );
 
   router.get("/", async (req: Request, res: Response) => {

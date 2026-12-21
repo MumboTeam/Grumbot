@@ -12,6 +12,7 @@ import { GENERIC_ISSUE, INVALID_DURRATION } from "../../templates/errors.js";
 import { toMillis, fromMillis } from "../../utils/time.js";
 import { logger } from "../../utils/logger.js";
 import config from "../../config.js";
+import type { Permission } from "../../utils/permissions.js";
 
 export default {
   deployOptions: { main: true, staff: true },
@@ -59,7 +60,7 @@ export default {
     const duration = durationStr ? toMillis(durationStr) : null;
 
     try {
-      const requiredPerms =
+      const requiredPerms: Permission[] =
         context === "spooncraft"
           ? ["spooncraft"]
           : context === "events"

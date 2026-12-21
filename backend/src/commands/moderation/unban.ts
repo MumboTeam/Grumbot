@@ -11,6 +11,7 @@ import { executeModerationAction } from "../../services/commands/moderationServi
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { logger } from "../../utils/logger.js";
+import type { Permission } from "../../utils/permissions.js";
 
 export default {
   deployOptions: { main: true, staff: true },
@@ -50,7 +51,7 @@ export default {
     const context = interaction.options.getString("context") || "discord";
 
     try {
-      const requiredPerms =
+      const requiredPerms: Permission[] =
         context === "spooncraft"
           ? ["spooncraft"]
           : context === "events"

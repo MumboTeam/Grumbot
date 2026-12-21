@@ -11,6 +11,7 @@ import { executeModerationAction } from "../../services/commands/moderationServi
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { logger } from "../../utils/logger.js";
 import config from "../../config.js";
+import { Permission } from "../../utils/permissions.js";
 
 export default {
   deployOptions: { main: true, staff: true },
@@ -58,7 +59,7 @@ export default {
       //     : context === "events"
       //       ? ["events"]
       //       : ["moderator"];
-      const requiredPerms = ["moderator"];
+      const requiredPerms: Permission[] = ["moderator"];
 
       const result = await validatePermissions(
         interaction,

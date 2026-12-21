@@ -3,7 +3,10 @@ import { Client, RoleColors } from "discord.js";
 import db from "../../models/index.js";
 import { MemberInstance } from "../../models/member.js";
 import { requireSession, loadSession } from "../middleware/auth.js";
-import { getMemberPermissions } from "../../utils/permissions.js";
+import {
+  getMemberPermissions,
+  type Permission,
+} from "../../utils/permissions.js";
 import { Op, WhereOptions } from "sequelize";
 import config from "../../config.js";
 import { levelForXp, xpForLevel } from "../../xp/index.js";
@@ -31,7 +34,7 @@ export interface MemberInfo {
   bedrockId?: string | null;
   bedrockUsername?: string | null;
   infractions?: CaseInstance[];
-  permissions?: string[];
+  permissions?: Permission[];
 }
 
 export interface MemberListResponse {

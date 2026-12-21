@@ -1,9 +1,8 @@
 import express, { Request, Response } from "express";
 import { Client } from "discord.js";
-import { requireSession } from "../middleware/auth.js";
+import { requirePermissions } from "../middleware/auth.js";
 import db from "../../models/index.js";
 import { XpMultiplierInstance } from "../../models/xpMultiplier.js";
-import { getMemberPermissions } from "../../utils/permissions.js";
 import xpService from "../../services/xpService.js";
 import { logger } from "../../utils/logger.js";
 
@@ -11,44 +10,42 @@ const { XpMultiplier, sequelize } = db;
 const router = express.Router();
 
 export default (client: Client) => {
-  router.get("/xp/multipliers", async (req: Request, res: Response) => {
-    try {
-      const multipliers = await XpMultiplier.findAll();
+  router.get(
+    "/xp/multipliers",
+    requirePermissions(client, ["admin"]),
+    async (req: Request, res: Response) => {
+      try {
+        const multipliers = await XpMultiplier.findAll();
 
-      const payload = {
-        global: 1,
-        roles: [] as { id: string; value: number }[],
-        channels: [] as { id: string; value: number }[],
-      };
+        const payload = {
+          global: 1,
+          roles: [] as { id: string; value: number }[],
+          channels: [] as { id: string; value: number }[],
+        };
 
-      multipliers.forEach((m: XpMultiplierInstance) => {
-        if (m.type === "global") {
-          payload.global = m.value;
-        } else if (m.type === "role") {
-          payload.roles.push({ id: m.targetId, value: m.value });
-        } else if (m.type === "channel") {
-          payload.channels.push({ id: m.targetId, value: m.value });
-        }
-      });
+        multipliers.forEach((m: XpMultiplierInstance) => {
+          if (m.type === "global") {
+            payload.global = m.value;
+          } else if (m.type === "role") {
+            payload.roles.push({ id: m.targetId, value: m.value });
+          } else if (m.type === "channel") {
+            payload.channels.push({ id: m.targetId, value: m.value });
+          }
+        });
 
-      res.json(payload);
-    } catch (error) {
-      logger.error("Error fetching XP multipliers:", error);
-      res.status(500).json({ error: "Internal Server Error" });
-    }
-  });
+        res.json(payload);
+      } catch (error) {
+        logger.error("Error fetching XP multipliers:", error);
+        res.status(500).json({ error: "Internal Server Error" });
+      }
+    },
+  );
 
   router.post(
     "/xp/multipliers",
-    requireSession,
+    requirePermissions(client, ["admin"]),
     async (req: Request, res: Response) => {
       try {
-        // Check Admin Permissions
-        const perms = getMemberPermissions(client, req.member!.id);
-        if (!perms.includes("admin")) {
-          return res.status(403).json({ error: "Forbidden" });
-        }
-
         const { global, roles, channels } = req.body;
 
         // Validation

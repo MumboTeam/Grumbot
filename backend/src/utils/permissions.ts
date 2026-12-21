@@ -2,10 +2,17 @@ import { Client } from "discord.js";
 import config from "../config.js";
 import { logger } from "./logger.js";
 
+export type Permission =
+  | "admin"
+  | "spooncraftAdmin"
+  | "moderator"
+  | "spooncraft"
+  | "events";
+
 export const getMemberPermissions = (
   client: Client,
   memberId: string,
-): string[] => {
+): Permission[] => {
   if (config.permissions.devIds.includes(memberId)) {
     return ["admin", "moderator", "spooncraftAdmin", "spooncraft", "events"];
   }
@@ -15,7 +22,7 @@ export const getMemberPermissions = (
     if (guild) {
       const guildMember = guild.members.cache.get(memberId);
       if (guildMember) {
-        const perms = new Set<string>();
+        const perms = new Set<Permission>();
 
         if (guildMember.roles.cache.has(config.permissions?.admin)) {
           perms.add("admin");

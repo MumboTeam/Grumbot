@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { Client, Role, ChannelType } from "discord.js";
 import config from "../../config.js";
 import { logger } from "../../utils/logger.js";
+import { requirePermissions } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -27,56 +28,64 @@ export interface ServerChannel {
 }
 
 export default (client: Client) => {
-  router.get("/roles", async (req: Request, res: Response) => {
-    try {
-      const guild = client.guilds.cache.get(config.guildId);
-      if (!guild) {
-        return res.status(404).json({ error: "Guild not found" });
+  router.get(
+    "/roles",
+    requirePermissions(client, ["admin"]),
+    async (req: Request, res: Response) => {
+      try {
+        const guild = client.guilds.cache.get(config.guildId);
+        if (!guild) {
+          return res.status(404).json({ error: "Guild not found" });
+        }
+
+        await guild.roles.fetch();
+
+        const roles = guild.roles.cache
+          .filter((role: Role) => role.name !== "@everyone" && !role.managed)
+          .sort((a, b) => b.position - a.position)
+          .map((role: Role) => ({
+            id: role.id,
+            name: role.name,
+            color: role.hexColor,
+            icon: role.iconURL(),
+          }));
+
+        res.json(roles);
+      } catch (error) {
+        logger.error("Error fetching roles:", error);
+        res.status(500).json({ error: "Internal Server Error" });
       }
+    },
+  );
 
-      await guild.roles.fetch();
+  router.get(
+    "/channels",
+    requirePermissions(client, ["admin"]),
+    async (req: Request, res: Response) => {
+      try {
+        const guild = client.guilds.cache.get(config.guildId);
+        if (!guild) {
+          return res.status(404).json({ error: "Guild not found" });
+        }
 
-      const roles = guild.roles.cache
-        .filter((role: Role) => role.name !== "@everyone" && !role.managed)
-        .sort((a, b) => b.position - a.position)
-        .map((role: Role) => ({
-          id: role.id,
-          name: role.name,
-          color: role.hexColor,
-          icon: role.iconURL(),
-        }));
+        await guild.channels.fetch();
 
-      res.json(roles);
-    } catch (error) {
-      logger.error("Error fetching roles:", error);
-      res.status(500).json({ error: "Internal Server Error" });
-    }
-  });
+        const channels = guild.channels.cache
+          .filter((channel) => channel.isSendable())
+          .map((channel) => ({
+            id: channel.id,
+            name: channel.name,
+            type: channel.type,
+            parentId: channel.parentId,
+          }));
 
-  router.get("/channels", async (req: Request, res: Response) => {
-    try {
-      const guild = client.guilds.cache.get(config.guildId);
-      if (!guild) {
-        return res.status(404).json({ error: "Guild not found" });
+        res.json(channels);
+      } catch (error) {
+        logger.error("Error fetching channels:", error);
+        res.status(500).json({ error: "Internal Server Error" });
       }
-
-      await guild.channels.fetch();
-
-      const channels = guild.channels.cache
-        .filter((channel) => channel.isSendable())
-        .map((channel) => ({
-          id: channel.id,
-          name: channel.name,
-          type: channel.type,
-          parentId: channel.parentId,
-        }));
-
-      res.json(channels);
-    } catch (error) {
-      logger.error("Error fetching channels:", error);
-      res.status(500).json({ error: "Internal Server Error" });
-    }
-  });
+    },
+  );
 
   return router;
 };

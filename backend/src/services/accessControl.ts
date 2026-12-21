@@ -11,7 +11,7 @@ import {
   BOT_ROLE_ISSUE,
   INSUFFICIENT_PERMISSIONS,
 } from "../templates/errors.js";
-import { getMemberPermissions } from "../utils/permissions.js";
+import { getMemberPermissions, type Permission } from "../utils/permissions.js";
 import { logger } from "../utils/logger.js";
 
 type CheckRolesSuccessWithMember = {
@@ -40,20 +40,20 @@ type CheckRolesFailure = { ok: false; reply: InteractionReplyOptions };
  */
 export async function validatePermissions(
   interaction: ChatInputCommandInteraction,
-  permissions: string[],
+  permissions: Permission[],
   action: string,
   targetUser: User,
 ): Promise<CheckRolesSuccessWithMember | CheckRolesFailure>;
 
 export async function validatePermissions(
   interaction: ChatInputCommandInteraction,
-  permissions: string[],
+  permissions: Permission[],
   action?: string,
 ): Promise<CheckRolesSuccess | CheckRolesFailure>;
 
 export async function validatePermissions(
   interaction: ChatInputCommandInteraction,
-  permissions: string[],
+  permissions: Permission[],
   action: string = "moderate",
   targetUser?: User | null,
 ): Promise<

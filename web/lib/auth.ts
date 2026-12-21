@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { MemberInfo } from "../../backend/src/api/routes/members";
+import type { Permission } from "../../backend/src/utils/permissions";
 
 /**
  * Server-side blocking based on roles.
@@ -10,7 +11,7 @@ import type { MemberInfo } from "../../backend/src/api/routes/members";
  * // Inside a server component:
  * await requireRoles(["admin", "moderator"]);
  */
-export async function requireRoles(roles: string[]) {
+export async function requireRoles(roles: Permission[]) {
   const cookieStore = await cookies();
 
   const cookieHeader = cookieStore

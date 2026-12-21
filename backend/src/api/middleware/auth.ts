@@ -3,6 +3,11 @@ import db from "../../models/index.js";
 import discordUser from "../../services/discordUser.js";
 import { decrypt, encrypt } from "../../utils/crypto.js";
 import { logger } from "../../utils/logger.js";
+import { Client } from "discord.js";
+import {
+  getMemberPermissions,
+  type Permission,
+} from "../../utils/permissions.js";
 
 const { ApiKey } = db;
 
@@ -100,6 +105,17 @@ export const requireSession = [
   (req: Request, res: Response, next: NextFunction) => {
     if (!req.member) {
       return res.status(401).json({ error: "Unauthorized" });
+    }
+    next();
+  },
+];
+
+export const requirePermissions = (client: Client, allowed: Permission[]) => [
+  ...requireSession,
+  (req: Request, res: Response, next: NextFunction) => {
+    const perms = getMemberPermissions(client, req.member!.id);
+    if (!allowed.some((p) => perms.includes(p))) {
+      return res.status(403).json({ error: "Forbidden" });
     }
     next();
   },
