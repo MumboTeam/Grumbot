@@ -40,6 +40,9 @@ buildShareChannelId = "BUILD_SHARE_CHANNEL_ID"
 # Emoji to use for Build voting
 buildShareEmoji = "🔥"
 
+# General Images Channel
+genImagesChannelId = "GEN_IMAGES_CHANNEL_ID"
+
 
 ## #############################################
 ## Ignored Channels

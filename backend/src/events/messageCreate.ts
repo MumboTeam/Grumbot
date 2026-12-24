@@ -7,6 +7,7 @@ import * as AccountLink from "../services/accountLink.js";
 import { editReason as editDcReason } from "../notebooks/dcNotebook.js";
 import { editReason as editMcReason } from "../notebooks/mcNotebook.js";
 import { editReason as editEventsReason } from "../notebooks/eventsNotebook.js";
+import { filterMessage } from "../services/mimeFilter.js";
 import { logger } from "../utils/logger.js";
 import { ROOT_DIR } from "../utils/paths.js";
 import fs from "fs/promises";
@@ -40,6 +41,11 @@ export default {
     }
 
     if (message.guildId == config.guildId) {
+      if (message.channelId == config.genImagesChannelId) {
+        const filtered = await filterMessage(message);
+        if (filtered) return;
+      }
+
       xp.onMessage(message).catch(logger.error);
 
       // Track message count

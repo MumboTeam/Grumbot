@@ -14,10 +14,10 @@ interface AppConfig {
   honeypotThreadId: string;
   mcNotebookChannelId: string;
   eventsNotebookChannelId: string;
-  videoAlertChannelId: string;
   rankCheckChannelId: string;
   buildShareChannelId: string;
   buildShareEmoji: string;
+  genImagesChannelId: string;
   ignoredChannels: string[];
   minecraft: {
     FgPrefix: string;
