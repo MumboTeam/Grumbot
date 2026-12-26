@@ -4,6 +4,8 @@ import { useState, useMemo } from "react";
 import { getFormatterForStat } from "@/lib/statFormatter";
 import Link from "next/link";
 import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import type { AggregatedStats } from "../../../../backend/src/misc_actions/extract_mc_stats";
 import SelectMenu from "@/app/components/SelectMenu";
 import type { MemberInstance } from "../../../../backend/src/models/member";
@@ -12,10 +14,12 @@ import StatSearchCombobox, {
   type StatSelection,
 } from "@/app/components/StatSearchCombobox";
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
-
 export default function Statistics() {
-  const { data: uuidmap } = useSWR("/api/members/uuidmap", fetcher);
+  const {
+    data: uuidmap,
+    error: uuidmapError,
+    mutate: mutateUuidmap,
+  } = useSWR("/api/members/uuidmap", fetcher);
   const uuidToMemberMap: Record<string, MemberInstance> = uuidmap;
   const worlds = [
     "Spooncraft Season 5",
@@ -26,7 +30,11 @@ export default function Statistics() {
   ];
 
   const [selectedWorld, setSelectedWorld] = useState(worlds[0]);
-  const { data: statistics } = useSWR<AggregatedStats | null>(
+  const {
+    data: statistics,
+    error: statisticsError,
+    mutate: mutateStatistics,
+  } = useSWR<AggregatedStats | null>(
     `https://files.grum.bot.nu/mcstats/${encodeURIComponent(selectedWorld)}.json`,
     fetcher,
   );
@@ -85,7 +93,15 @@ export default function Statistics() {
         </div>
 
         <div className="flex flex-col overflow-hidden rounded-3xl bg-background text-foreground shadow-xl/30">
-          {isLoading ? (
+          {isLoading && (uuidmapError || statisticsError) ? (
+            <ErrorState
+              message="Couldn't load statistics."
+              onRetry={() => {
+                if (uuidmapError) mutateUuidmap();
+                if (statisticsError) mutateStatistics();
+              }}
+            />
+          ) : isLoading ? (
             Array.from({ length: 12 }).map((_, i) => (
               <div
                 key={i}
@@ -111,39 +127,52 @@ export default function Statistics() {
               const discordMember =
                 uuidToMemberMap[row.player.replaceAll("-", "")];
 
+              const content = (
+                <div className="flex items-center justify-between p-4">
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <span className="label-align min-w-14 text-right text-3xl font-bold">
+                      {index + 1}.
+                    </span>
+                    <MinecraftHead uuid={row.player} className="size-8" />
+                    <div className="flex flex-col overflow-hidden">
+                      <span className="overflow-hidden font-mono text-xl font-bold text-nowrap text-ellipsis">
+                        {discordMember
+                          ? row.player.replaceAll("-", "") ===
+                            discordMember?.javaId
+                            ? discordMember?.javaUsername
+                            : discordMember?.bedrockUsername
+                          : "Unknown member"}
+                      </span>
+                      <span className="overflow-hidden font-mono text-sm text-nowrap text-ellipsis opacity-70">
+                        {row.player}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="pr-7 text-lg font-medium">
+                    {row.formatted}
+                  </span>
+                </div>
+              );
+
+              if (!discordMember) {
+                return (
+                  <div
+                    key={row.player}
+                    className="odd:bg-stripe-1 even:bg-stripe-2"
+                  >
+                    {content}
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={row.player}
                   className="odd:bg-stripe-1 even:bg-stripe-2"
-                  href={
-                    discordMember
-                      ? `/discord/members/${discordMember?.id}?season=${encodeURIComponent(selectedWorld)}&category=${encodeURIComponent(selected!.category)}&stat=${encodeURIComponent(selected!.stat)}`
-                      : ""
-                  }
+                  href={`/discord/members/${discordMember.id}?season=${encodeURIComponent(selectedWorld)}&category=${encodeURIComponent(selected!.category)}&stat=${encodeURIComponent(selected!.stat)}`}
                 >
-                  <div className="flex items-center justify-between p-4 transition-opacity hover:opacity-80 active:opacity-50">
-                    <div className="flex items-center gap-3 overflow-hidden">
-                      <span className="label-align min-w-14 text-right text-3xl font-bold">
-                        {index + 1}.
-                      </span>
-                      <MinecraftHead uuid={row.player} className="size-8" />
-                      <div className="flex flex-col overflow-hidden">
-                        <span className="overflow-hidden font-mono text-xl font-bold text-nowrap text-ellipsis">
-                          {discordMember
-                            ? row.player.replaceAll("-", "") ===
-                              discordMember?.javaId
-                              ? discordMember?.javaUsername
-                              : discordMember?.bedrockUsername
-                            : "Unknown member"}
-                        </span>
-                        <span className="overflow-hidden font-mono text-sm text-nowrap text-ellipsis opacity-70">
-                          {row.player}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="pr-7 text-lg font-medium">
-                      {row.formatted}
-                    </span>
+                  <div className="transition-opacity hover:opacity-80 active:opacity-50">
+                    {content}
                   </div>
                 </Link>
               );

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import TimeframeSelector, {
   useTimeframe,
 } from "@/app/components/TimeframeSelector";
@@ -24,19 +26,25 @@ type MessagesResponse = {
   members: Record<string, number[]>;
 };
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
-
 export default function MemberStatistics({ member }: { member: MemberInfo }) {
   const timeframe = useTimeframe();
   const { rangeParams } = timeframe;
   const [hoveredLine, setHoveredLine] = useState<string | null>(null);
 
-  const { data: xpData } = useSWR<XpResponse>(
+  const {
+    data: xpData,
+    error: xpError,
+    mutate: mutateXp,
+  } = useSWR<XpResponse>(
     `/api/stats/xp${rangeParams}&memberId=${member.id}`,
     fetcher,
   );
 
-  const { data: messagesData } = useSWR<MessagesResponse>(
+  const {
+    data: messagesData,
+    error: messagesError,
+    mutate: mutateMessages,
+  } = useSWR<MessagesResponse>(
     `/api/stats/messages${rangeParams}&memberId=${member.id}`,
     fetcher,
   );
@@ -64,6 +72,12 @@ export default function MemberStatistics({ member }: { member: MemberInfo }) {
               hoveredLine={hoveredLine}
               setHoveredLine={setHoveredLine}
             />
+          ) : xpError ? (
+            <ErrorState
+              message="Couldn't load this chart."
+              onRetry={() => mutateXp()}
+              className="h-[400px]"
+            />
           ) : (
             <div className="flex h-[400px] animate-pulse items-center justify-center rounded-xl bg-foreground/5">
               <span className="text-sm opacity-30">Loading chart…</span>
@@ -79,6 +93,12 @@ export default function MemberStatistics({ member }: { member: MemberInfo }) {
               timestamps={messagesData.timestamps}
               members={messagesData.members}
               height={400}
+            />
+          ) : messagesError ? (
+            <ErrorState
+              message="Couldn't load this chart."
+              onRetry={() => mutateMessages()}
+              className="h-[400px]"
             />
           ) : (
             <div className="flex h-[400px] animate-pulse items-center justify-center rounded-xl bg-foreground/5">

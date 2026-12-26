@@ -97,9 +97,11 @@ export default function Navigation() {
       icon: "ph:sparkle-bold",
     });
   }
+  // Keep in sync with the roles in manage/urls/layout.tsx
   if (
-    user?.permissions?.includes("admin") ||
-    user?.permissions?.includes("moderator")
+    user?.permissions?.some((permission) =>
+      ["admin", "moderator", "spooncraft", "events"].includes(permission),
+    )
   ) {
     manageItems.push({
       url: "/manage/urls",

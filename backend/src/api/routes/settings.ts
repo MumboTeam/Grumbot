@@ -9,6 +9,14 @@ import { logger } from "../../utils/logger.js";
 const { XpMultiplier, sequelize } = db;
 const router = express.Router();
 
+const isValidValue = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+const isValidMultiplier = (item: unknown): boolean => {
+  const { id, value } = (item ?? {}) as { id?: unknown; value?: unknown };
+  return typeof id === "string" && id !== "" && isValidValue(value);
+};
+
 export default (client: Client) => {
   router.get(
     "/xp/multipliers",
@@ -49,13 +57,19 @@ export default (client: Client) => {
         const { global, roles, channels } = req.body;
 
         // Validation
-        if (typeof global !== "number" || global < 0) {
+        if (!isValidValue(global)) {
           return res.status(400).json({ error: "Invalid global multiplier" });
         }
         if (!Array.isArray(roles) || !Array.isArray(channels)) {
           return res
             .status(400)
             .json({ error: "Invalid roles or channels format" });
+        }
+        // Saving replaces every multiplier, so reject rather than skip bad ones
+        if (![...roles, ...channels].every(isValidMultiplier)) {
+          return res
+            .status(400)
+            .json({ error: "Invalid role or channel multiplier" });
         }
 
         await sequelize.transaction(async (t) => {
@@ -67,21 +81,17 @@ export default (client: Client) => {
           );
 
           for (const role of roles) {
-            if (typeof role.value === "number" && role.value >= 0) {
-              await XpMultiplier.create(
-                { type: "role", targetId: role.id, value: role.value },
-                { transaction: t },
-              );
-            }
+            await XpMultiplier.create(
+              { type: "role", targetId: role.id, value: role.value },
+              { transaction: t },
+            );
           }
 
           for (const channel of channels) {
-            if (typeof channel.value === "number" && channel.value >= 0) {
-              await XpMultiplier.create(
-                { type: "channel", targetId: channel.id, value: channel.value },
-                { transaction: t },
-              );
-            }
+            await XpMultiplier.create(
+              { type: "channel", targetId: channel.id, value: channel.value },
+              { transaction: t },
+            );
           }
         });
 

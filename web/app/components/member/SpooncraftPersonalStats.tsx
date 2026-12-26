@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import SelectMenu from "@/app/components/SelectMenu";
 import StatSearchCombobox, {
   type StatSelection,
@@ -15,8 +17,6 @@ import type {
   MinecraftStatCategory,
 } from "../../../../backend/src/misc_actions/extract_mc_stats";
 import { translateStatKey } from "@/lib/statTranslation";
-
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 interface PersonalStat {
   category: MinecraftStatCategory;
@@ -58,7 +58,11 @@ export default function SpooncraftPersonalStats({
     initialSeason && worlds.includes(initialSeason) ? initialSeason : worlds[0],
   );
 
-  const { data: statistics } = useSWR<AggregatedStats | null>(
+  const {
+    data: statistics,
+    error,
+    mutate,
+  } = useSWR<AggregatedStats | null>(
     `https://files.grum.bot.nu/mcstats/${encodeURIComponent(selectedWorld)}.json`,
     fetcher,
   );
@@ -171,7 +175,12 @@ export default function SpooncraftPersonalStats({
 
       {/* Stats display */}
       <div className="flex flex-col overflow-hidden rounded-xl">
-        {isLoading ? (
+        {isLoading && error ? (
+          <ErrorState
+            message="Couldn't load statistics for this season."
+            onRetry={() => mutate()}
+          />
+        ) : isLoading ? (
           <div className="flex animate-pulse items-center justify-center p-8">
             <span className="text-sm opacity-30">Loading statistics…</span>
           </div>

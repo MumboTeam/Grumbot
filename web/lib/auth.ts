@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { MemberInfo } from "../../backend/src/api/routes/members";
 import type { Permission } from "../../backend/src/utils/permissions";
 
+const API_URL = process.env.API_URL || "http://localhost:8000";
+
 /**
  * Server-side blocking based on roles.
  * Throws 404 immediately if the user doesn't have any of the required roles.
@@ -20,7 +22,7 @@ export async function requireRoles(roles: Permission[]) {
     .join("; ");
 
   try {
-    const res = await fetch("http://localhost:8000/api/members/me", {
+    const res = await fetch(`${API_URL}/api/members/me`, {
       headers: {
         Cookie: cookieHeader,
       },

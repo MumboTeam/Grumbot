@@ -6,8 +6,8 @@ import useSWR from "swr";
 import { AnimatePresence, motion } from "motion/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import SearchBox from "./SearchBox";
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+import ErrorState from "./ErrorState";
+import { fetcher } from "@/lib/fetcher";
 
 interface ShortUrl {
   code: string;
@@ -27,9 +27,13 @@ export default function UrlManager() {
 
   const {
     data: urls,
+    error: loadError,
     mutate,
     isLoading,
-  } = useSWR(`/api/shorturls?searchQuery=${searchQuery}`, fetcher);
+  } = useSWR(
+    `/api/shorturls?searchQuery=${encodeURIComponent(searchQuery)}`,
+    fetcher,
+  );
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUrl, setEditingUrl] = useState<ShortUrl | null>(null);
@@ -37,6 +41,7 @@ export default function UrlManager() {
   const [formData, setFormData] = useState({ code: "", url: "" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
   const handleOpenCreate = async () => {
     setEditingUrl(null);
@@ -63,11 +68,19 @@ export default function UrlManager() {
       !confirm(`Are you sure you want to delete the short URL: /link/${code}?`)
     )
       return;
+    setDeleteError("");
     try {
-      await fetch(`/api/shorturls/${code}`, { method: "DELETE" });
+      const res = await fetch(`/api/shorturls/${encodeURIComponent(code)}`, {
+        method: "DELETE",
+      });
+      // 404 means it's already gone, so just refresh the list
+      if (!res.ok && res.status !== 404) {
+        throw new Error(res.status.toString());
+      }
       mutate();
     } catch (e) {
       console.error(e);
+      setDeleteError(`Couldn't delete /link/${code}. Please try again.`);
     }
   };
 
@@ -79,11 +92,14 @@ export default function UrlManager() {
     try {
       let res;
       if (editingUrl) {
-        res = await fetch(`/api/shorturls/${editingUrl.code}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: formData.url }),
-        });
+        res = await fetch(
+          `/api/shorturls/${encodeURIComponent(editingUrl.code)}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: formData.url }),
+          },
+        );
       } else {
         res = await fetch("/api/shorturls", {
           method: "POST",
@@ -133,8 +149,22 @@ export default function UrlManager() {
           />
         </div>
 
+        {deleteError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-lg bg-red-500/10 p-3 text-sm font-bold text-red-500"
+          >
+            {deleteError}
+          </div>
+        )}
+
         <div className="flex flex-col gap-4">
-          {isLoading ? (
+          {loadError && !urls ? (
+            <ErrorState
+              message="Couldn't load short URLs."
+              onRetry={() => mutate()}
+            />
+          ) : isLoading ? (
             <div className="flex justify-center p-8">
               <Icon
                 icon="ph:spinner-gap-bold"

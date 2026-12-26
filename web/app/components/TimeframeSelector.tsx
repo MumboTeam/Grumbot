@@ -67,6 +67,36 @@ export function useTimeframe() {
   };
 }
 
+/** Only commits complete, in-range dates. Anything else is reverted on blur. */
+function DateInput({
+  value,
+  min,
+  max,
+  onCommit,
+}: {
+  value: string;
+  min?: string;
+  max?: string;
+  onCommit: (value: string) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  return (
+    <input
+      type="date"
+      value={draft ?? value}
+      min={min}
+      max={max}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        if (e.target.value && e.target.validity.valid) onCommit(e.target.value);
+      }}
+      onBlur={() => setDraft(null)}
+      className="cursor-pointer rounded-xl bg-foreground/8 px-3 py-1.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-foreground/12 focus:bg-foreground/12"
+    />
+  );
+}
+
 export default function TimeframeSelector({
   state,
   onInteraction,
@@ -88,21 +118,17 @@ export default function TimeframeSelector({
 
   const customInputs = (
     <div className="mt-2 flex items-center gap-2 rounded-2xl border border-foreground/10 bg-background p-1.5 shadow-xl/30 sm:mt-0 sm:ml-2">
-      <input
-        type="date"
+      <DateInput
         value={customStart}
         max={customEnd}
-        onChange={(e) => setCustomStart(e.target.value)}
-        className="cursor-pointer rounded-xl bg-foreground/8 px-3 py-1.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-foreground/12 focus:bg-foreground/12"
+        onCommit={setCustomStart}
       />
       <span className="px-0.5 text-sm text-foreground/30">→</span>
-      <input
-        type="date"
+      <DateInput
         value={customEnd}
         min={customStart}
         max={today}
-        onChange={(e) => setCustomEnd(e.target.value)}
-        className="cursor-pointer rounded-xl bg-foreground/8 px-3 py-1.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-foreground/12 focus:bg-foreground/12"
+        onCommit={setCustomEnd}
       />
     </div>
   );

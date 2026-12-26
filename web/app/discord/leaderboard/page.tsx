@@ -6,11 +6,9 @@ import RankCard from "../../components/RankCard";
 import { useInView } from "react-intersection-observer";
 import { useEffect } from "react";
 import { motion } from "motion/react";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import type { LeaderboardResponse } from "../../../../backend/src/api/routes/leaderboard";
-
-const PAGE_SIZE = 100;
-
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 const getKey = (pageIndex: number, previousPageData: LeaderboardResponse) => {
   if (previousPageData && previousPageData.page >= previousPageData.totalPages)
@@ -19,7 +17,7 @@ const getKey = (pageIndex: number, previousPageData: LeaderboardResponse) => {
 };
 
 export default function Leaderboard() {
-  const { data, isValidating, size, setSize } = useSWRInfinite(
+  const { data, error, isValidating, mutate, size, setSize } = useSWRInfinite(
     getKey,
     fetcher,
     {
@@ -31,16 +29,16 @@ export default function Leaderboard() {
     },
   );
 
-  const isReachingEnd =
-    data && data[data.length - 1]?.members.length < PAGE_SIZE;
+  const lastPage = data?.[data.length - 1];
+  const isReachingEnd = lastPage && lastPage.page >= lastPage.totalPages;
 
   const [loadingRef, inView] = useInView();
 
   useEffect(() => {
-    if (inView && !isValidating && !isReachingEnd) {
+    if (inView && !isValidating && !isReachingEnd && !error) {
       setSize(size + 1);
     }
-  }, [inView, isReachingEnd, isValidating, setSize, size]);
+  }, [error, inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
     <div className="flex flex-col items-center gap-3 p-4 md:gap-8 md:p-16">
@@ -81,7 +79,7 @@ export default function Leaderboard() {
                 );
               });
             })}
-            {!isReachingEnd && (
+            {!isReachingEnd && !error && (
               <div
                 ref={loadingRef}
                 className="flex justify-center p-5 text-xl font-semibold"
@@ -91,6 +89,15 @@ export default function Leaderboard() {
             )}
           </div>
         </>
+      )}
+
+      {error && (
+        <div className="w-full rounded-3xl bg-background text-foreground shadow-xl/30">
+          <ErrorState
+            message="Couldn't load the leaderboard."
+            onRetry={() => mutate()}
+          />
+        </div>
       )}
     </div>
   );

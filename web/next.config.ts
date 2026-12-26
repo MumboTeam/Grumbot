@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import { createMDX } from "fumadocs-mdx/next";
 
+const API_URL = process.env.API_URL || "http://localhost:8000";
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: import.meta.dirname,
@@ -9,23 +11,23 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://localhost:8000/api/:path*",
+        destination: `${API_URL}/api/:path*`,
       },
       {
         source: "/login",
-        destination: "http://localhost:8000/api/auth",
+        destination: `${API_URL}/api/auth`,
       },
       {
         source: "/logout",
-        destination: "http://localhost:8000/api/auth/logout",
+        destination: `${API_URL}/api/auth/logout`,
       },
       {
         source: "/uploads/:path*",
-        destination: "http://localhost:8000/uploads/:path*",
+        destination: `${API_URL}/uploads/:path*`,
       },
       {
         source: "/link/:code*",
-        destination: "http://localhost:8000/link/:code*",
+        destination: `${API_URL}/link/:code*`,
       },
     ];
   },

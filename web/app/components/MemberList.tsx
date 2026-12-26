@@ -4,14 +4,12 @@ import useSWRInfinite from "swr/infinite";
 import { useInView } from "react-intersection-observer";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import type { MemberListResponse } from "../../../backend/src/api/routes/members";
 import MemberCard from "@/app/components/MemberCard";
 import SearchBox from "@/app/components/SearchBox";
 import PlayerCard from "./PlayerCard";
-
-const PAGE_SIZE = 100;
-
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 type Props = {
   type: "discord" | "spooncraft";
@@ -26,10 +24,10 @@ export default function MemberList({ type }: Props) {
       previousPageData.page >= previousPageData.totalPages
     )
       return null; // reached the end
-    return `/api/members${type === "spooncraft" ? "/spooncraft" : ""}?page=${pageIndex + 1}&searchQuery=${searchQuery}`; // SWR key
+    return `/api/members${type === "spooncraft" ? "/spooncraft" : ""}?page=${pageIndex + 1}&searchQuery=${encodeURIComponent(searchQuery)}`; // SWR key
   };
 
-  const { data, isValidating, size, setSize } = useSWRInfinite(
+  const { data, error, isValidating, mutate, size, setSize } = useSWRInfinite(
     getKey,
     fetcher,
     {
@@ -41,16 +39,16 @@ export default function MemberList({ type }: Props) {
     },
   );
 
-  const isReachingEnd =
-    data && data[data.length - 1]?.members.length < PAGE_SIZE;
+  const lastPage = data?.[data.length - 1];
+  const isReachingEnd = lastPage && lastPage.page >= lastPage.totalPages;
 
   const [loadingRef, inView] = useInView();
 
   useEffect(() => {
-    if (inView && !isValidating && !isReachingEnd) {
+    if (inView && !isValidating && !isReachingEnd && !error) {
       setSize(size + 1);
     }
-  }, [inView, isReachingEnd, isValidating, setSize, size]);
+  }, [error, inView, isReachingEnd, isValidating, setSize, size]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -58,7 +56,9 @@ export default function MemberList({ type }: Props) {
         <span className="text-2xl font-semibold">
           {data
             ? `${data[0].totalMembers} member${data[0].totalMembers !== 1 ? "s" : ""} total`
-            : "Loading members..."}
+            : error
+              ? "Members unavailable"
+              : "Loading members..."}
         </span>
         <SearchBox
           setSearchQuery={setSearchQuery}
@@ -86,7 +86,7 @@ export default function MemberList({ type }: Props) {
                 );
               });
             })}
-            {!isReachingEnd && (
+            {!isReachingEnd && !error && (
               <div
                 ref={loadingRef}
                 className="flex justify-center p-5 text-xl font-semibold"
@@ -96,6 +96,9 @@ export default function MemberList({ type }: Props) {
             )}
           </div>
         </>
+      )}
+      {error && (
+        <ErrorState message="Couldn't load members." onRetry={() => mutate()} />
       )}
     </div>
   );

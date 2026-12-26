@@ -1,6 +1,8 @@
 "use client";
 
 import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import Link from "next/link";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Icon } from "@iconify/react";
@@ -12,8 +14,6 @@ import TimeframeSelector, {
 import MembershipChart from "@/app/components/MembershipChart";
 import MessagesChart from "@/app/components/MessagesChart";
 import type { MemberInfo } from "../../../../backend/src/api/routes/members";
-
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 type XpResponse = {
   start: string;
@@ -108,20 +108,26 @@ export default function DiscordStatistics() {
   const timeframe = useTimeframe();
   const { rangeParams } = timeframe;
 
-  const { data: xpData } = useSWR<XpResponse>(
-    `/api/stats/xp${rangeParams}`,
-    fetcher,
-  );
+  const {
+    data: xpData,
+    error: xpError,
+    mutate: mutateXp,
+  } = useSWR<XpResponse>(`/api/stats/xp${rangeParams}`, fetcher);
 
-  const { data: membershipData } = useSWR<MembershipResponse>(
+  const {
+    data: membershipData,
+    error: membershipError,
+    mutate: mutateMembership,
+  } = useSWR<MembershipResponse>(
     `/api/stats/membership${rangeParams}`,
     fetcher,
   );
 
-  const { data: messagesData } = useSWR<MessagesResponse>(
-    `/api/stats/messages${rangeParams}`,
-    fetcher,
-  );
+  const {
+    data: messagesData,
+    error: messagesError,
+    mutate: mutateMessages,
+  } = useSWR<MessagesResponse>(`/api/stats/messages${rangeParams}`, fetcher);
 
   const top10Ids = useMemo(
     () => (xpData?.members ? Object.keys(xpData.members).slice(0, 10) : []),
@@ -131,7 +137,11 @@ export default function DiscordStatistics() {
   const batchUrl =
     top10Ids.length > 0 ? `/api/members/batch?ids=${top10Ids.join(",")}` : null;
 
-  const { data: batchData } = useSWR<MemberInfo[]>(batchUrl, fetcher);
+  const {
+    data: batchData,
+    error: batchError,
+    mutate: mutateBatch,
+  } = useSWR<MemberInfo[]>(batchUrl, fetcher);
 
   const memberInfo: Record<string, MemberInfo> = useMemo(() => {
     if (!batchData || !Array.isArray(batchData)) return {};
@@ -139,16 +149,31 @@ export default function DiscordStatistics() {
   }, [batchData]);
 
   const isReady = xpData && (!top10Ids.length || batchData);
+  const xpFailed = !isReady && (xpError || batchError);
+  const retryXp = () => {
+    if (xpError) mutateXp();
+    if (batchError) mutateBatch();
+  };
 
   // Weekly highlight data — fixed windows, independent of the timeframe selector
-  const { data: buildData, isLoading: buildLoading } =
-    useSWR<BuildOfTheWeekResponse>("/api/stats/build-of-the-week", fetcher);
-  const { data: rollData, isLoading: rollLoading } = useSWR<OnARollResponse>(
-    "/api/stats/on-a-roll",
-    fetcher,
-  );
-  const { data: improvedData, isLoading: improvedLoading } =
-    useSWR<MostImprovedResponse>("/api/stats/most-improved", fetcher);
+  const {
+    data: buildData,
+    error: buildError,
+    isLoading: buildLoading,
+    mutate: mutateBuild,
+  } = useSWR<BuildOfTheWeekResponse>("/api/stats/build-of-the-week", fetcher);
+  const {
+    data: rollData,
+    error: rollError,
+    isLoading: rollLoading,
+    mutate: mutateRoll,
+  } = useSWR<OnARollResponse>("/api/stats/on-a-roll", fetcher);
+  const {
+    data: improvedData,
+    error: improvedError,
+    isLoading: improvedLoading,
+    mutate: mutateImproved,
+  } = useSWR<MostImprovedResponse>("/api/stats/most-improved", fetcher);
 
   useEffect(() => {
     if (hoveredLine) {
@@ -184,6 +209,12 @@ export default function DiscordStatistics() {
               hoveredLine={hoveredLine}
               setHoveredLine={setHoveredLine}
             />
+          ) : xpFailed ? (
+            <ErrorState
+              message="Couldn't load this chart."
+              onRetry={retryXp}
+              className="h-100"
+            />
           ) : (
             <div className="flex h-100 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
               <span className="text-sm opacity-30">Loading chart…</span>
@@ -197,79 +228,83 @@ export default function DiscordStatistics() {
             <h2 className="shrink-0 p-6 pb-3 text-xl font-bold">Top 10</h2>
 
             <div className="flex-1 overflow-y-auto">
-              {isReady
-                ? top10Ids.map((id, index) => {
-                    const info = memberInfo[id];
-                    const name = info?.displayname ?? id;
-                    const color = info?.color ?? "#888888";
-                    const gain = xpData.totals[id] ?? 0;
+              {isReady ? (
+                top10Ids.map((id, index) => {
+                  const info = memberInfo[id];
+                  const name = info?.displayname ?? id;
+                  const color = info?.color ?? "#888888";
+                  const gain = xpData.totals[id] ?? 0;
 
-                    const isMuted =
-                      hoveredLine !== null && hoveredLine !== name;
+                  const isMuted = hoveredLine !== null && hoveredLine !== name;
 
-                    return (
-                      <Link
-                        key={id}
-                        ref={(el) => {
-                          if (el) {
-                            leaderboardRefs.current[name] = el;
-                          } else {
-                            delete leaderboardRefs.current[name];
-                          }
-                        }}
-                        href={`/discord/members/${id}`}
-                        className={`flex items-center gap-3 px-5 py-3 transition-opacity odd:bg-stripe-1 even:bg-stripe-2 active:opacity-50 ${
-                          isMuted ? "opacity-20" : "hover:opacity-80"
-                        }`}
-                        style={{ borderLeft: `3px solid ${color}` }}
-                        onMouseEnter={() => setHoveredLine(name)}
-                        onMouseLeave={() => {
-                          setHoveredLine((prev) =>
-                            prev === name ? null : prev,
-                          );
-                        }}
-                      >
-                        <span className="w-5 shrink-0 text-right text-sm font-bold opacity-40">
-                          {index + 1}
-                        </span>
-
-                        <div className="size-8 shrink-0 overflow-hidden rounded-full bg-foreground/10">
-                          {info?.avatar && (
-                            <img
-                              src={info.avatar}
-                              alt=""
-                              className="size-full object-cover"
-                            />
-                          )}
-                        </div>
-
-                        <div className="flex min-w-0 flex-col">
-                          <span
-                            className="truncate text-sm font-semibold"
-                            style={{ color }}
-                          >
-                            {name}
-                          </span>
-                          <span className="text-xs opacity-50">
-                            {xpFormatter.format(gain)} XP
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })
-                : Array.from({ length: 10 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="flex animate-pulse items-center gap-3 px-5 py-3 odd:bg-stripe-1 even:bg-stripe-2"
+                  return (
+                    <Link
+                      key={id}
+                      ref={(el) => {
+                        if (el) {
+                          leaderboardRefs.current[name] = el;
+                        } else {
+                          delete leaderboardRefs.current[name];
+                        }
+                      }}
+                      href={`/discord/members/${id}`}
+                      className={`flex items-center gap-3 px-5 py-3 transition-opacity odd:bg-stripe-1 even:bg-stripe-2 active:opacity-50 ${
+                        isMuted ? "opacity-20" : "hover:opacity-80"
+                      }`}
+                      style={{ borderLeft: `3px solid ${color}` }}
+                      onMouseEnter={() => setHoveredLine(name)}
+                      onMouseLeave={() => {
+                        setHoveredLine((prev) => (prev === name ? null : prev));
+                      }}
                     >
-                      <div className="h-4 w-4 rounded bg-foreground/20" />
-                      <div className="size-8 rounded-full bg-foreground/20" />
-                      <div className="flex flex-1 flex-col gap-1">
-                        <div className="h-4 w-28 rounded bg-foreground/20" />
-                        <div className="h-3 w-16 rounded bg-foreground/10" />
+                      <span className="w-5 shrink-0 text-right text-sm font-bold opacity-40">
+                        {index + 1}
+                      </span>
+
+                      <div className="size-8 shrink-0 overflow-hidden rounded-full bg-foreground/10">
+                        {info?.avatar && (
+                          <img
+                            src={info.avatar}
+                            alt=""
+                            className="size-full object-cover"
+                          />
+                        )}
                       </div>
+
+                      <div className="flex min-w-0 flex-col">
+                        <span
+                          className="truncate text-sm font-semibold"
+                          style={{ color }}
+                        >
+                          {name}
+                        </span>
+                        <span className="text-xs opacity-50">
+                          {xpFormatter.format(gain)} XP
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })
+              ) : xpFailed ? (
+                <ErrorState
+                  message="Couldn't load the top 10."
+                  onRetry={retryXp}
+                />
+              ) : (
+                Array.from({ length: 10 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex animate-pulse items-center gap-3 px-5 py-3 odd:bg-stripe-1 even:bg-stripe-2"
+                  >
+                    <div className="h-4 w-4 rounded bg-foreground/20" />
+                    <div className="size-8 rounded-full bg-foreground/20" />
+                    <div className="flex flex-1 flex-col gap-1">
+                      <div className="h-4 w-28 rounded bg-foreground/20" />
+                      <div className="h-3 w-16 rounded bg-foreground/10" />
                     </div>
-                  ))}
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -281,6 +316,12 @@ export default function DiscordStatistics() {
           <h2 className="mb-1 text-xl font-bold">Membership</h2>
           {membershipData?.data ? (
             <MembershipChart data={membershipData.data} />
+          ) : membershipError ? (
+            <ErrorState
+              message="Couldn't load this chart."
+              onRetry={() => mutateMembership()}
+              className="h-55"
+            />
           ) : (
             <div className="flex h-55 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
               <span className="text-sm opacity-30">Loading…</span>
@@ -295,6 +336,12 @@ export default function DiscordStatistics() {
             <MessagesChart
               timestamps={messagesData.timestamps}
               members={messagesData.members}
+            />
+          ) : messagesError ? (
+            <ErrorState
+              message="Couldn't load this chart."
+              onRetry={() => mutateMessages()}
+              className="h-55"
             />
           ) : (
             <div className="flex h-55 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
@@ -320,6 +367,12 @@ export default function DiscordStatistics() {
             <div className="flex h-64 animate-pulse items-center justify-center rounded-2xl bg-foreground/5 sm:h-96">
               <span className="text-sm opacity-30">Loading…</span>
             </div>
+          ) : buildError && !buildData ? (
+            <ErrorState
+              message="Couldn't load the top recent build."
+              onRetry={() => mutateBuild()}
+              className="h-64 rounded-2xl bg-foreground/5 sm:h-96"
+            />
           ) : !buildData ? (
             <div className="flex h-64 items-center justify-center rounded-2xl bg-foreground/5 sm:h-96">
               <span className="text-sm opacity-30">
@@ -375,6 +428,11 @@ export default function DiscordStatistics() {
               <div className="flex h-20 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
                 <span className="text-sm opacity-30">Loading…</span>
               </div>
+            ) : rollError && !rollData ? (
+              <ErrorState
+                message="Couldn't load streaks."
+                onRetry={() => mutateRoll()}
+              />
             ) : !rollData || rollData.length === 0 ? (
               <div className="flex h-20 items-center justify-center">
                 <span className="text-sm opacity-30">
@@ -410,6 +468,11 @@ export default function DiscordStatistics() {
               <div className="flex h-20 animate-pulse items-center justify-center rounded-xl bg-foreground/5">
                 <span className="text-sm opacity-30">Loading…</span>
               </div>
+            ) : improvedError && !improvedData ? (
+              <ErrorState
+                message="Couldn't load most improved."
+                onRetry={() => mutateImproved()}
+              />
             ) : !improvedData ||
               improvedData.filter((i) => i.ratio >= 1).length === 0 ? (
               <div className="flex h-20 items-center justify-center">

@@ -10,6 +10,8 @@ import type {
   ServerChannel,
 } from "../../../backend/src/api/routes/server";
 import { AnimatePresence, motion } from "motion/react";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 
 interface MultiplierItem {
   id: string;
@@ -43,7 +45,8 @@ type MultiplierAction =
       id: string;
     };
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const isValidMultiplier = (value: number) =>
+  Number.isFinite(value) && value >= 0;
 
 function multiplierReducer(
   state: MultiplierState,
@@ -95,7 +98,7 @@ function multiplierReducer(
 }
 
 export default function XpSettings() {
-  const { user } = useUser();
+  const { user, isError: userError, mutate: mutateUser } = useUser();
   const isAdmin = user?.permissions?.includes("admin");
 
   const [state, dispatch] = useReducer(multiplierReducer, {
@@ -114,20 +117,25 @@ export default function XpSettings() {
   const [modalType, setModalType] = useState<"role" | "channel">("role");
 
   // Fetch available roles/channels
-  const { data: roles, isLoading: rolesLoading } = useSWR(
-    isAdmin ? "/api/server/roles" : null,
-    fetcher,
-  );
-  const { data: channels, isLoading: channelsLoading } = useSWR(
-    isAdmin ? "/api/server/channels" : null,
-    fetcher,
-  );
+  const {
+    data: roles,
+    error: rolesError,
+    isLoading: rolesLoading,
+    mutate: mutateRoles,
+  } = useSWR(isAdmin ? "/api/server/roles" : null, fetcher);
+  const {
+    data: channels,
+    error: channelsError,
+    isLoading: channelsLoading,
+    mutate: mutateChannels,
+  } = useSWR(isAdmin ? "/api/server/channels" : null, fetcher);
 
   // Fetch initial settings
-  const { data: settings, mutate } = useSWR(
-    isAdmin ? "/api/settings/xp/multipliers" : null,
-    fetcher,
-  );
+  const {
+    data: settings,
+    error: settingsError,
+    mutate,
+  } = useSWR(isAdmin ? "/api/settings/xp/multipliers" : null, fetcher);
 
   useEffect(() => {
     if (settings) {
@@ -169,7 +177,13 @@ export default function XpSettings() {
     return JSON.stringify(currentData) !== JSON.stringify(savedData);
   }, [state, settings]);
 
+  // Saving replaces every multiplier, and the API drops ones without a valid value
+  const isValid = [state.global, ...state.roles, ...state.channels].every(
+    (item) => isValidMultiplier(typeof item === "number" ? item : item.value),
+  );
+
   const handleSave = async () => {
+    if (!settings || !isValid) return;
     setSaving(true);
     setSaveStatus("idle");
     try {
@@ -214,6 +228,29 @@ export default function XpSettings() {
     return map;
   }, [channels]);
 
+  if (!settings) {
+    return (
+      <div className="w-full overflow-hidden rounded-3xl bg-background p-8 text-foreground shadow-xl/30">
+        {settingsError || userError ? (
+          <ErrorState
+            message="Couldn't load the XP multipliers."
+            onRetry={() => {
+              if (userError) mutateUser();
+              else mutate();
+            }}
+          />
+        ) : (
+          <div className="flex justify-center p-8">
+            <Icon
+              icon="ph:spinner-gap-bold"
+              className="animate-spin text-4xl text-foreground/60"
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="w-full overflow-hidden rounded-3xl bg-background p-8 text-foreground shadow-xl/30">
@@ -233,7 +270,7 @@ export default function XpSettings() {
               >
                 <button
                   onClick={handleSave}
-                  disabled={saving}
+                  disabled={saving || !isValid}
                   className={`flex cursor-pointer items-center gap-2 rounded-xl px-6 py-3 font-bold transition-all ${
                     saveStatus === "success"
                       ? "bg-emerald-500 text-white hover:bg-emerald-600"
@@ -266,6 +303,26 @@ export default function XpSettings() {
           </AnimatePresence>
         </div>
 
+        {!isValid && (
+          <p
+            role="alert"
+            className="mb-6 rounded-lg bg-red-500/10 p-3 text-sm font-bold text-red-500"
+          >
+            Every multiplier needs a value of 0 or more before you can save.
+          </p>
+        )}
+
+        {((rolesError && !roles) || (channelsError && !channels)) && (
+          <ErrorState
+            message="Couldn't load the server's roles and channels."
+            onRetry={() => {
+              mutateRoles();
+              mutateChannels();
+            }}
+            className="mb-6 rounded-xl bg-foreground/5 p-4"
+          />
+        )}
+
         <div className="flex flex-col gap-6">
           {/* Global Multiplier */}
           <div className="flex items-center justify-between gap-4 rounded-xl bg-foreground/5 p-4">
@@ -279,7 +336,7 @@ export default function XpSettings() {
               <input
                 type="number"
                 min="0"
-                value={state.global}
+                value={Number.isNaN(state.global) ? "" : state.global}
                 onChange={(e) => {
                   dispatch({
                     type: "UPDATE_GLOBAL",
@@ -315,7 +372,9 @@ export default function XpSettings() {
             <div className="grid gap-2">
               {state.roles.map((item) => {
                 const info = roleMap[item.id] || {
-                  name: "Loading...",
+                  name: rolesLoading
+                    ? "Loading..."
+                    : `Unknown role (${item.id})`,
                   color: "#999",
                 };
                 return (
@@ -337,7 +396,7 @@ export default function XpSettings() {
                         <input
                           type="number"
                           min="0"
-                          value={item.value}
+                          value={Number.isNaN(item.value) ? "" : item.value}
                           onChange={(e) =>
                             dispatch({
                               type: "UPDATE_VALUE",
@@ -392,7 +451,11 @@ export default function XpSettings() {
 
             <div className="grid gap-2">
               {state.channels.map((item) => {
-                const info = channelMap[item.id] || { name: "Loading..." };
+                const info = channelMap[item.id] || {
+                  name: channelsLoading
+                    ? "Loading..."
+                    : `Unknown channel (${item.id})`,
+                };
                 return (
                   <div
                     key={item.id}
@@ -411,7 +474,7 @@ export default function XpSettings() {
                         <input
                           type="number"
                           min="0"
-                          value={item.value}
+                          value={Number.isNaN(item.value) ? "" : item.value}
                           onChange={(e) =>
                             dispatch({
                               type: "UPDATE_VALUE",

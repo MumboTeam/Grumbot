@@ -1,6 +1,8 @@
 "use client";
 
 import useSWR from "swr";
+import { fetcher } from "@/lib/fetcher";
+import ErrorState from "@/app/components/ErrorState";
 import { use, useEffect, useMemo } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import type { MemberInfo } from "../../../../../backend/src/api/routes/members";
@@ -10,12 +12,6 @@ import MinecraftAccounts from "../../../components/member/MinecraftAccounts";
 import Modlogs from "../../../components/member/Modlogs";
 import SpooncraftPersonalStats from "../../../components/member/SpooncraftPersonalStats";
 import { decimalColorToHue } from "../../../components/member/utils";
-
-const fetcher = (url: string) =>
-  fetch(url).then((r) => {
-    if (!r.ok) throw new Error(r.status.toString());
-    return r.json();
-  });
 
 export default function Member({
   params,
@@ -29,16 +25,16 @@ export default function Member({
   const category = searchParams.get("category") || undefined;
   const stat = searchParams.get("stat") || undefined;
 
-  const { data: member, error } = useSWR<MemberInfo, Error>(
-    `/api/members/member?id=${id}`,
-    fetcher,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      dedupingInterval: 5000,
-      refreshInterval: 0,
-    },
-  );
+  const {
+    data: member,
+    error,
+    mutate,
+  } = useSWR<MemberInfo, Error>(`/api/members/member?id=${id}`, fetcher, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    dedupingInterval: 5000,
+    refreshInterval: 0,
+  });
 
   useEffect(() => {
     if (member)
@@ -73,6 +69,18 @@ export default function Member({
   );
 
   if (error?.message == "404") notFound();
+
+  if (!member && error)
+    return (
+      <div className="flex min-h-dvh items-center justify-center p-4">
+        <div className="rounded-3xl bg-background text-foreground shadow-xl/30">
+          <ErrorState
+            message="Couldn't load this member."
+            onRetry={() => mutate()}
+          />
+        </div>
+      </div>
+    );
 
   if (!member)
     return (
