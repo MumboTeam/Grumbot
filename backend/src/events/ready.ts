@@ -97,6 +97,7 @@ export default {
     })();
 
     // 2. Caching Promise (Discord Data)
+    let mainGuildMembersLoaded = false;
     const cachingPromise = (async () => {
       const mainGuild = client.guilds.cache.get(config.guildId);
       if (mainGuild) {
@@ -104,6 +105,7 @@ export default {
         const memberCachePromises = client.guilds.cache.map(async (guild) => {
           try {
             const cached = await guild.members.fetch();
+            if (guild.id === mainGuild.id) mainGuildMembersLoaded = true;
             logger.debug(
               `Cached ${cached.size} members for guild ${guild.name}`,
             );
@@ -153,7 +155,10 @@ export default {
 
     // Run sync in background (requires DB + Cache)
     const mainGuild = client.guilds.cache.get(config.guildId);
-    if (mainGuild) {
+    if (mainGuild && !mainGuildMembersLoaded) {
+      // The sync would mark every member missing from the cache as departed
+      logger.warn("Skipping background member sync: members failed to load");
+    } else if (mainGuild) {
       runBackgroundSync(mainGuild).catch((err) =>
         logger.error("Background sync failed", err),
       );
