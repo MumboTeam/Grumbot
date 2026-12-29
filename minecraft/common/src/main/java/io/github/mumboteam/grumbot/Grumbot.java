@@ -1,6 +1,7 @@
 package io.github.mumboteam.grumbot;
 
 import io.github.mumboteam.grumbot.api.ApiClient;
+import io.github.mumboteam.grumbot.api.DiscordProfile;
 import io.github.mumboteam.grumbot.command.GrumbotCommands;
 import io.github.mumboteam.grumbot.command.CommandTypes;
 import io.github.mumboteam.grumbot.config.ConfigManager;
@@ -14,6 +15,7 @@ import io.github.mumboteam.grumbot.platform.GrumbotPlayer;
 import io.github.mumboteam.grumbot.platform.Platform;
 import io.github.mumboteam.grumbot.redis.RedisInfractionListener;
 import io.github.mumboteam.grumbot.text.Messages;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,6 +76,11 @@ public final class Grumbot {
     /** Whitelist check for a joining player. Never completes exceptionally; may block for up to ~5 s. */
     public CompletableFuture<LoginDecision> onLogin(UUID uuid, String name) {
         return login.check(uuid, name);
+    }
+
+    /** The player's Discord account, or {@code null} if unknown. Safe to call from any thread. */
+    public @Nullable DiscordProfile discordProfile(UUID uuid) {
+        return login.discordProfile(uuid);
     }
 
     /**

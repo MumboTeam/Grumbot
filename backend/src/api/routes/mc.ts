@@ -10,7 +10,7 @@ export default (client: Client) => {
   router.use(requireApiKey);
 
   router.post("/infractions", createInfraction(client));
-  router.post("/whitelist", checkWhitelist);
+  router.post("/whitelist", checkWhitelist(client));
 
   return router;
 };

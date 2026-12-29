@@ -24,6 +24,19 @@ Velocity has no ops, so install LuckPerms on the proxy to grant the permissions 
 
 Permissions: `grumbot.commands.<command>`, `grumbot.feedback`, `minecraft.bypass.whitelist` (checked through LuckPerms if installed).
 
+## Placeholders
+
+Show a player's Discord details on their name, e.g. in chat. The colour is their Discord role colour or gradient, mixed into light grey. The hover text is their Discord name and UUID. Discord details are fetched when the player joins.
+
+**Fabric** (needs Placeholder API):
+
+- `%grumbot:name%`: the player's name with the colour and hover text
+- `%grumbot:name_hover%`: the player's name with only the hover text
+
+**Paper** (needs PlaceholderAPI):
+
+- `%grumbot_style%`: MiniMessage tags for the colour and hover text, to put right before the player's name. Add `<reset>` after the name to end them. Players with a LuckPerms prefix only get the hover text.
+
 ## Build
 
 ```bash

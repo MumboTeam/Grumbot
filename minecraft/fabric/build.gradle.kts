@@ -27,6 +27,9 @@ dependencies {
     // fabric-permission-api-v1: permission checks that work with LuckPerms and other permission mods
     fapi("fabric-api-base", "fabric-lifecycle-events-v1", "fabric-networking-api-v1", "fabric-message-api-v1", "fabric-command-api-v2", "fabric-permission-api-v1")
 
+    // Optional: only used if Placeholder API is installed
+    modCompileOnly("eu.pb4:placeholder-api:${sc.properties.get<String>("deps.placeholder_api")}")
+
     // The shaded common jar (Redis client relocated inside it), nested in our jar
     val common = project(path = ":common", configuration = "shadowRuntimeElements")
     implementation(common)
@@ -35,6 +38,7 @@ dependencies {
 
 repositories {
     mavenCentral()
+    maven("https://maven.nucleoid.xyz/") { name = "Nucleoid" }
 }
 
 loom {

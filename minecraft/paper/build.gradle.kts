@@ -10,10 +10,13 @@ base.archivesName = "${property("mod.id")}-paper"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/") { name = "PaperMC" }
+    maven("https://repo.extendedclip.com/releases/") { name = "PlaceholderAPI" }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:${property("paper.api")}")
+    // Optional: only used if PlaceholderAPI is installed
+    compileOnly("me.clip:placeholderapi:2.11.6") { isTransitive = false }
     // The shaded common jar (Redis client relocated inside it)
     implementation(project(path = ":common", configuration = "shadowRuntimeElements"))
 }

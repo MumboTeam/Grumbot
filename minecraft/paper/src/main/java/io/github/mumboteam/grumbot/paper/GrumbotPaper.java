@@ -23,6 +23,9 @@ public final class GrumbotPaper extends JavaPlugin implements Listener {
         grumbot.start();
 
         getServer().getPluginManager().registerEvents(this, this);
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new PaperPlaceholders(grumbot, getPluginMeta().getVersion()).register();
+        }
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             grumbot.<CommandSourceStack>commands(source -> PaperActor.of(source.getSender())).build()
                     .forEach((action, command) -> event.registrar().register(command.build(), action.description()));

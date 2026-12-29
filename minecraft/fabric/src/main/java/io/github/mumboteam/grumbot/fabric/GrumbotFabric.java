@@ -28,6 +28,7 @@ public final class GrumbotFabric implements DedicatedServerModInitializer {
                 .orElseThrow().getMetadata().getVersion().getFriendlyString();
         FabricPlatform platform = new FabricPlatform();
         grumbot = new Grumbot(platform, version);
+        if (FabricLoader.getInstance().isModLoaded("placeholder-api")) FabricPlaceholders.register(grumbot);
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             platform.attach(server);
