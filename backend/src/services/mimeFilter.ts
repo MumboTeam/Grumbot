@@ -1,4 +1,4 @@
-import { Attachment, DiscordAPIError, Message } from "discord.js";
+import { Attachment, Message } from "discord.js";
 import { logger } from "../utils/logger.js";
 
 function isImage(attachment: Attachment): boolean {

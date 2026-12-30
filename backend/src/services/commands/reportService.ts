@@ -104,7 +104,7 @@ export async function executeReport(
       links,
     ].join("\n");
 
-    const sentMessage = await reportChannel.send({
+    await reportChannel.send({
       content: `<@&${config.permissions.moderator}>`,
       embeds: [
         new EmbedBuilder()

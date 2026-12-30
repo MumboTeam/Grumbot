@@ -31,10 +31,6 @@ export const createInfraction = (client: Client) => {
         });
       }
 
-      console.log(
-        `Context: ${context}, Validated Context: ${validatedContext}`,
-      );
-
       const result = await executeModerationAction({
         client: client,
         action: action.toLowerCase(),
