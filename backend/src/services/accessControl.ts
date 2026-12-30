@@ -9,8 +9,10 @@ import {
   BOT_MODERATE,
   ROLE_ISSUE,
   BOT_ROLE_ISSUE,
+  GENERIC_ISSUE,
   INSUFFICIENT_PERMISSIONS,
 } from "../templates/errors.js";
+import config from "../config.js";
 import { getMemberPermissions, type Permission } from "../utils/permissions.js";
 import { logger } from "../utils/logger.js";
 
@@ -103,17 +105,46 @@ export async function validatePermissions(
       };
     }
 
+    const mainGuild =
+      interaction.client.guilds.cache.get(config.guildId) ??
+      (await interaction.client.guilds.fetch(config.guildId).catch(() => null));
+
+    if (!mainGuild) {
+      logger.error(`Main guild ${config.guildId} not found during validation`, {
+        user: `${interaction.user.username} (${interaction.user.id})`,
+        command: interaction.commandName,
+      });
+      return {
+        ok: false,
+        reply: GENERIC_ISSUE(),
+      };
+    }
+
     let targetMember: GuildMember | null = null;
     try {
-      targetMember = await interaction.guild!.members.fetch(targetUser.id);
+      targetMember = await mainGuild.members.fetch(targetUser.id);
     } catch {
       // User is not in the guild
     }
 
     if (targetMember) {
-      const executorMember = await interaction
-        .guild!.members.fetch(interaction.user.id)
-        .catch(() => interaction.member as GuildMember);
+      const executorMember = await mainGuild.members
+        .fetch(interaction.user.id)
+        .catch(() => null);
+
+      if (!executorMember) {
+        logger.warn(
+          `Validation failed: Executor not found in main guild for ${action}`,
+          {
+            user: `${interaction.user.username} (${interaction.user.id})`,
+            command: interaction.commandName,
+          },
+        );
+        return {
+          ok: false,
+          reply: INSUFFICIENT_PERMISSIONS(action),
+        };
+      }
 
       const targetHighestRole = targetMember.roles.highest;
       const executorHighestRole = executorMember.roles.highest;
@@ -133,7 +164,7 @@ export async function validatePermissions(
         };
       }
 
-      const botMember = await interaction.guild!.members.fetch(
+      const botMember = await mainGuild.members.fetch(
         interaction.client.user.id,
       );
 

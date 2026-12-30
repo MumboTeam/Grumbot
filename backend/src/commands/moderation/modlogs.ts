@@ -9,7 +9,6 @@ import {
   ChatInputCommandInteraction,
   ButtonInteraction,
   PermissionFlagsBits,
-  GuildMember,
 } from "discord.js";
 import { fromMillis } from "../../utils/time.js";
 import db from "../../models/index.js";
@@ -17,6 +16,7 @@ import type { CaseInstance } from "../../models/case.js";
 import config from "../../config.js";
 import { GENERIC_ISSUE } from "../../templates/errors.js";
 import { validatePermissions } from "../../services/accessControl.js";
+import { getMemberPermissions } from "../../utils/permissions.js";
 import { logger } from "../../utils/logger.js";
 
 const { Case } = db;
@@ -193,12 +193,10 @@ export default {
 
       collector.on("collect", async (button: ButtonInteraction) => {
         try {
-          const member = button.member as GuildMember;
-
-          // Ensure only moderators can use the pagination buttons
-          if (!member.permissions.has(PermissionFlagsBits.KickMembers)) {
+          const perms = getMemberPermissions(button.client, button.user.id);
+          if (!perms.includes("moderator")) {
             await button.reply({
-              content: "You do not have permission to use these buttons.",
+              content: "You do not have permission to use these buttons",
               flags: MessageFlags.Ephemeral,
             });
             return;
