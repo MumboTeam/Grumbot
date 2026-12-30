@@ -105,14 +105,14 @@ export async function executeReport(
     ].join("\n");
 
     await reportChannel.send({
-      content: `<@&${config.permissions.moderator}>`,
+      content: `<@&${config.reportPingRoleId}>`,
       embeds: [
         new EmbedBuilder()
           .setColor(parseInt(config.colors.primary))
           .setTitle("Message Report")
           .setDescription(report),
       ],
-      allowedMentions: { roles: [config.permissions.moderator] },
+      allowedMentions: { roles: [config.reportPingRoleId] },
     });
 
     const embed = new EmbedBuilder()

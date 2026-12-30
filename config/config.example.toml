@@ -13,6 +13,9 @@ staffGuildId = "STAFF_GUILD_ID"
 # The channel the report command sends to
 reportChannelId = "REPORT_CHANNEL_ID"
 
+# Role ID to ping when a message is reported
+reportPingRoleId = "REPORT_PING_ROLE_ID"
+
 # Channel where the bot sends logs (message tracking, joins, etc.).
 logChannelId = "LOG_CHANNEL_ID"
 
@@ -57,11 +60,11 @@ ignoredChannels = [
 
 
 [permissions]
-admin = "ROLE_ID_FOR_ADMIN"
-moderator = "ROLE_ID_FOR_MOD"
-spooncraftAdmin = "ROLE_ID_FOR_SPOONCRAFT_ADMIN"
-spooncraft = "ROLE_ID_FOR_SC"
-events = "ROLE_ID_FOR_EVENTS"
+admin = ["ROLE_ID_FOR_ADMIN"]
+moderator = ["ROLE_ID_FOR_MOD"]
+spooncraftAdmin = ["ROLE_ID_FOR_SPOONCRAFT_ADMIN"]
+spooncraft = ["ROLE_ID_FOR_SC"]
+events = ["ROLE_ID_FOR_EVENTS"]
 
 devIds = []
 

@@ -23,24 +23,26 @@ export const getMemberPermissions = (
       const guildMember = guild.members.cache.get(memberId);
       if (guildMember) {
         const perms = new Set<Permission>();
+        const hasAnyRole = (roleIds: string[]) =>
+          roleIds.some((id) => guildMember.roles.cache.has(id));
 
-        if (guildMember.roles.cache.has(config.permissions?.admin)) {
+        if (hasAnyRole(config.permissions.admin)) {
           perms.add("admin");
           perms.add("moderator");
         }
-        if (guildMember.roles.cache.has(config.permissions?.moderator)) {
+        if (hasAnyRole(config.permissions.moderator)) {
           perms.add("moderator");
         }
 
-        if (guildMember.roles.cache.has(config.permissions?.spooncraftAdmin)) {
+        if (hasAnyRole(config.permissions.spooncraftAdmin)) {
           perms.add("spooncraftAdmin");
           perms.add("spooncraft");
         }
-        if (guildMember.roles.cache.has(config.permissions?.spooncraft)) {
+        if (hasAnyRole(config.permissions.spooncraft)) {
           perms.add("spooncraft");
         }
 
-        if (guildMember.roles.cache.has(config.permissions?.events)) {
+        if (hasAnyRole(config.permissions.events)) {
           perms.add("events");
         }
 

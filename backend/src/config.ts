@@ -8,6 +8,7 @@ interface AppConfig {
   guildId: string;
   staffGuildId: string;
   reportChannelId: string;
+  reportPingRoleId: string;
   logChannelId: string;
   notebookChannelId: string;
   honeypotBotId: string;
@@ -52,11 +53,11 @@ interface AppConfig {
     videoAlertChannelId: string;
   };
   permissions: {
-    admin: string;
-    moderator: string;
-    spooncraftAdmin: string;
-    spooncraft: string;
-    events: string;
+    admin: string[];
+    moderator: string[];
+    spooncraftAdmin: string[];
+    spooncraft: string[];
+    events: string[];
     devIds: string[];
   };
   role_selection: {
