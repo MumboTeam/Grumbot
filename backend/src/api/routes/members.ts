@@ -411,7 +411,7 @@ export default (client: Client) => {
           players[member.javaId] = member;
         }
         if (member.bedrockId) {
-          players[parseInt(member.bedrockId).toString(16).padStart(32, "0")] =
+          players[BigInt(member.bedrockId).toString(16).padStart(32, "0")] =
             member;
         }
       }
