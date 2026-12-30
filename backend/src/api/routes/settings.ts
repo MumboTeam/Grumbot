@@ -72,8 +72,18 @@ export default (client: Client) => {
             .json({ error: "Invalid role or channel multiplier" });
         }
 
+        const seenIds = new Set<string>(["global"]);
+        for (const item of [...roles, ...channels]) {
+          if (seenIds.has(item.id)) {
+            return res
+              .status(400)
+              .json({ error: "Duplicate or reserved multiplier target ID" });
+          }
+          seenIds.add(item.id);
+        }
+
         await sequelize.transaction(async (t) => {
-          await XpMultiplier.destroy({ truncate: true, transaction: t });
+          await XpMultiplier.destroy({ where: {}, transaction: t });
 
           await XpMultiplier.create(
             { type: "global", targetId: "global", value: global },
