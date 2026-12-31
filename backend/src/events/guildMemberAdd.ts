@@ -4,6 +4,7 @@ import db from "../models/index.js";
 import { getTimeSince } from "../utils/time.js";
 import { levelForXp } from "../xp/index.js";
 import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
+import { recordMemberJoin } from "../services/activityStats.js";
 import { logger } from "../utils/logger.js";
 
 const { Member } = db;
@@ -16,6 +17,7 @@ export default {
       return;
     }
     if (member.user.bot) return;
+    recordMemberJoin();
 
     const client = member.client;
     const age = getTimeSince(member.user.createdAt);

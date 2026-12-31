@@ -6,6 +6,7 @@ import {
   escapeMarkdown,
 } from "discord.js";
 import config from "../config.js";
+import { recordMessageDelete } from "../services/activityStats.js";
 import { logger } from "../utils/logger.js";
 
 export default {
@@ -57,17 +58,21 @@ export default {
       return;
     }
 
-    if (message.partial) {
-      // Can't log what we don't know
-      return;
-    }
-
     if (config.ignoredChannels.includes(message.channelId)) {
       return;
     }
 
     //Check that we are paying attention to the right server
     if (message.guildId != config.guildId) {
+      return;
+    }
+
+    if (message.author?.bot !== true) {
+      recordMessageDelete();
+    }
+
+    if (message.partial) {
+      // Can't log what we don't know
       return;
     }
 

@@ -9,6 +9,10 @@ import { initScheduler } from "../services/reminderScheduler.js";
 import { initMuteScheduler } from "../services/muteScheduler.js";
 import { initBanScheduler } from "../services/banScheduler.js";
 import { initStatsScheduler } from "../services/statsScheduler.js";
+import {
+  initActivityStatsFlush,
+  seedActiveVoiceStates,
+} from "../services/activityStats.js";
 import { logger } from "../utils/logger.js";
 
 const { sequelize, floodgateSequelize, Member } = db;
@@ -144,7 +148,11 @@ export default {
           },
         );
 
-        await Promise.all([...memberCachePromises, ...messageCachePromises]);
+        const memberSync = Promise.all(memberCachePromises).then(() => {
+          seedActiveVoiceStates(mainGuild);
+        });
+
+        await Promise.all([memberSync, ...messageCachePromises]);
       }
     })();
 
@@ -181,6 +189,8 @@ export default {
 
     // Start Stats Scheduler
     initStatsScheduler(client);
+
+    initActivityStatsFlush();
 
     logger.info(`Logged in as ${client.user!.tag}!`);
   },

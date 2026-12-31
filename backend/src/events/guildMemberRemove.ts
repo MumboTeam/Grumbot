@@ -1,6 +1,7 @@
 import { Events, EmbedBuilder, GuildMember, escapeMarkdown } from "discord.js";
 import db from "../models/index.js";
 import config from "../config.js";
+import { recordMemberLeave } from "../services/activityStats.js";
 
 const { Member } = db;
 
@@ -9,6 +10,7 @@ export default {
   async execute(member: GuildMember) {
     if (member.guild.id != config.guildId) return;
     if (member.user.bot) return;
+    recordMemberLeave();
 
     const client = member.client;
     const log = new EmbedBuilder()

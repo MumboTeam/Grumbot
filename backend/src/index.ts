@@ -4,6 +4,10 @@ import { Client, Collection, GatewayIntentBits, Partials } from "discord.js";
 import config from "./config.js";
 import { fileURLToPath } from "url";
 import { Command } from "./types/command.js";
+import {
+  flushActivityStats,
+  stopActivityStatsFlush,
+} from "./services/activityStats.js";
 import { logger } from "./utils/logger.js";
 
 process.on("uncaughtException", (error) => {
@@ -14,9 +18,40 @@ process.on("unhandledRejection", (reason) => {
   logger.error("Unhandled Rejection", reason);
 });
 
-process.on("SIGTERM", () => {
-  logger.info("Process received SIGTERM");
+let shuttingDown = false;
+
+async function handleShutdown(signal: NodeJS.Signals) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`Process received ${signal}, flushing activity stats`);
+  stopActivityStatsFlush();
+
+  let timedOut = false;
+  const timeout = new Promise<void>((resolve) => {
+    const timer = setTimeout(() => {
+      timedOut = true;
+      resolve();
+    }, 5_000);
+    timer.unref();
+  });
+
+  try {
+    await Promise.race([flushActivityStats(), timeout]);
+    if (timedOut) {
+      logger.warn("Timed out flushing activity stats on shutdown");
+    }
+  } catch (error) {
+    logger.error("Failed to flush activity stats on shutdown", error);
+  }
   process.exit(0);
+}
+
+process.on("SIGTERM", () => {
+  void handleShutdown("SIGTERM");
+});
+
+process.on("SIGINT", () => {
+  void handleShutdown("SIGINT");
 });
 
 const __filename = fileURLToPath(import.meta.url);

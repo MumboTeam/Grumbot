@@ -6,6 +6,7 @@ import {
   escapeMarkdown,
 } from "discord.js";
 import config from "../config.js";
+import { recordMessageEdit } from "../services/activityStats.js";
 
 export default {
   name: Events.MessageUpdate,
@@ -20,6 +21,18 @@ export default {
     //Check that we are paying attention to the right server and ignore bots
     if (newMessage.guildId != config.guildId || newMessage.author?.bot) {
       return;
+    }
+
+    // Require editedTimestamp, and recency on partials so pinning old edited messages isn't counted
+    const isRealEdit =
+      newMessage.editedTimestamp !== null &&
+      (oldMessage.partial
+        ? Math.abs(Date.now() - newMessage.editedTimestamp) < 60000
+        : oldMessage.editedTimestamp !== newMessage.editedTimestamp ||
+          oldMessage.content !== newMessage.content);
+
+    if (isRealEdit) {
+      recordMessageEdit();
     }
 
     // Check that the message was actually edited

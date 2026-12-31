@@ -10,6 +10,15 @@ import MembershipSnapshotDef, {
   MembershipSnapshotInstance,
 } from "./membershipSnapshot.js";
 import BuildShareDef, { BuildShareInstance } from "./buildShare.js";
+import DailyCommandStatsDef, {
+  DailyCommandStatsInstance,
+} from "./dailyCommandStats.js";
+import DailyServerStatsDef, {
+  DailyServerStatsInstance,
+} from "./dailyServerStats.js";
+import DailyVoiceStatsDef, {
+  DailyVoiceStatsInstance,
+} from "./dailyVoiceStats.js";
 import MessageStatsDef, { MessageStatsInstance } from "./messageStats.js";
 import SessionDef, { SessionInstance } from "./session.js";
 import SubscriptionDef, { SubscriptionInstance } from "./subscription.js";
@@ -29,6 +38,9 @@ export interface DbInterface {
   Member: ModelStatic<MemberInstance>;
   MembershipSnapshot: ModelStatic<MembershipSnapshotInstance>;
   BuildShare: ModelStatic<BuildShareInstance>;
+  DailyCommandStats: ModelStatic<DailyCommandStatsInstance>;
+  DailyServerStats: ModelStatic<DailyServerStatsInstance>;
+  DailyVoiceStats: ModelStatic<DailyVoiceStatsInstance>;
   MessageStats: ModelStatic<MessageStatsInstance>;
   Session: ModelStatic<SessionInstance>;
   Subscription: ModelStatic<SubscriptionInstance>;
@@ -47,6 +59,9 @@ const models = [
   MemberDef,
   MembershipSnapshotDef,
   BuildShareDef,
+  DailyCommandStatsDef,
+  DailyServerStatsDef,
+  DailyVoiceStatsDef,
   MessageStatsDef,
   SessionDef,
   SubscriptionDef,

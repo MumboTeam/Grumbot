@@ -1,5 +1,7 @@
 import { Events, Interaction } from "discord.js";
+import config from "../config.js";
 import { GENERIC_ISSUE } from "../templates/errors.js";
+import { recordCommandUse } from "../services/activityStats.js";
 import { logger } from "../utils/logger.js";
 import spooncraftSettings from "../utils/spooncraftSettings.js";
 import {
@@ -18,6 +20,10 @@ export default {
       const command = interaction.client.commands.get(interaction.commandName);
 
       if (!command) return;
+
+      if (interaction.guildId === config.guildId) {
+        recordCommandUse(interaction.commandName);
+      }
 
       logger.debug(`Command execution: /${interaction.commandName}`, {
         user: `${interaction.user.username} (${interaction.user.id})`,

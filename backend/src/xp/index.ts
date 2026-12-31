@@ -6,6 +6,7 @@ import CooldownMap from "./cooldownMap.js";
 import formatPlaceholders from "../utils/formatPlaceholders.js";
 import xpService from "../services/xpService.js";
 import { grantSpooncraftRole } from "../services/joinSpooncraft.js";
+import { recordLevelUp } from "../services/activityStats.js";
 import { logger } from "../utils/logger.js";
 
 const { Member } = db;
@@ -117,6 +118,7 @@ export async function onMessage(message: Message) {
       );
 
       if (leveledUp) {
+        recordLevelUp();
         if (config.xp.levelUpMessages) {
           await message.reply(
             formatPlaceholders(config.xp.levelUpMessage, {
